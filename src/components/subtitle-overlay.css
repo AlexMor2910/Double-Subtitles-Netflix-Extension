@@ -1,0 +1,89 @@
+:host {
+  all: initial;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  color: #fff;
+  font: 14px/1.4 system-ui, sans-serif;
+  color-scheme: dark;
+}
+
+:host([in-player]) {
+  position: absolute;
+}
+
+.controls {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  z-index: 1;
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  background: #171b25;
+  border: 1px solid #59647c;
+  border-radius: 0.5rem;
+  pointer-events: auto;
+}
+
+summary,
+.panel {
+  padding: 0.55rem 0.75rem;
+}
+
+summary {
+  cursor: pointer;
+}
+
+.panel {
+  max-width: 20rem;
+}
+
+.file label,
+.file input {
+  display: block;
+  margin-bottom: 0.4rem;
+  max-width: 100%;
+}
+
+p {
+  margin: 0 0 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+[role="alert"] {
+  color: #ffb9c4;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+.captions {
+  position: absolute;
+  inset-inline: 5%;
+  inset-block-end: 3.5rem;
+  text-align: center;
+  font-size: clamp(16px, 3vw, 30px);
+  font-weight: 650;
+}
+
+.cue {
+  margin-block: 0.2em;
+  overflow-wrap: anywhere;
+}
+
+.cue span {
+  padding-inline: 0.35em;
+  background: rgb(0 0 0 / 88%);
+  box-decoration-break: clone;
+  white-space: pre-wrap;
+}

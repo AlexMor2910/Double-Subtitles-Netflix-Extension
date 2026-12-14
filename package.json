@@ -4,11 +4,14 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
+    "dev": "wxt",
+    "build": "wxt build -b chrome",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "vue-tsc --noEmit"
+    "typecheck": "wxt prepare && vue-tsc --noEmit",
+    "build:edge": "wxt build -b edge",
+    "dev:preview": "vite --host localhost",
+    "build:preview": "vite build"
   },
   "dependencies": {
     "vue": "^3.5.46"
@@ -19,6 +22,7 @@
     "typescript": "^6.0.3",
     "vite": "^8.4.0",
     "vitest": "^5.1.2",
-    "vue-tsc": "^3.4.1"
+    "vue-tsc": "^3.4.1",
+    "wxt": "^0.21.5"
   }
 }

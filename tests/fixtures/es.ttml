@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttp="http://www.w3.org/ns/ttml#parameter"
+    ttp:contentProfiles="http://www.w3.org/ns/ttml/profile/imsc1.2/text" ttp:tickRate="100" xml:lang="es">
+  <body><div>
+    <p xml:id="es-first" begin="100t" end="225t">¡Saludos desde el café!</p>
+    <p xml:id="es-next" begin="250t" end="450t">Hasta mañana.</p>
+  </div></body>
+</tt>

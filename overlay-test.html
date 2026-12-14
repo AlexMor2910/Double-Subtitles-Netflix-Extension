@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Subtitle Overlay Test</title>
+    <style>
+      body { max-width: 56rem; margin: 2rem auto; padding: 0 1rem; font-family: system-ui, sans-serif; }
+      [data-subtitle-player] { position: relative; display: grid; background: #151922; }
+      video { display: block; width: 100%; aspect-ratio: 16 / 9; align-self: center; }
+      .controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-block: 1rem; }
+    </style>
+  </head>
+  <body>
+    <h1>Subtitle overlay test</h1>
+    <div class="controls">
+      <label>Local video <input id="video-file" type="file" accept="video/*" /></label>
+      <label>Playback speed
+        <select id="playback-rate">
+          <option value="0.5">0.5×</option>
+          <option value="1" selected>1×</option>
+          <option value="2">2×</option>
+        </select>
+      </label>
+      <button id="replace-video" type="button">Replace video element</button>
+      <button id="fullscreen-player" type="button">Fullscreen player</button>
+    </div>
+    <div data-subtitle-player><video controls playsinline></video></div>
+    <p id="player-error" role="alert"></p>
+    <script type="module" src="/src/overlay-test.ts"></script>
+  </body>
+</html>

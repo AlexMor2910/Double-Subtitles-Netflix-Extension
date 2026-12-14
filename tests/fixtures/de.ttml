@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tt:tt xmlns:tt="http://www.w3.org/ns/ttml" xmlns:param="http://www.w3.org/ns/ttml#parameter"
+       param:contentProfiles="http://www.w3.org/ns/ttml/profile/imsc1.2/text" param:tickRate="1000" xml:lang="de">
+  <tt:body><tt:div>
+    <tt:p xml:id="de-first" begin="500t" end="2500t">Grüße aus <tt:span>dem <tt:span>Café</tt:span></tt:span>!<tt:br/>Bis später.</tt:p>
+    <tt:p xml:id="de-overlap" begin="2000t" end="3000t">Die Tür ist offen.</tt:p>
+    <tt:p xml:id="de-next" begin="3000t" end="4000t">Auf Wiedersehen.</tt:p>
+  </tt:div></tt:body>
+</tt:tt>
