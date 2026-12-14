@@ -1,7 +1,6 @@
 :host {
   all: initial;
   position: fixed;
-  inset: 0;
   z-index: 2147483647;
   pointer-events: none;
   color: #fff;
@@ -9,7 +8,11 @@
   color-scheme: dark;
 }
 
-:host([in-player]) {
+:host([hidden]) {
+  display: none;
+}
+
+:host([in-fullscreen]) {
   position: absolute;
 }
 
@@ -20,6 +23,8 @@
   z-index: 1;
   width: max-content;
   max-width: calc(100% - 1rem);
+  max-height: max(2.5rem, calc(100% - 4rem));
+  overflow: auto;
   background: #171b25;
   border: 1px solid #59647c;
   border-radius: 0.5rem;

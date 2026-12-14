@@ -4,6 +4,32 @@ import SubtitleOverlay from '../src/components/SubtitleOverlay.vue'
 import type { VideoPlaybackState } from '../src/services/HTMLVideoAdapter'
 import english from './fixtures/en.ttml?raw'
 
+it('clears the overlay files and captions when the content revision changes', async () => {
+  const playback = shallowRef<VideoPlaybackState | null>({
+    currentTime: 1, paused: true, ended: false, seeking: false, playbackRate: 1,
+  })
+  const contentRevision = shallowRef(0)
+  const container = document.createElement('div')
+  const app = createApp(SubtitleOverlay, { playback, contentRevision })
+  app.mount(container)
+
+  try {
+    const input = container.querySelector<HTMLInputElement>('input[type=file]')!
+    Object.defineProperty(input, 'files', { value: [{ name: 'en.ttml', text: async () => english }] })
+    input.dispatchEvent(new Event('change'))
+    await Promise.resolve()
+    await nextTick()
+    expect(container.querySelector('.cue')).not.toBeNull()
+
+    contentRevision.value++
+    await nextTick()
+    expect(container.querySelector('.cue')).toBeNull()
+    expect(container.textContent).not.toContain('en.ttml')
+  } finally {
+    app.unmount()
+  }
+})
+
 it('renders selected TTML as text and follows playback, visibility, and clear controls', async () => {
   const playback = shallowRef<VideoPlaybackState | null>(null)
   const container = document.createElement('div')

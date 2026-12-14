@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, type ShallowRef } from 'vue'
+import { computed, onBeforeUnmount, ref, watch, type ShallowRef } from 'vue'
 import { getActiveCues } from '../services/SubtitleSynchronizer'
 import { useLocalSubtitleTracks } from '../services/useLocalSubtitleTracks'
 import type { VideoPlaybackState } from '../services/HTMLVideoAdapter'
 
-const props = defineProps<{ playback: ShallowRef<VideoPlaybackState | null> }>()
+const props = defineProps<{ playback: ShallowRef<VideoPlaybackState | null>, contentRevision?: ShallowRef<number> }>()
 const { selections, load, swap, clear } = useLocalSubtitleTracks()
 const enabled = ref(true)
 const slots = [0, 1] as const
@@ -27,6 +27,7 @@ function chooseFile(slot: 0 | 1, event: Event): void {
   if (file) void load(slot, file)
 }
 
+watch(() => props.contentRevision?.value, clear, { flush: 'sync' })
 onBeforeUnmount(clear)
 </script>
 
