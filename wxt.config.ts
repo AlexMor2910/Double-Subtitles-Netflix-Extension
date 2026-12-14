@@ -7,6 +7,10 @@ export default defineConfig({
   manifest: {
     name: 'Bilingual Subtitle Overlay',
     description: 'Preview two local subtitle tracks on the supported video test page.',
+    web_accessible_resources: [{
+      resources: ['subtitle-catalog/*.ttml'],
+      matches: ['http://localhost/*', 'http://127.0.0.1/*'],
+    }],
   },
   vite: () => ({ plugins: [vue()] }),
 })

@@ -45,7 +45,8 @@ summary {
 }
 
 .file label,
-.file input {
+.file input,
+.file select {
   display: block;
   margin-bottom: 0.4rem;
   max-width: 100%;
@@ -68,7 +69,8 @@ p {
 }
 
 button,
-input {
+input,
+select {
   font: inherit;
 }
 

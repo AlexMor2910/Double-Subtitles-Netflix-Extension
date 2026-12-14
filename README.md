@@ -29,11 +29,23 @@ Use Node.js 22 or later, subject to the installed Vite version's Node.js require
 ## Test the simulated streaming player
 
 1. Reload the rebuilt extension, run `npm run dev:preview`, and open `http://localhost:5173/netflix-test.html`. The page inserts a video after a short delay. During the delay, the extension panel reports that it is waiting for a video.
-2. Choose a local video and load two synthetic TTML fixtures through **Bilingual subtitles**. Play and seek. Use **Toggle simulated page caption** to show a synthetic `.player-timedtext` element alongside the extension captions. The page caption does not populate the extension tracks.
+2. Choose a local video and open **Bilingual subtitles**. Pick two catalog tracks, such as Japanese CC and Arabic subtitles. Episode 1 also includes Brazilian Portuguese subtitles and SDH, and European Portuguese forced subtitles. The extension discovers metadata automatically and loads subtitle files only when selected. **Load local file** is available for either slot.
 3. Use **Toggle player width** and verify that the overlay follows the video bounds. Check that the native playback and seek controls remain clickable.
 4. Use **Fullscreen container**. Check that the same loaded tracks and overlay panel appear over the video. Press Escape and check that the overlay returns to its windowed position. Use the page button for this check because the native video fullscreen button may fullscreen the video element alone.
-5. Use **Replace video element** and play again. Both selections should remain. Then choose **Next episode**. The URL changes in place, the selections clear, and the overlay follows the new video when it appears. Repeat using the browser Back button.
+5. Use **Swap tracks** and verify the caption order changes. Use **Replace video element** and play again. Both selections should remain. Choose **Next episode**. The URL changes in place, the selections clear, and episode 2 offers a different catalog. From episode 3 onward the simulator shows an empty catalog and the file picker remains available. Use the browser Back button to rediscover the previous episode.
 6. In DevTools, enable **Verbose** console output and filter for `[Bilingual subtitles]` to see discovery, mounting, content changes, fullscreen transitions, and cleanup. Diagnostics contain only platform labels and event messages.
+
+## Register subtitles from the player menu
+
+1. Reload the unpacked extension, open `http://localhost:5173/netflix-test.html`, and open the tab's DevTools before choosing a language. Load a local video that plays for at least five seconds.
+2. In the simulator's **Player subtitles** menu, choose **German (Germany)**. Wait for the player request to complete, then choose **Spanish (Latin America) · CC**. These are the player's own selections and trigger its normal local TTML requests.
+3. Open **Bilingual subtitles**. Select the `de-DE` subtitles in one slot and the `es-419` CC track in the other. Set the player menu to **Off** to see just the bilingual overlay. Seek to one second to see both tracks.
+4. Select a player language again after selecting **Off**. It should still appear once per selector. With DevTools Network caching enabled, repeat the selection. A cached response registers only if Chromium supplies its body. Try **Next episode** and verify that the registered options and active cues clear. Episode 2 has its own versions of the two tracks.
+5. Close DevTools and select a language you have yet to register in the current episode. The player still shows its own captions, while the overlay receives no new registration. Previously registered tracks are available until navigation or reload. Reopen DevTools and reselect the language to observe another completed request.
+
+The WXT DevTools page uses `chrome.devtools.network.onRequestFinished`. It first filters requests to the simulator's same-origin `/registered-subtitles/` fixture paths and checks the active episode in the inspected tab. Then it reads a completed response with `getContent()`. It forwards only the document and sanitized track fields to the isolated overlay. The overlay verifies the current episode and TTML, preserves the root language tag, and keeps one registration per episode, language and caption type in memory. Both selectors subscribe to registration changes. The built-in catalog and manual file loading remain available.
+
+WXT adds `devtools_page` to the manifest. Static script access stays on loopback, with no extra API permissions, background worker, URL logging, request modification, or request replay. Requests made before DevTools opens and cached responses with unavailable bodies may be missed. The observer does not scan unrelated XML or recover missing bodies from the network. [Chromium DevTools network API](https://developer.chrome.com/docs/extensions/reference/api/devtools/network) · [WXT DevTools entrypoint](https://wxt.dev/guide/essentials/entrypoints#devtools)
 
 ## Architecture and scope
 
@@ -46,5 +58,13 @@ Use Node.js 22 or later, subject to the installed Vite version's Node.js require
 ## Host access for an authorized Netflix build
 
 Default builds register loopback matches only. An explicitly authorized build using the same static content script would add `https://www.netflix.com/*` to its content-script match patterns. Starting on the origin lets the script follow SPA transitions into and out of `/watch/…` without a page reload. Chromium grants site access through that content-script match, so static registration does not require a separate `host_permissions` entry or the `scripting` permission. The adapter uses only the page DOM and standard video properties. [Chromium extension match patterns](https://developer.chrome.com/docs/extensions/develop/concepts/match-patterns)
+
+Live acquisition remains disabled. See the [Netflix integration review](docs/netflix-integration.md) for project comparisons, authorization requirements and the documented API findings.
+
+## Fullscreen investigation
+
+The Milestone 3 manual failure did not reproduce in isolated headless Edge when a trusted click invoked **Fullscreen container**. Both the earlier and current builds moved the visible overlay host inside the fullscreen stage, matched the video bounds, and restored the host to the document body on exit. The current build also loaded and rendered a selected Japanese catalog cue. A direct scripted request in the same environment was denied before fullscreen began. The cause of the original desktop failure remains unconfirmed.
+
+For a desktop retest, use the page's **Fullscreen container** button and check whether the simulator says that container fullscreen is active. If it reports video-only fullscreen, exit and use the page button. If the request is rejected, capture the error shown by the fixture and the browser and version. Native video-only fullscreen and Picture-in-Picture remain outside the overlay's rendering surface. [Browser fullscreen requirements](https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen)
 
 Run `npm test`, `npm run typecheck`, and both production build commands above. Use `npm run build:preview` to build the standalone slider preview into `dist`.

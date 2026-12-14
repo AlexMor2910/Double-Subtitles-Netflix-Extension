@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttp="http://www.w3.org/ns/ttml#parameter" ttp:tickRate="1000" xml:lang="ja">
+  <body><div><p begin="500t" end="4500t">［雨音］列車が来ました。</p></div></body>
+</tt>

@@ -8,6 +8,7 @@ interface OverlaySurface {
   host: HTMLElement
   updatePlayback(state: VideoPlaybackState | null): void
   clearTracks(): void
+  setContent?(contentId: string | null): void
   dispose(): void
 }
 
@@ -55,6 +56,7 @@ export function startPlayerOverlay(document: Document, platform: PlatformAdapter
         report('content changed')
       }
       contentKey = nextContent
+      surface.setContent?.(nextContent)
     }
 
     if (video !== currentVideo) {
