@@ -1,8 +1,8 @@
 import type { SubtitleCue, SubtitleTrack } from "../types/subtitles";
 
-const TTML_NS = "http://www.w3.org/ns/ttml";
+export const TTML_NS = "http://www.w3.org/ns/ttml";
 const TTP_NS = "http://www.w3.org/ns/ttml#parameter";
-const XML_NS = "http://www.w3.org/XML/1998/namespace";
+export const XML_NS = "http://www.w3.org/XML/1998/namespace";
 const PARSER_ERROR_NS = "http://www.mozilla.org/newlayout/xml/parsererror.xml";
 
 let nextTrackId = 0;
@@ -35,7 +35,7 @@ function extractText(node: Node): string {
     return Array.from(node.childNodes).map(extractText).join("");
 }
 
-export function parseTTML(xml: string): SubtitleTrack {
+export function parseTTMLRoot(xml: string): Element {
     const document = new DOMParser().parseFromString(xml, "application/xml");
 
     if (document.getElementsByTagNameNS(PARSER_ERROR_NS, "parsererror").length) {
@@ -47,7 +47,11 @@ export function parseTTML(xml: string): SubtitleTrack {
     if (root.localName !== "tt" || root.namespaceURI !== TTML_NS) {
         throw new Error("Invalid TTML root element");
     }
+    return root;
+}
 
+export function parseTTML(xml: string): SubtitleTrack {
+    const root = parseTTMLRoot(xml);
     const tickRateValue = root.getAttributeNS(TTP_NS, "tickRate")?.trim() ?? "";
     const tickRate = Number(tickRateValue);
     if (!/^\d+$/.test(tickRateValue) || !Number.isSafeInteger(tickRate) || tickRate <= 0) {

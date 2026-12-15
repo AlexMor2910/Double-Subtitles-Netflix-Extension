@@ -4,12 +4,18 @@ import { getActiveCues } from '../services/SubtitleSynchronizer'
 import { useLocalSubtitleTracks } from '../services/useLocalSubtitleTracks'
 import type { VideoPlaybackState } from '../services/HTMLVideoAdapter'
 import type { CaptionType, SubtitleProvider } from '../services/SubtitleProvider'
+import { rejectionCounts } from '../services/SubtitleObservation'
+import type { panelState } from '../services/ObserverDiagnostics'
 
 const props = defineProps<{
   playback: ShallowRef<VideoPlaybackState | null>
   contentRevision?: ShallowRef<number>
   contentId?: ShallowRef<string | null>
   provider?: SubtitleProvider
+  observing?: ShallowRef<boolean>
+  diagnostics?: ReturnType<typeof panelState>
+  toggleObservation?: (enabled: boolean) => void
+  report?: (event: 'one track synchronized' | 'two tracks synchronized') => void
 }>()
 const { selections, catalog, load, select, setContent, swap, clear, dispose } = useLocalSubtitleTracks(props.provider)
 const enabled = ref(true)
@@ -45,6 +51,9 @@ function chooseTrack(slot: 0 | 1, event: Event): void {
 
 watch(() => props.contentId?.value ?? null, setContent, { immediate: true, flush: 'sync' })
 watch(() => props.contentRevision?.value, clear, { flush: 'sync' })
+watch(() => captions.value.filter(track => track.cues.length > 0).length, count => {
+  if (count) props.report?.(count === 1 ? 'one track synchronized' : 'two tracks synchronized')
+})
 onBeforeUnmount(dispose)
 </script>
 
@@ -52,6 +61,28 @@ onBeforeUnmount(dispose)
   <details class="controls">
     <summary>Bilingual subtitles</summary>
     <div class="panel">
+      <label v-if="observing">
+        <input type="checkbox" :checked="observing.value" @change="toggleObservation?.(($event.target as HTMLInputElement).checked)" />
+        Observe Netflix subtitles (DevTools required)
+      </label>
+      <dl v-if="diagnostics && observing" class="diagnostics">
+        <dt>DevTools</dt><dd>{{ diagnostics.connected ? 'Connected' : 'Disconnected' }}</dd>
+        <dt>Observer</dt><dd>{{ diagnostics.failed ? 'Failed' : diagnostics.initialized ? 'Listening' : observing.value ? 'Waiting' : 'Idle' }}</dd>
+        <dt>Observation</dt><dd>{{ !observing.value ? 'Off' : diagnostics.confirmed ? 'Enabled' : 'Pending' }}</dd>
+        <dt>Completed requests</dt><dd>{{ diagnostics.counts['request completed'] }}</dd>
+        <dt>Policy checks</dt><dd>{{ diagnostics.counts['policy checked'] }}</dd>
+        <dt>Candidate responses</dt><dd>{{ diagnostics.counts['response matched'] }}</dd>
+        <dt>Context rejections</dt><dd>{{ diagnostics.counts['context rejected'] }}</dd>
+        <dt>Unavailable bodies</dt><dd>{{ diagnostics.counts['body unavailable'] }}</dd>
+        <dt>Unidentified tracks</dt><dd>{{ diagnostics.counts['track unidentified'] }}</dd>
+        <dt>Parsing failures</dt><dd>{{ diagnostics.parseFailures + diagnostics.counts['metadata parse failed'] }}</dd>
+        <dt>Observer errors</dt><dd>{{ diagnostics.counts['observation failed'] }}</dd>
+        <dt>Declined registrations</dt><dd>{{ diagnostics.counts['registration declined'] }}</dd>
+        <dt>Registered tracks</dt><dd>{{ diagnostics.registered }}</dd>
+        <template v-for="(_, reason) in rejectionCounts" :key="reason">
+          <dt>{{ reason }}</dt><dd>{{ diagnostics.counts[reason] }}</dd>
+        </template>
+      </dl>
       <p v-if="playbackTime === undefined" role="status">Waiting for a video.</p>
       <template v-if="provider">
         <p v-if="catalog.loading" role="status">Discovering subtitle tracks…</p>

@@ -1,4 +1,5 @@
-import { createApp, shallowRef } from 'vue'
+import { createApp, reactive, shallowRef } from 'vue'
+import { emptyCounts, panelState } from '../src/services/ObserverDiagnostics'
 import { browser } from 'wxt/browser'
 import { defineContentScript } from 'wxt/utils/define-content-script'
 import SubtitleOverlay from '../src/components/SubtitleOverlay.vue'
@@ -8,7 +9,8 @@ import { detectPlatform } from '../src/services/PlatformAdapter'
 import { startPlayerOverlay } from '../src/services/PlayerOverlayLifecycle'
 import { LocalCatalogSubtitleProvider } from '../src/services/LocalCatalogSubtitleProvider'
 import { RegisteredSubtitleProvider } from '../src/services/RegisteredSubtitleProvider'
-import type { RegisterObservedSubtitle } from '../src/services/SubtitleObservation'
+import { isSubtitleSimulator } from '../src/services/LocalSubtitleObservation'
+import { createSubtitleRegistrationSession } from '../src/services/SubtitleRegistrationSession'
 
 export default defineContentScript({
   matches: [
@@ -16,19 +18,34 @@ export default defineContentScript({
     'http://localhost/netflix-test.html*', 'http://127.0.0.1/netflix-test.html*',
   ],
   main(ctx) {
-    const platform = detectPlatform(new URL(document.URL))
+    const url = new URL(document.URL)
+    const live = import.meta.env.NETFLIX_EXPERIMENT === true
+    if (live && (url.origin !== 'https://www.netflix.com' || !/^\/watch\/[1-9]\d*\/?$/.test(url.pathname))) return
+    const platform = detectPlatform(url)
     if (!platform) return
+    const platformId = platform.id
+    const diagnostics = live ? reactive(panelState()) : undefined
+    let timeout: number | undefined
 
-    const provider = location.protocol === 'http:' && location.pathname === '/netflix-test.html'
-      ? new RegisteredSubtitleProvider(new LocalCatalogSubtitleProvider(async (asset, signal) => {
-        const url = new URL(`subtitle-catalog/${asset}`, browser.runtime.getURL('/'))
-        const response = await fetch(url, { signal })
-        if (!response.ok) throw new Error('Catalog asset is unavailable.')
-        return response.text()
-      }))
-      : undefined
+    function report(event: string): void {
+      if (diagnostics && event === 'track registered') diagnostics.registered++
+      if (diagnostics && event === 'TTML parse failed') diagnostics.parseFailures++
+      console.debug('[Bilingual subtitles]', platformId, event)
+    }
 
     const stop = startPlayerOverlay(document, platform, () => {
+      const provider = live ? new RegisteredSubtitleProvider(undefined, report) : isSubtitleSimulator(url)
+        ? new RegisteredSubtitleProvider(new LocalCatalogSubtitleProvider(async (asset, signal) => {
+          const assetUrl = new URL(`subtitle-catalog/${asset}`, browser.runtime.getURL('/'))
+          const response = await fetch(assetUrl, { signal })
+          if (!response.ok) throw new Error('Catalog asset is unavailable.')
+          return response.text()
+        }), report)
+        : undefined
+      const registration = provider && createSubtitleRegistrationSession(
+        provider, browser.runtime.id, browser.runtime.getURL('/devtools.html'), location.origin,
+        () => platform.contentKey(document, null), report,
+      )
       const host = document.createElement('bilingual-subtitle-overlay')
       const root = host.attachShadow({ mode: 'closed' })
       const styles = new CSSStyleSheet()
@@ -40,23 +57,32 @@ export default defineContentScript({
       const playback = shallowRef<VideoPlaybackState | null>(null)
       const contentRevision = shallowRef(0)
       const contentId = shallowRef<string | null>(null)
-      let epoch = ''
-      const receive: Parameters<typeof browser.runtime.onMessage.addListener>[0] = (message, sender, respond) => {
-        if (!provider || sender.id !== browser.runtime.id || !contentId.value
-            || platform.contentKey(document, null) !== contentId.value || location.pathname !== '/netflix-test.html') return
-        if (message?.type === 'subtitle-observation-context') {
-          respond({ origin: location.origin, contentId: contentId.value, epoch })
-        } else if (message?.type === 'register-observed-subtitle') {
-          const { track, xml, epoch: observedEpoch } = message as RegisterObservedSubtitle
-          const registered = observedEpoch === epoch && typeof xml === 'string'
-            && track?.contentId === contentId.value && typeof track.languageCode === 'string'
-            && ['regular', 'cc', 'sdh', 'forced'].includes(track.captionType)
-            && provider.register(track, xml)
-          respond(registered)
+      const observing = shallowRef(false)
+      function toggleObservation(enabled: boolean): void {
+        observing.value = enabled
+        if (diagnostics) {
+          diagnostics.failed = diagnostics.confirmed = diagnostics.initialized = false
+          if (enabled) {
+            diagnostics.counts = emptyCounts()
+            diagnostics.parseFailures = 0
+          }
         }
+        // Rotate the epoch without clearing tracks for the same episode.
+        registration?.activate(contentId.value)
+        report(observing.value ? 'observation enabled' : 'observation disabled')
       }
-      if (provider) browser.runtime.onMessage.addListener(receive)
-      const app = createApp(SubtitleOverlay, { playback, contentRevision, contentId, provider })
+      const receive: Parameters<typeof browser.runtime.onMessage.addListener>[0] = (message, sender, respond) => {
+        const result = registration?.receive(message, sender, diagnostics, !live || observing.value)
+        if (diagnostics && typeof result === 'object' && 'enabled' in result) {
+          window.clearTimeout(timeout)
+          timeout = window.setTimeout(() => {
+            diagnostics.failed = diagnostics.connected = diagnostics.initialized = diagnostics.confirmed = false
+          }, 4000)
+        }
+        if (result !== undefined) respond(result)
+      }
+      if (registration) browser.runtime.onMessage.addListener(receive)
+      const app = createApp(SubtitleOverlay, { playback, contentRevision, contentId, provider, report, diagnostics, observing: live ? observing : undefined, toggleObservation })
       app.mount(container)
 
       return {
@@ -64,19 +90,19 @@ export default defineContentScript({
         updatePlayback: state => { playback.value = state },
         clearTracks: () => { contentRevision.value++ },
         setContent: next => {
-          epoch = crypto.randomUUID()
-          provider?.activate(next)
+          if (diagnostics) Object.assign(diagnostics, panelState())
+          observing.value = false
+          registration?.activate(next)
           contentId.value = next
         },
         dispose: () => {
-          if (provider) browser.runtime.onMessage.removeListener(receive)
+          window.clearTimeout(timeout)
+          if (registration) browser.runtime.onMessage.removeListener(receive)
           app.unmount()
-          provider?.activate(null)
+          registration?.activate(null)
         },
       }
-    }, event => {
-      console.debug('[Bilingual subtitles]', platform.id, event)
-    })
+    }, report)
     ctx.onInvalidated(stop)
   },
 })

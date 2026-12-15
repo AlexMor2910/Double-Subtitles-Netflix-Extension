@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttp="http://www.w3.org/ns/ttml#parameter"
+    xmlns:publisher="http://www.netflix.com/ns/ttml#metadata" xml:lang="nl"
+    ttp:contentProfiles="http://www.w3.org/ns/ttml/profile/imsc1.1/text"
+    ttp:tickRate="10000000" ttp:timeBase="media">
+  <head>
+    <metadata publisher:movieID="123" publisher:packageID="synthetic-package"
+              publisher:uuid="synthetic-track" publisher:textType="SUBS"/>
+  </head>
+  <body><div><p begin="5000000t" end="45000000t">Een test.</p></div></body>
+</tt>

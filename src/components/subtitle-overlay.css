@@ -1,3 +1,18 @@
+.diagnostics {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  padding: 8px;
+  background: #0d1017;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.diagnostics dd {
+  margin: 0;
+  text-align: right;
+}
+
 :host {
   all: initial;
   position: fixed;

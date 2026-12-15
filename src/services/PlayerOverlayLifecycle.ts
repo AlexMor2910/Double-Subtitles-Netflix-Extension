@@ -23,6 +23,7 @@ export function startPlayerOverlay(document: Document, platform: PlatformAdapter
   let currentVideo: HTMLVideoElement | null | undefined
   let contentKey: string | null | undefined
   let fullscreen: Element | null = null
+  let suspended = false
   let lastUrl = document.URL
   let unsubscribe: (() => void) | undefined
   const resizeObserver = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(position)
@@ -47,6 +48,7 @@ export function startPlayerOverlay(document: Document, platform: PlatformAdapter
   }
 
   function discover(): void {
+    if (suspended) return
     lastUrl = document.URL
     const video = platform.findVideo(document)
     const nextContent = platform.contentKey(document, video)
@@ -112,9 +114,11 @@ export function startPlayerOverlay(document: Document, platform: PlatformAdapter
     stopped = true
     view.clearInterval(navigationCheck)
     view.removeEventListener('popstate', discover)
+    view.navigation?.removeEventListener('currententrychange', discover)
     view.removeEventListener('resize', position)
     view.removeEventListener('scroll', position, true)
     view.removeEventListener('pagehide', handlePageHide)
+    view.removeEventListener('pageshow', handlePageShow)
     document.removeEventListener('fullscreenchange', fullscreenChanged)
     document.removeEventListener('loadedmetadata', discover, true)
     mutations.disconnect()
@@ -127,9 +131,24 @@ export function startPlayerOverlay(document: Document, platform: PlatformAdapter
   }
 
   function handlePageHide(event: PageTransitionEvent): void {
-    if (!event.persisted) stop()
+    if (!event.persisted) {
+      stop()
+      return
+    }
+    suspended = true
+    contentKey = undefined
+    surface.clearTracks()
+    surface.setContent?.(null)
   }
 
+  function handlePageShow(event: PageTransitionEvent): void {
+    if (!event.persisted || !suspended) return
+    suspended = false
+    discover()
+  }
+
+  view.navigation?.addEventListener('currententrychange', discover)
   view.addEventListener('pagehide', handlePageHide)
+  view.addEventListener('pageshow', handlePageShow)
   return stop
 }

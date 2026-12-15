@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<t:tt xmlns:t="http://www.w3.org/ns/ttml" xmlns:p="http://www.w3.org/ns/ttml#parameter"
+      xmlns:fixture="http://www.netflix.com/ns/ttml#metadata" xmlns:other="urn:example:unrelated"
+      xml:lang="es-419" fixture:movieID="synthetic-movie" other:movieID="ignore"
+      p:tickRate="10000000" p:timeBase="media">
+  <t:head>
+    <t:metadata fixture:movieID="synthetic-movie" fixture:packageID="synthetic-package" fixture:textType="synthetic-cc"
+                fixture:uuid="synthetic-track" other:textType="ignore">
+      <fixture:uuid>synthetic-track</fixture:uuid>
+      <other:packageID>ignore</other:packageID>
+    </t:metadata>
+  </t:head>
+  <t:body><t:div><t:p begin="5000000t" end="45000000t">[Timbre] Llegó el tren.</t:p></t:div></t:body>
+</t:tt>

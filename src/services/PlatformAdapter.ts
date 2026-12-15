@@ -1,3 +1,5 @@
+import { isLoopback, isSubtitleSimulator } from './LocalSubtitleObservation'
+
 export interface PlatformAdapter {
   readonly id: 'local' | 'netflix'
   findVideo(document: Document): HTMLVideoElement | null
@@ -13,7 +15,6 @@ const localVideoAdapter: PlatformAdapter = {
 
 function netflixContentKey(document: Document): string | null {
   const url = new URL(document.URL)
-  if (url.pathname === '/netflix-test.html') return url.searchParams.get('episode') || '1'
   return /^\/watch\/([^/]+)\/?$/.exec(url.pathname)?.[1] ?? null
 }
 
@@ -21,7 +22,7 @@ const netflixAdapter: PlatformAdapter = {
   id: 'netflix',
   contentKey: netflixContentKey,
   findVideo(document) {
-    if (netflixContentKey(document) === null) return null
+    if (this.contentKey(document, null) === null) return null
 
     const fullscreen = document.fullscreenElement
     let candidate: HTMLVideoElement | null = null
@@ -39,10 +40,19 @@ const netflixAdapter: PlatformAdapter = {
   },
 }
 
+const simulatorAdapter: PlatformAdapter = {
+  ...netflixAdapter,
+  contentKey(document) {
+    const url = new URL(document.URL)
+    if (!isSubtitleSimulator(url)) return null
+    return url.searchParams.get('episode') || '1'
+  },
+}
+
 export function detectPlatform(url: URL): PlatformAdapter | null {
   if (url.protocol === 'https:' && url.hostname === 'www.netflix.com') return netflixAdapter
-  if (url.protocol !== 'http:' || !['localhost', '127.0.0.1'].includes(url.hostname)) return null
-  if (url.pathname === '/netflix-test.html') return netflixAdapter
+  if (isSubtitleSimulator(url)) return simulatorAdapter
+  if (!isLoopback(url)) return null
   if (url.pathname === '/overlay-test.html') return localVideoAdapter
   return null
 }

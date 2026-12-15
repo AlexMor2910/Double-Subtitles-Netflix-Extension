@@ -10,6 +10,7 @@
     "test": "vitest run",
     "typecheck": "wxt prepare && vue-tsc --noEmit",
     "build:edge": "wxt build -b edge",
+    "build:edge:netflix": "wxt build -b edge -c wxt.netflix.config.ts",
     "dev:preview": "vite --host localhost",
     "build:preview": "vite build"
   },

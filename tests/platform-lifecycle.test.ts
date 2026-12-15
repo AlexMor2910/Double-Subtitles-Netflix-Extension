@@ -54,6 +54,24 @@ describe('platform selection', () => {
 })
 
 describe('player overlay lifecycle', () => {
+  it('clears the registration scope while a document is in the back-forward cache and reopens it on restore', () => {
+    const host = document.createElement('bilingual-subtitle-overlay')
+    const setContent = vi.fn()
+    const clearTracks = vi.fn()
+    stop = startPlayerOverlay(document, simulate(), () => ({
+      host, setContent, clearTracks, updatePlayback: vi.fn(), dispose: vi.fn(),
+    }), vi.fn())
+    expect(setContent).toHaveBeenLastCalledWith('1')
+
+    window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }))
+    expect(clearTracks).toHaveBeenCalledOnce()
+    expect(setContent).toHaveBeenLastCalledWith(null)
+    window.dispatchEvent(new PopStateEvent('popstate'))
+    expect(setContent).toHaveBeenCalledTimes(2)
+    window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
+    expect(setContent).toHaveBeenLastCalledWith('1')
+  })
+
   it('discovers delayed video and maintains one overlay across replacement and cleanup', async () => {
     const { host, report, updatePlayback, dispose, clearTracks } = start()
     const duplicateMount = vi.fn()

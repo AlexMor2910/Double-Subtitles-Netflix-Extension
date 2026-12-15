@@ -1,12 +1,35 @@
 import type { CaptionType } from './SubtitleProvider'
 
-const resourcePath = /^\/registered-subtitles\/([1-9]\d{0,8})\/([a-z]{1,8}(?:-[a-z0-9]{1,8}){0,6})\.(regular|cc|sdh|forced)\.ttml$/i
 export const maxObservedSubtitleLength = 1_000_000
+
+export const rejectionCounts = {
+  'Unsupported request method': 0,
+  'Unsupported response status': 0,
+  'Invalid response URL': 0,
+  'Origin rejection': 0,
+  'Missing response metadata': 0,
+  'Response size rejection': 0,
+  'Resource pathname rejection': 0,
+  'MIME type rejection': 0,
+  'Disallowed DOCTYPE': 0,
+  'Missing root language': 0,
+  'Invalid or undetermined language': 0,
+  'Missing publisher metadata': 0,
+  'Publisher namespace mismatch': 0,
+  'Unsupported movieID location': 0,
+  'Missing movieID': 0,
+  'Conflicting publisher values': 0,
+  'Unrecognized caption type': 0,
+  'Content identity mismatch': 0,
+}
+
+type Rejection = keyof typeof rejectionCounts
 
 export interface ObservedTrack {
   contentId: string
   languageCode: string
   captionType: CaptionType
+  sourceTrackId?: string
 }
 
 export interface ObservationContext {
@@ -14,6 +37,15 @@ export interface ObservationContext {
   contentId: string
   epoch: string
 }
+
+interface SubtitleResponseCandidate {
+  accepts(context: ObservationContext): boolean
+  identify(xml: string, context: ObservationContext, reject?: (reason: Rejection | 'metadata parse failed') => void): ObservedTrack | null
+}
+
+export type SubtitleResponseIdentifier = (url: URL, response: CompletedRequest['response'], reject?: (reason: Rejection) => void) => SubtitleResponseCandidate | null
+export type ObservationDiagnostic = Rejection | 'request completed' | 'policy checked' | 'response matched' | 'context rejected' | 'body unavailable'
+  | 'metadata parse failed' | 'track unidentified' | 'registration accepted' | 'registration declined' | 'observation failed'
 
 export interface RegisterObservedSubtitle {
   type: 'register-observed-subtitle'
@@ -24,7 +56,7 @@ export interface RegisterObservedSubtitle {
 
 export interface CompletedRequest {
   request: { url: string; method: string }
-  response: { status: number }
+  response: { status: number; content?: { mimeType?: string; size?: number } }
   getContent(callback: (body: string, encoding?: string) => void): void
 }
 
@@ -33,18 +65,20 @@ interface CompletedRequests {
   removeListener(listener: (request: CompletedRequest) => void): void
 }
 
-export function parseSubtitleResource(value: string): (ObservedTrack & { origin: string }) | null {
+interface NavigationEvents {
+  addListener(listener: () => void): void
+  removeListener(listener: () => void): void
+}
+
+function parseResponseUrl(value: string): URL | null {
   let url: URL
   try {
     url = new URL(value)
   } catch {
     return null
   }
-  if (url.protocol !== 'http:' || !['localhost', '127.0.0.1'].includes(url.hostname)
-      || url.username || url.password || url.search || url.hash) return null
-  const [, contentId, languageCode, type] = resourcePath.exec(url.pathname) ?? []
-  if (!contentId || !languageCode || !type) return null
-  return { origin: url.origin, contentId, languageCode, captionType: type.toLowerCase() as CaptionType }
+  if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return null
+  return url
 }
 
 function decodeBody(body: string, encoding?: string): string | null {
@@ -59,31 +93,75 @@ function decodeBody(body: string, encoding?: string): string | null {
   }
 }
 
-export function observeCompletedSubtitles(events: CompletedRequests, getContext: () => Promise<ObservationContext | undefined>, deliver: (message: RegisterObservedSubtitle) => Promise<unknown>): () => void {
+export function observeCompletedSubtitles(events: CompletedRequests, identify: SubtitleResponseIdentifier, getContext: () => Promise<ObservationContext | undefined>, deliver: (message: RegisterObservedSubtitle) => Promise<boolean>, report: (event: ObservationDiagnostic) => void = () => {}, navigation?: NavigationEvents): () => void {
   let active = true
+  let navigationGeneration = 0
+  const navigated = () => { navigationGeneration++ }
 
-  async function receive(request: CompletedRequest): Promise<void> {
-    const { status } = request.response
-    if (request.request.method !== 'GET' || !((status >= 200 && status < 300) || status === 304)) return
-    const resource = parseSubtitleResource(request.request.url)
-    if (!resource) return
-    const { origin, ...track } = resource
-    const context = await getContext()
-    if (!active || !context || context.origin !== origin || context.contentId !== track.contentId) return
-
-    request.getContent((body, encoding) => {
-      if (!active) return
-      const xml = decodeBody(body, encoding)
-      if (!xml) return
-      // The isolated receiver verifies the document and the current episode before retaining it.
-      void deliver({ type: 'register-observed-subtitle', epoch: context.epoch, track, xml }).catch(() => {})
-    })
+  function log(event: ObservationDiagnostic): void {
+    if (active) report(event)
   }
 
-  const listener = (request: CompletedRequest) => { void receive(request).catch(() => {}) }
+  async function register(body: string, encoding: string | undefined, candidate: SubtitleResponseCandidate, context: ObservationContext, generation: number): Promise<void> {
+    const xml = decodeBody(body, encoding)
+    if (!xml) {
+      log('body unavailable')
+      return
+    }
+    const current = await getContext()
+    if (!active || generation !== navigationGeneration || current?.epoch !== context.epoch
+        || current.origin !== context.origin || current.contentId !== context.contentId) {
+      log('context rejected')
+      return
+    }
+    const track = candidate.identify(xml, context, log)
+    if (!track || track.contentId !== context.contentId) {
+      log('track unidentified')
+      return
+    }
+    const registered = await deliver({ type: 'register-observed-subtitle', epoch: context.epoch, track, xml })
+    log(registered ? 'registration accepted' : 'registration declined')
+  }
+
+  async function receive(request: CompletedRequest): Promise<void> {
+    log('request completed')
+    const generation = navigationGeneration
+    if (request.request.method !== 'GET') return log('Unsupported request method')
+    const { status } = request.response
+    if (!((status >= 200 && status < 300) || status === 304)) return log('Unsupported response status')
+    const url = parseResponseUrl(request.request.url)
+    if (!url) return log('Invalid response URL')
+    log('policy checked')
+    const candidate = identify(url, request.response, log)
+    if (!candidate) return
+    log('response matched')
+    const context = await getContext()
+    if (!active || generation !== navigationGeneration || !context || !candidate.accepts(context)) {
+      log('context rejected')
+      return
+    }
+
+    try {
+      request.getContent((body, encoding) => {
+        if (!active || generation !== navigationGeneration) return
+        void register(body, encoding, candidate, context, generation).catch(() => log('observation failed'))
+      })
+    } catch {
+      log('body unavailable')
+    }
+  }
+
+  const listener = (request: CompletedRequest) => { void receive(request).catch(() => log('observation failed')) }
   events.addListener(listener)
+  try {
+    navigation?.addListener(navigated)
+  } catch (error) {
+    events.removeListener(listener)
+    throw error
+  }
   return () => {
     active = false
     events.removeListener(listener)
+    navigation?.removeListener(navigated)
   }
 }

@@ -1,15 +1,29 @@
 import { browser } from 'wxt/browser'
-import { observeCompletedSubtitles, type CompletedRequest, type ObservationContext } from '../../src/services/SubtitleObservation'
+import { observeCompletedSubtitles, rejectionCounts, type CompletedRequest, type ObservationContext, type ObservationDiagnostic, type RegisterObservedSubtitle } from '../../src/services/SubtitleObservation'
+import { identifyLocalSubtitle } from '../../src/services/LocalSubtitleObservation'
+import { identifyNetflixSubtitle } from '../../src/services/NetflixSubtitleObservation'
+import { startObserverBridge, type ObserverPulse } from '../../src/services/ObserverDiagnostics'
 
 const tabId = browser.devtools.inspectedWindow.tabId
-// Use the Chromium callback signature to support releases before promise-based DevTools APIs.
-const network = browser.devtools.network.onRequestFinished as unknown as {
-  addListener(listener: (request: CompletedRequest) => void): void
-  removeListener(listener: (request: CompletedRequest) => void): void
+const live = import.meta.env.NETFLIX_EXPERIMENT
+const send = <T>(message: ObserverPulse | RegisterObservedSubtitle | { type: 'subtitle-observation-context' }): Promise<T> =>
+  browser.tabs.sendMessage(tabId, message, { frameId: 0 })
+
+function subscribe(epoch: string | undefined, report: (event: ObservationDiagnostic) => void) {
+  const network = browser.devtools.network.onRequestFinished as unknown as {
+    addListener(listener: (request: CompletedRequest) => void): void
+    removeListener(listener: (request: CompletedRequest) => void): void
+  }
+  async function context() {
+    const current = await send<ObservationContext | undefined>({ type: 'subtitle-observation-context' })
+    return epoch && current?.epoch !== epoch ? undefined : current
+  }
+  return observeCompletedSubtitles(network, live ? identifyNetflixSubtitle : identifyLocalSubtitle, context,
+    message => send<boolean>(message), report, browser.devtools.network.onNavigated)
 }
-const stop = observeCompletedSubtitles(
-  network,
-  (): Promise<ObservationContext | undefined> => browser.tabs.sendMessage(tabId, { type: 'subtitle-observation-context' }, { frameId: 0 }),
-  message => browser.tabs.sendMessage(tabId, message, { frameId: 0 }),
-)
+
+console.debug('[Bilingual subtitles] DevTools initialized')
+const stop = live ? startObserverBridge(message => send(message), subscribe) : subscribe(undefined, event => {
+  if (event !== 'request completed' && event !== 'policy checked' && !(event in rejectionCounts)) console.debug('[Bilingual subtitles]', event)
+})
 window.addEventListener('pagehide', stop, { once: true })
