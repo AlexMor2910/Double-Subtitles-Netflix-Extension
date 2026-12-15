@@ -53,13 +53,13 @@ WXT adds `devtools_page` to the manifest. Static script access stays on loopback
 - The file picker reads only files the user selects. The local track state, TTML parser, playback adapter, and subtitle rendering have separate responsibilities. The overlay renders caption strings as text and reads each track's cues independently from the same video clock.
 - The platform adapters select the video and determine content identity. They share the existing `HTMLVideoAdapter` for media events and playback sampling. The Netflix adapter selects a light-DOM video by rendered size on watch routes. It uses the watch path for episode identity. The fixture uses its synthetic episode parameter.
 - The lifecycle watches for new and replacement videos, rechecks the URL for same-document navigation, and clears tracks when content changes. A resize observer updates the overlay bounds. Container fullscreen reparents the same host into the fullscreen element, which Chromium presents in its top layer. Native video-only fullscreen and Picture-in-Picture are outside the overlay's supported rendering surface. [Fullscreen API guide](https://developer.mozilla.org/en-US/docs/Web/API/Fullscreen_API/Guide)
-- Actual Netflix DOM compatibility remains unverified. Video ranking and episode detection depend on accessible video elements and identifiable watch routes. A content change that keeps the same watch path can require manually clearing the selections.
+- Netflix video ranking and episode detection depend on accessible video elements and identifiable watch routes. A content change that keeps the same watch path can require manually clearing the selections.
 
-## Host access for an authorized Netflix build
+## Experimental Netflix playback in Edge
 
-Default builds register loopback matches only. An explicitly authorized build using the same static content script would add `https://www.netflix.com/*` to its content-script match patterns. Starting on the origin lets the script follow SPA transitions into and out of `/watch/…` without a page reload. Chromium grants site access through that content-script match, so static registration does not require a separate `host_permissions` entry or the `scripting` permission. The adapter uses only the page DOM and standard video properties. [Chromium extension match patterns](https://developer.chrome.com/docs/extensions/develop/concepts/match-patterns)
+Default builds remain loopback-only. For authorized testing, [install the separate Edge experiment](docs/netflix-integration.md#experimental-edge-build). It matches only `https://www.netflix.com/watch/*`. Refresh on the watch page if you arrived from Browse. The overlay starts independently. Acquiring new tracks requires the tab's DevTools and explicit observation. Register all desired languages in one session, switch observation off and close DevTools. Registered tracks remain available in that episode until cleared or the document is replaced.
 
-Live acquisition remains disabled. See the [Netflix integration review](docs/netflix-integration.md) for project comparisons, authorization requirements and the documented API findings.
+The [Milestone 9 decision and Edge test plan](docs/milestone-9.md) explain why independent acquisition remains blocked.
 
 ## Fullscreen investigation
 

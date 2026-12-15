@@ -1,5 +1,7 @@
 # Netflix subtitle integration review
 
+See the [Milestone 9 acquisition decision and acceptance procedure](milestone-9.md) for the current browser API comparison. The experimental build still requires DevTools for new registrations.
+
 The product goal is two independently selected official tracks for the current title, irrespective of audio language. Production stays local. See [the separate Edge experiment](#experimental-edge-build) for installation and diagnostics. This review examined public documentation, declared dependencies and repository licenses. It did not exercise any of the projects against Netflix or reuse their implementation code.
 
 ## Repository comparison
