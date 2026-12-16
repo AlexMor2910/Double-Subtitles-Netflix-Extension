@@ -1,0 +1,368 @@
+{
+  "de": {
+    "Apfel.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:14:28 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "89a1d7a73d45346818393e17f32c00e1f21e6df25fecd60b07c6b01ccba38b21",
+      "url": "https://kaikki.org/dictionary/German/meaning/A/Ap/Apfel.jsonl"
+    },
+    "Bank.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:50:38 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "62a2f46e0dc4174a038a2a0534e33135f992af0f4a73fcaf81646a899088ffb2",
+      "url": "https://kaikki.org/dictionary/German/meaning/B/Ba/Bank.jsonl"
+    },
+    "Haus.jsonl": {
+      "modified": "Sat, 31 Oct 2026 03:02:52 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "600b4a9cdcda6db3d659c1c61b97853dbac334f48cb84d7b76548ef701ef7c19",
+      "url": "https://kaikki.org/dictionary/German/meaning/H/Ha/Haus.jsonl"
+    },
+    "Häusern.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:38:44 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "85b51c75c01367f43001c927bb0f4dc3ee8b5b0bae901511185a0df26b8a10e9",
+      "url": "https://kaikki.org/dictionary/German/meaning/H/H%C3%A4/H%C3%A4usern.jsonl"
+    },
+    "Schloss.jsonl": {
+      "modified": "Sat, 31 Oct 2026 00:45:59 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "40e40a316ebcbaa1f089c9304e502c52c77a94ed247647578d399554664b6142",
+      "url": "https://kaikki.org/dictionary/German/meaning/S/Sc/Schloss.jsonl"
+    },
+    "Straße.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:11:15 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "39f804033410f1c06d3db5c6e9c02dce83226d7b7663860aa57d7116bef1b6f3",
+      "url": "https://kaikki.org/dictionary/German/meaning/S/St/Stra%C3%9Fe.jsonl"
+    },
+    "arbeiten.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:26:53 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "69e3f78e12de01a7aa9cc978ff1b68e21514153824b309488164fefb8300b5b2",
+      "url": "https://kaikki.org/dictionary/German/meaning/a/ar/arbeiten.jsonl"
+    },
+    "aufstehen.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:45:06 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "4be9314913db1e39e0bbbc15441eeb0f106ee60ec4993bd0105cc6e724d2a85a",
+      "url": "https://kaikki.org/dictionary/German/meaning/a/au/aufstehen.jsonl"
+    },
+    "besser.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:52:42 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "cd4531fa22f3ffdc4dd6759f1e39b4c37e09fee68f7573e03a55fc648248aacf",
+      "url": "https://kaikki.org/dictionary/German/meaning/b/be/besser.jsonl"
+    },
+    "bessern.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:39:45 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "9a6e3548fb6166fdcaa3cbca2f9394e78f3ca187f55acb03f93d7bd2e8146012",
+      "url": "https://kaikki.org/dictionary/German/meaning/b/be/bessern.jsonl"
+    },
+    "gearbeitet.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:10:27 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "30af0f3383b17c0521f12fb358b69f10ddde7c051d2638fbdd64e9583e29a850",
+      "url": "https://kaikki.org/dictionary/German/meaning/g/ge/gearbeitet.jsonl"
+    },
+    "gegangen.jsonl": {
+      "modified": "Sat, 31 Oct 2026 00:30:10 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "52fede7b818bf24dc37f0948381a6bf907933186f85914b63d5230cbbcfc7466",
+      "url": "https://kaikki.org/dictionary/German/meaning/g/ge/gegangen.jsonl"
+    },
+    "gehen.jsonl": {
+      "modified": "Sat, 31 Oct 2026 00:47:39 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "02228028b2b238dc03481f6f95de3af5ed699ce0004629f0221d9c8f257e32bd",
+      "url": "https://kaikki.org/dictionary/German/meaning/g/ge/gehen.jsonl"
+    },
+    "ging.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:50:20 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "a5c7740161b32472c9556dac492425c099e2cf8c24b55573f7e94c1ac23109b2",
+      "url": "https://kaikki.org/dictionary/German/meaning/g/gi/ging.jsonl"
+    },
+    "gut.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:10:29 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "dcc114bba710958445b6d427c5c7b822b7767c25a9643fe20612c991f4ee3cdd",
+      "url": "https://kaikki.org/dictionary/German/meaning/g/gu/gut.jsonl"
+    },
+    "möchte.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:47:33 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "55dc8eff7195c58d42188a7404aaf436a025b5a0c244c29b0c74018f6cf5e9ee",
+      "url": "https://kaikki.org/dictionary/German/meaning/m/m%C3%B6/m%C3%B6chte.jsonl"
+    },
+    "mögen.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:41:27 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "25036a35c83430761baf3c61a5a873abf24a417150b1943cde08e6bf78e76a9c",
+      "url": "https://kaikki.org/dictionary/German/meaning/m/m%C3%B6/m%C3%B6gen.jsonl"
+    },
+    "Äpfel.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:08:35 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "46dd68f6699b121d8ca813c891d80239424da7904bfab4947693bb8507aebc49",
+      "url": "https://kaikki.org/dictionary/German/meaning/%C3%84/%C3%84p/%C3%84pfel.jsonl"
+    }
+  },
+  "en": {
+    "bank.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:55:10 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "8147a72d18db49ba0510d08214991a935f49e628a1342c416e24e3224942043e",
+      "url": "https://kaikki.org/dictionary/English/meaning/b/ba/bank.jsonl"
+    },
+    "better.jsonl": {
+      "modified": "Sat, 31 Oct 2026 00:58:13 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "15b7c26a6a341f08c0e3a4063593ce07da66f10a74484085a891eebde912596a",
+      "url": "https://kaikki.org/dictionary/English/meaning/b/be/better.jsonl"
+    },
+    "bettor.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:50:32 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "4daec27b56d86f560997b492aae934be0b0906d2668a2654fe8d6fa168334fe7",
+      "url": "https://kaikki.org/dictionary/English/meaning/b/be/bettor.jsonl"
+    },
+    "child.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:00:13 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "5a577763ba53af5d4e454c86e520d688593e57546d5875d350eb122b923810ce",
+      "url": "https://kaikki.org/dictionary/English/meaning/c/ch/child.jsonl"
+    },
+    "childer.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:56:30 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "faa8cda84fe3b0df0b4550aaf345c109d2e9a8061306ecc76de431ecec4ace76",
+      "url": "https://kaikki.org/dictionary/English/meaning/c/ch/childer.jsonl"
+    },
+    "children.jsonl": {
+      "modified": "Sat, 31 Oct 2026 00:48:08 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "f1e634e72e8900f3952238bc453b0b25ec2e9ecd42705c63050912d7adf7c196",
+      "url": "https://kaikki.org/dictionary/English/meaning/c/ch/children.jsonl"
+    },
+    "go.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:28:51 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "5dc947bae2686fbf93705e48995fc27dbcf18b91abfdbc36ebe76fa8e7e24da0",
+      "url": "https://kaikki.org/dictionary/English/meaning/g/go/go.jsonl"
+    },
+    "good.jsonl": {
+      "modified": "Sat, 31 Oct 2026 00:54:04 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "6061bac36ac9ea3bf870a817c2caca527a76316e4bbe57e9f7262ee6ae49fe37",
+      "url": "https://kaikki.org/dictionary/English/meaning/g/go/good.jsonl"
+    },
+    "mice.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:31:00 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "6198a99b503861c086a7e45937e58fb34eaa41f88e5834c163c37da56cd272e8",
+      "url": "https://kaikki.org/dictionary/English/meaning/m/mi/mice.jsonl"
+    },
+    "mouse.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:23:31 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "6df65403b11962537e5703dfa501ba7e0a1e3eed85914cc9974473b2ca9b789c",
+      "url": "https://kaikki.org/dictionary/English/meaning/m/mo/mouse.jsonl"
+    },
+    "read.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:02:04 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "30887200153b16088cb0daf16b1fed75221a8f9732fa9678b1d2402f31e127cf",
+      "url": "https://kaikki.org/dictionary/English/meaning/r/re/read.jsonl"
+    },
+    "run.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:01:27 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "e82a8a37ae0abb610b700199947b128e6ced2e401137d2ce372b952ae55c2372",
+      "url": "https://kaikki.org/dictionary/English/meaning/r/ru/run.jsonl"
+    },
+    "running.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:29:09 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "82b84879a46556ea98b0225742d48f884a8aa69a038a1b9d2681e85693ef7478",
+      "url": "https://kaikki.org/dictionary/English/meaning/r/ru/running.jsonl"
+    },
+    "saw.jsonl": {
+      "modified": "Sat, 31 Oct 2026 00:29:12 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "55ec0acaa9577dbef0282a1ee832fd8dc543e02465367454b0bdac4ed09505de",
+      "url": "https://kaikki.org/dictionary/English/meaning/s/sa/saw.jsonl"
+    },
+    "see.jsonl": {
+      "modified": "Sat, 31 Oct 2026 00:39:28 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "572e676747bc35032ce697b777c9044a80a8f0f2585338d4eaf4f8a745177181",
+      "url": "https://kaikki.org/dictionary/English/meaning/s/se/see.jsonl"
+    },
+    "well.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:16:02 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "1f4770305d673b3b0efe1a7db16616700fe3770cb3c69948d268ef357a9c7569",
+      "url": "https://kaikki.org/dictionary/English/meaning/w/we/well.jsonl"
+    },
+    "wend.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:15:15 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "26f847b89b32a7e3ec8ad3e950e7882d41cf38751266378f2c3ad71e64c5de48",
+      "url": "https://kaikki.org/dictionary/English/meaning/w/we/wend.jsonl"
+    },
+    "went.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:33:31 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "707dbab3f5c5855152d2e46ffccca2ff204922c1146998c0ecd31000efd46013",
+      "url": "https://kaikki.org/dictionary/English/meaning/w/we/went.jsonl"
+    },
+    "work.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:54:41 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "502e42d3e1984d03d8a19aae027e4dada07f3642766b8fcde3abbeeff26c5636",
+      "url": "https://kaikki.org/dictionary/English/meaning/w/wo/work.jsonl"
+    },
+    "working.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:26:18 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "6aa1f59f2fc0dab9052797e610e65b834267178a2ce5f9bacfc6f6b91fe87113",
+      "url": "https://kaikki.org/dictionary/English/meaning/w/wo/working.jsonl"
+    }
+  },
+  "es": {
+    "año.jsonl": {
+      "modified": "Sat, 31 Oct 2026 00:33:08 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "fd36c1587cd6246388268f113c3330d707a848f8d957bad6781788697f663d35",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/a/a%C3%B1/a%C3%B1o.jsonl"
+    },
+    "bancar.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:32:02 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "c112a8f4b70ff7dcf3a50472a315400c964dfaea2ab94dfc1aab6364d6733103",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/b/ba/bancar.jsonl"
+    },
+    "banco.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:25:55 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "83ada13dc3bed0db8325c548101d16ed72c424421787bb98c8f1c21b39ceab7b",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/b/ba/banco.jsonl"
+    },
+    "bueno.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:01:45 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "4e47e7b0a685aa42fdcbf7085274b2178d0854b2e27a9613d888e430108ae2fb",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/b/bu/bueno.jsonl"
+    },
+    "casa.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:25:43 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "7abea6d23a43b2ccc2506b93e9baf4cd4e96e22cd145f9a7bf0b6d593d644085",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/c/ca/casa.jsonl"
+    },
+    "casar.jsonl": {
+      "modified": "Sat, 31 Oct 2026 00:52:15 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "39047e3aebb81a6f2976d4c0897d9b28ce9f7bfc90023d83fc8b9400301873b2",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/c/ca/casar.jsonl"
+    },
+    "casas.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:00:59 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "dc54519cab24659dce2da4bc89824e8dc5ac37c8b556b16b35a51189d4fd0a64",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/c/ca/casas.jsonl"
+    },
+    "comer.jsonl": {
+      "modified": "Sat, 31 Oct 2026 03:02:40 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "ee9a8cc48c18749a91bdea77e155ed791bf91b69e4d4c2a76f4e2a94571296cb",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/c/co/comer.jsonl"
+    },
+    "comiéndolo.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:02:28 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "2702524b076ee20f098d5338a206febe58343437cf631a09a4e32b458dd3f517",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/c/co/comi%C3%A9ndolo.jsonl"
+    },
+    "fueron.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:01:23 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "2172441f5592396bc323e7e39bbdb4ca82e5e31528c242255007da6ef238be80",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/f/fu/fueron.jsonl"
+    },
+    "fui.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:08:55 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "a6bbac7a9404f7e42e1a0cb38b1e1823225ba7cf1274ce4f07a5b7af4e6f3511",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/f/fu/fui.jsonl"
+    },
+    "hablando.jsonl": {
+      "modified": "Sat, 31 Oct 2026 03:10:29 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "4cfcc3619dbfc631c3b91ab96b3221d9229638eefc4e9650c8274c348ef513bc",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/h/ha/hablando.jsonl"
+    },
+    "hablar.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:51:13 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "de26caad26818dea4a4732d661716fe070f5b35291ee4af10871b696a673461a",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/h/ha/hablar.jsonl"
+    },
+    "ir.jsonl": {
+      "modified": "Sat, 31 Oct 2026 03:02:13 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "61f257f87a8b51fa46c70d9dcefc6f72b1a8b3f40ee901fad46575a47b20a669",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/i/ir/ir.jsonl"
+    },
+    "mejor.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:24:04 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "6fafb06c95bcc3ff7eb1a940c59a920a6469f7142f1e81b290975c0cf53611ce",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/m/me/mejor.jsonl"
+    },
+    "mejorar.jsonl": {
+      "modified": "Sat, 31 Oct 2026 03:00:58 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "b57b345ea2e3756c0c608c619bf08f0455b1446fed6f9f5ca26138f4ae849b37",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/m/me/mejorar.jsonl"
+    },
+    "mejores.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:44:02 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "20160842c866e63a3b4581d9ce274ead404e62ff3bf34abc99a18aed69dcc789",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/m/me/mejores.jsonl"
+    },
+    "niño.jsonl": {
+      "modified": "Sat, 31 Oct 2026 03:06:41 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "3940b3a695da4df02e4daa27b3ab296b31eabada76e8d1d6cb04a4c31c954275",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/n/ni/ni%C3%B1o.jsonl"
+    },
+    "niños.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:10:07 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "67d4903f8d4695c8e5a06b2a80fd988af3cb067a46a88619a0be2aecc9f04f5f",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/n/ni/ni%C3%B1os.jsonl"
+    },
+    "ser.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:15:29 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "d2578b1296b02d6c50fb4d1ee94263e1f2ed9d8e8d4ad176c458c9094331ef28",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/s/se/ser.jsonl"
+    },
+    "tener.jsonl": {
+      "modified": "Sat, 31 Oct 2026 01:46:46 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "134260552b4a8b8a50f6cf88cccc3c8aa71a2afc9c4f43716a5c9343d8a2ee71",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/t/te/tener.jsonl"
+    },
+    "tuvimos.jsonl": {
+      "modified": "Sat, 31 Oct 2026 02:51:11 GMT",
+      "retrieved": "2026-12-16",
+      "sha256": "53160099a214113d10d0d3f71b363b6b16fc072c3726faa1271c72d46f1ca58c",
+      "url": "https://kaikki.org/dictionary/Spanish/meaning/t/tu/tuvimos.jsonl"
+    }
+  }
+}

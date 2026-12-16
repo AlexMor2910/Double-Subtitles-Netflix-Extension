@@ -1,0 +1,295 @@
+[
+  {
+    "attribution": "English Wiktionary contributors via Kaikki/Wiktextract. Filtered, normalized and indexed by LinguaScope.",
+    "entries": [
+      {
+        "article": "https://en.wiktionary.org/wiki/gearbeitet",
+        "forms": [],
+        "id": "603c41530c7c846c9703e56e",
+        "key": "gearbeitet",
+        "lexical": false,
+        "pos": "verb",
+        "senses": [
+          {
+            "definitions": [],
+            "id": 0,
+            "links": [
+              {
+                "key": "arbeiten",
+                "kind": "form_of",
+                "word": "arbeiten"
+              }
+            ],
+            "notes": [
+              "past participle of arbeiten"
+            ],
+            "tags": [
+              "form-of",
+              "participle",
+              "past"
+            ],
+            "translations": []
+          }
+        ],
+        "source": "gearbeitet.jsonl",
+        "tags": [],
+        "translations": [],
+        "word": "gearbeitet"
+      }
+    ],
+    "language": "de",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sources": {
+      "gearbeitet.jsonl": {
+        "modified": "Sat, 31 Oct 2026 02:10:27 GMT",
+        "retrieved": "2026-12-16",
+        "sha256": "30af0f3383b17c0521f12fb358b69f10ddde7c051d2638fbdd64e9583e29a850",
+        "url": "https://kaikki.org/dictionary/German/meaning/g/ge/gearbeitet.jsonl"
+      }
+    },
+    "target": "en",
+    "version": 1
+  },
+  {
+    "attribution": "English Wiktionary contributors via Kaikki/Wiktextract. Filtered, normalized and indexed by LinguaScope.",
+    "entries": [
+      {
+        "article": "https://en.wiktionary.org/wiki/fui",
+        "forms": [],
+        "id": "a8930332dc7329eb3acfffad",
+        "key": "fui",
+        "lexical": false,
+        "pos": "verb",
+        "senses": [
+          {
+            "definitions": [],
+            "id": 0,
+            "links": [
+              {
+                "key": "ir",
+                "kind": "form_of",
+                "word": "ir"
+              }
+            ],
+            "notes": [
+              "first-person singular preterite indicative of ir"
+            ],
+            "tags": [
+              "first-person",
+              "form-of",
+              "indicative",
+              "preterite",
+              "singular"
+            ],
+            "translations": []
+          },
+          {
+            "definitions": [],
+            "id": 1,
+            "links": [
+              {
+                "key": "ser",
+                "kind": "form_of",
+                "word": "ser"
+              }
+            ],
+            "notes": [
+              "first-person singular preterite indicative of ser"
+            ],
+            "tags": [
+              "first-person",
+              "form-of",
+              "indicative",
+              "preterite",
+              "singular"
+            ],
+            "translations": []
+          }
+        ],
+        "source": "fui.jsonl",
+        "tags": [],
+        "translations": [],
+        "word": "fui"
+      },
+      {
+        "article": "https://en.wiktionary.org/wiki/ni%C3%B1o",
+        "forms": [
+          {
+            "key": "niños",
+            "kind": "inflection",
+            "tags": [
+              "plural"
+            ],
+            "word": "niños"
+          },
+          {
+            "key": "niñas",
+            "kind": "inflection",
+            "tags": [
+              "feminine",
+              "plural"
+            ],
+            "word": "niñas"
+          },
+          {
+            "key": "ñiño",
+            "kind": "alternative",
+            "tags": [
+              "alternative"
+            ],
+            "word": "ñiño"
+          }
+        ],
+        "id": "c55c0e973edd8f609714df39",
+        "key": "niño",
+        "lexical": true,
+        "pos": "noun",
+        "senses": [
+          {
+            "definitions": [
+              "child, boy"
+            ],
+            "id": 0,
+            "links": [],
+            "notes": [],
+            "tags": [
+              "masculine"
+            ],
+            "translations": []
+          }
+        ],
+        "source": "niño.jsonl",
+        "tags": [],
+        "translations": [],
+        "word": "niño"
+      },
+      {
+        "article": "https://en.wiktionary.org/wiki/ni%C3%B1os",
+        "forms": [],
+        "id": "f718f9c6fc56b6e2f43c9805",
+        "key": "niños",
+        "lexical": false,
+        "pos": "noun",
+        "senses": [
+          {
+            "definitions": [],
+            "id": 0,
+            "links": [
+              {
+                "key": "niño",
+                "kind": "form_of",
+                "word": "niño"
+              }
+            ],
+            "notes": [
+              "plural of niño"
+            ],
+            "tags": [
+              "form-of",
+              "masculine",
+              "plural"
+            ],
+            "translations": []
+          }
+        ],
+        "source": "niños.jsonl",
+        "tags": [],
+        "translations": [],
+        "word": "niños"
+      }
+    ],
+    "language": "es",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sources": {
+      "fui.jsonl": {
+        "modified": "Sat, 31 Oct 2026 02:08:55 GMT",
+        "retrieved": "2026-12-16",
+        "sha256": "a6bbac7a9404f7e42e1a0cb38b1e1823225ba7cf1274ce4f07a5b7af4e6f3511",
+        "url": "https://kaikki.org/dictionary/Spanish/meaning/f/fu/fui.jsonl"
+      },
+      "niño.jsonl": {
+        "modified": "Sat, 31 Oct 2026 03:06:41 GMT",
+        "retrieved": "2026-12-16",
+        "sha256": "3940b3a695da4df02e4daa27b3ab296b31eabada76e8d1d6cb04a4c31c954275",
+        "url": "https://kaikki.org/dictionary/Spanish/meaning/n/ni/ni%C3%B1o.jsonl"
+      },
+      "niños.jsonl": {
+        "modified": "Sat, 31 Oct 2026 02:10:07 GMT",
+        "retrieved": "2026-12-16",
+        "sha256": "67d4903f8d4695c8e5a06b2a80fd988af3cb067a46a88619a0be2aecc9f04f5f",
+        "url": "https://kaikki.org/dictionary/Spanish/meaning/n/ni/ni%C3%B1os.jsonl"
+      }
+    },
+    "target": "en",
+    "version": 1
+  },
+  {
+    "attribution": "English Wiktionary contributors via Kaikki/Wiktextract. Filtered, normalized and indexed by LinguaScope.",
+    "entries": [
+      {
+        "article": "https://en.wiktionary.org/wiki/children",
+        "forms": [],
+        "id": "d373eff04ae079b2fd1bbc08",
+        "key": "children",
+        "lexical": false,
+        "pos": "noun",
+        "senses": [
+          {
+            "definitions": [],
+            "id": 0,
+            "links": [
+              {
+                "key": "child",
+                "kind": "form_of",
+                "word": "child"
+              }
+            ],
+            "notes": [
+              "plural of child"
+            ],
+            "tags": [
+              "form-of",
+              "plural"
+            ],
+            "translations": []
+          },
+          {
+            "definitions": [],
+            "id": 1,
+            "links": [
+              {
+                "key": "childer",
+                "kind": "form_of",
+                "word": "childer"
+              }
+            ],
+            "notes": [
+              "plural of childer"
+            ],
+            "tags": [
+              "form-of",
+              "plural"
+            ],
+            "translations": []
+          }
+        ],
+        "source": "children.jsonl",
+        "tags": [],
+        "translations": [],
+        "word": "children"
+      }
+    ],
+    "language": "en",
+    "license": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "sources": {
+      "children.jsonl": {
+        "modified": "Sat, 31 Oct 2026 00:48:08 GMT",
+        "retrieved": "2026-12-16",
+        "sha256": "f1e634e72e8900f3952238bc453b0b25ec2e9ecd42705c63050912d7adf7c196",
+        "url": "https://kaikki.org/dictionary/English/meaning/c/ch/children.jsonl"
+      }
+    },
+    "target": "en",
+    "version": 1
+  }
+]
