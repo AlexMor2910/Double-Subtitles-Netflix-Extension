@@ -14,6 +14,11 @@ const playbackEvents = [
 export class HTMLVideoAdapter {
   constructor(readonly element: HTMLVideoElement) {}
 
+  pause(): boolean {
+    if (!this.element.paused && !this.element.ended) this.element.pause()
+    return this.element.paused || this.element.ended
+  }
+
   get state(): VideoPlaybackState {
     const { currentTime, paused, ended, seeking, playbackRate } = this.element
     return { currentTime, paused, ended, seeking, playbackRate }
@@ -23,8 +28,10 @@ export class HTMLVideoAdapter {
     const view = this.element.ownerDocument.defaultView!
     let frame: number | undefined
 
-    const update = () => {
+    const update = (event?: Event) => {
       const state = this.state
+      // A short seek can complete before its queued seeking event is delivered.
+      if (event?.type === 'seeking') state.seeking = true
       onChange(state)
       if (!state.paused && !state.ended) {
         frame ??= view.requestAnimationFrame(() => {

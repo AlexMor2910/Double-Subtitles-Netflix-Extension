@@ -23,9 +23,19 @@ Run `npm run dev:preview` and open the printed loopback URL. The standalone slid
 
 Choose **Appearance** for separate size (12–56 px), color and weight (400–800 in hundreds). Primary starts at 30 px white 700, secondary at 24 px pale gold 500. The shared black background starts at 78% opacity (0–100%), spacing at 8 px (0–40) and height at 10% of available travel from the bottom (0–100%). **Reset appearance** restores these values without clearing selections. Swapping changes the content in each slot.
 
-With focus outside controls, hold **Ctrl+Alt+Shift** and press **1** to swap, **2** to toggle text or **3** to toggle the panel. Use the top digit row. The standalone preview keeps changes until reload. Installed builds request only `storage` to save appearance in extension-local storage across sessions. No subtitles or viewing data are saved. Small video areas can reduce rendered size to fit.
+With focus outside controls, hold **Ctrl+Alt+Shift** and press **1** to swap, **2** to toggle text or **3** to toggle the panel. Use the top digit row. The standalone preview keeps changes until reload. Installed builds request only `storage` to save appearance and interaction settings locally across sessions. No subtitles or viewing data are saved. Small video areas can reduce rendered size to fit.
 
 [Milestone 10](docs/milestone-10.md) was **completed on December 15, 2026**. The user reported **28/28 manual checks passed** across the standalone preview (14/14), installed local Edge extension (8/8) and authorized Netflix experiment (6/6). The earlier automated suite passed 91/91 tests across 12 files. See the [verification record](docs/milestone-10.md#verification) for coverage and retest instructions.
+
+## Interactive lower subtitles · dictionary preview
+
+**Milestone 12.2 was completed on December 15, 2026.** The user reported **44/44 manual checks passed** across the standalone preview (19/19), installed local Edge extension (15/15) and authorized Netflix experiment (10/10). The [verification record](docs/milestone-12.2.md#verification-record) separates these results from the earlier 132/132 regression tests. Netflix testing covered word interaction and playback. Real dictionary lookups were unavailable, and physical touch was not manually verified.
+
+Run `npm run dev:preview` and open the root URL printed by Vite. Choose **es** below the scene and select **fui** to see two interpretations. Try **en** for **bank**, delayed **Slow** and simulated **error**. **ja** demonstrates an unsupported dictionary language. With **und**, open **Tracks** to see why word lookup is unavailable. This standalone preview uses a **small synthetic test dictionary** and a simulated playback clock.
+
+Only the secondary slot has selectable words, even when it appears alone. Hover highlights a word. Click, tap or Tab to a cue, move with Left/Right or Home/End, and press Enter or Space. Escape closes the result. Under **Tracks → Word lookup**, interaction and automatic pausing both default to on. Closing a lookup leaves playback as it is. **Reset appearance** does not reset these two preferences.
+
+Installed extensions store the two switches locally with the existing storage permission. Selected words and lookup results stay in memory. Installed builds support word selection and pausing but display a dictionary-unavailable message until a real provider is integrated. No dictionary service is contacted. See [Milestone 12.2](docs/milestone-12.2.md) for verification, screenshots and the manual acceptance checklist.
 
 ## Test live playback
 
@@ -59,7 +69,7 @@ WXT adds `devtools_page` to the manifest. Static script access stays on loopback
 
 ## Architecture and scope
 
-- WXT registers its content script on the two loopback test pages. Vue mounts once per document in a closed shadow root. Subtitle state stays in memory. Only appearance uses extension storage. There is no background worker.
+- WXT registers its content script on the two loopback test pages. Vue mounts once per document in a closed shadow root. Subtitle state stays in memory. Only appearance and interaction preferences use extension storage. There is no background worker.
 - The file picker reads only files the user selects. The local track state, TTML parser, playback adapter, and subtitle rendering have separate responsibilities. The overlay renders caption strings as text and reads each track's cues independently from the same video clock.
 - The platform adapters select the video and determine content identity. They share the existing `HTMLVideoAdapter` for media events and playback sampling. The Netflix adapter selects a light-DOM video by rendered size on watch routes. It uses the watch path for episode identity. The fixture uses its synthetic episode parameter.
 - The lifecycle watches for new and replacement videos, rechecks the URL for same-document navigation, and clears tracks when content changes. A resize observer updates the overlay bounds. Container fullscreen reparents the same host into the fullscreen element, which Chromium presents in its top layer. Native video-only fullscreen and Picture-in-Picture are outside the overlay's supported rendering surface. [Fullscreen API guide](https://developer.mozilla.org/en-US/docs/Web/API/Fullscreen_API/Guide)

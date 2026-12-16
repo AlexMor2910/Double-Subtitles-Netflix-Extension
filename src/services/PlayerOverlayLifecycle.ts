@@ -7,6 +7,7 @@ type Diagnostic = 'waiting for video' | 'video discovered' | 'video replaced' | 
 interface OverlaySurface {
   host: HTMLElement
   updatePlayback(state: VideoPlaybackState | null): void
+  setPlayer?(player: HTMLVideoAdapter | null): void
   clearTracks(): void
   setContent?(contentId: string | null): void
   dispose(): void
@@ -66,10 +67,12 @@ export function startPlayerOverlay(document: Document, platform: PlatformAdapter
       unsubscribe?.()
       currentVideo = video
       resizeObserver?.disconnect()
-      if (video) {
+      const adapter = video ? new HTMLVideoAdapter(video) : null
+      surface.setPlayer?.(adapter)
+      if (video && adapter) {
         resizeObserver?.observe(video)
         if (video.parentElement) resizeObserver?.observe(video.parentElement)
-        unsubscribe = new HTMLVideoAdapter(video).subscribe(surface.updatePlayback)
+        unsubscribe = adapter.subscribe(surface.updatePlayback)
       } else {
         unsubscribe = undefined
         surface.updatePlayback(null)

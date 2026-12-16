@@ -17,9 +17,10 @@ export function defaults() {
 }
 
 export type Appearance = ReturnType<typeof defaults>
-export interface AppearanceStore {
+export type AppearanceStore = PreferenceStore<Appearance>
+export interface PreferenceStore<T> {
   read(): Promise<unknown>
-  write(value: Appearance): Promise<void>
+  write(value: T): Promise<void>
 }
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -53,7 +54,12 @@ export function validateAppearance(raw: unknown): Appearance {
 }
 
 export function useAppearance(store?: AppearanceStore) {
-  const appearance = ref(defaults())
+  const { preferences: appearance, reset, unavailable } = usePreferences(store, validateAppearance)
+  return { appearance, reset, unavailable }
+}
+
+export function usePreferences<T extends object>(store: PreferenceStore<T> | undefined, validate: (value: unknown) => T) {
+  const preferences = ref(validate(undefined))
   const unavailable = ref(false)
   let edited = false
   let restoring = false
@@ -65,7 +71,7 @@ export function useAppearance(store?: AppearanceStore) {
       const saved = await store?.read()
       if (!edited && !disposed) {
         restoring = true
-        appearance.value = validateAppearance(saved)
+        preferences.value = validate(saved)
         restoring = false
       }
     } catch {
@@ -78,14 +84,14 @@ export function useAppearance(store?: AppearanceStore) {
     clearTimeout(timer)
     timer = undefined
     try {
-      await store.write(validateAppearance(appearance.value))
+      await store.write(validate(preferences.value))
       unavailable.value = false
     } catch {
       unavailable.value = true
     }
   }
 
-  watch(appearance, () => {
+  watch(preferences, () => {
     if (restoring || !store) return
     edited = true
     clearTimeout(timer)
@@ -102,8 +108,8 @@ export function useAppearance(store?: AppearanceStore) {
     void flush()
   })
   function reset() {
-    appearance.value = defaults()
+    preferences.value = validate(undefined)
     void flush()
   }
-  return { appearance, unavailable, reset }
+  return { preferences, unavailable, reset }
 }

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { previewDictionary, samples as wordSamples } from './preview/wordDictionary'
 import SubtitleOverlay from './components/SubtitleOverlay.vue'
 import './components/subtitle-overlay.css'
 import german from '../tests/fixtures/de.ttml?raw'
@@ -8,11 +9,41 @@ import spanish from '../tests/fixtures/es.ttml?raw'
 const overlay = ref<InstanceType<typeof SubtitleOverlay>>()
 const clock = { playback: shallowRef({ currentTime: 1.5, paused: true, seeking: false, ended: false, playbackRate: 1 }) }
 const time = ref(1.5)
+let timer: number | undefined
+function pause() {
+  window.clearInterval(timer)
+  clock.playback.value = { ...clock.playback.value, paused: true }
+  return true
+}
+const player = { adapter: shallowRef({ pause }) }
+function play() {
+  if (!clock.playback.value.paused) return pause()
+  if (time.value >= duration.value) time.value = 0
+  clock.playback.value = { ...clock.playback.value, paused: false }
+  timer = window.setInterval(() => {
+    time.value = Math.min(duration.value, time.value + 0.05)
+    if (time.value >= duration.value) pause()
+  }, 50)
+}
+function seek(event: Event) {
+  clock.playback.value = { ...clock.playback.value, seeking: true }
+  time.value = (event.target as HTMLInputElement).valueAsNumber
+  clock.playback.value = { ...clock.playback.value, seeking: false, currentTime: time.value }
+}
+async function example(lang: keyof typeof wordSamples) {
+  pause()
+  const text = wordSamples[lang].replace('\n', '<br/>')
+  const xml = `<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttp="http://www.w3.org/ns/ttml#parameter" ttp:tickRate="1000" xml:lang="${lang}"><body><div><p begin="0t" end="15000t">${text}</p></div></body></tt>`
+  await overlay.value?.load(1, { name: lang + '.ttml', text: async () => xml })
+  time.value = 1.5
+}
+onBeforeUnmount(pause)
 const duration = computed(() => overlay.value?.duration ?? 0)
 watch(duration, end => { time.value = Math.min(time.value, end) })
 watch(time, currentTime => { clock.playback.value = { ...clock.playback.value, currentTime } })
 
 async function samples() {
+  pause()
   await Promise.all([
     overlay.value?.load(0, { name: 'de.ttml', text: async () => german }),
     overlay.value?.load(1, { name: 'es.ttml', text: async () => spanish }),
@@ -44,16 +75,18 @@ onMounted(samples)
           <path fill="#101e32" d="M0 -103L-12 -63H-7L-18 -39H-11L-24 -10H-3V25H3V-10H24L11 -39H18L7 -63H12Z"/>
         </g>
       </svg>
-      <SubtitleOverlay ref="overlay" :playback="clock.playback" />
+      <SubtitleOverlay ref="overlay" :playback="clock.playback" :player="player.adapter" :dictionary="previewDictionary" />
     </div>
     <div class="timeline">
-      <label for="playback-time">Playback time</label>
-      <input id="playback-time" :key="duration" v-model.number="time" type="range" min="0" :max="duration" step="any" :disabled="!duration" />
+      <button :disabled="!duration" @click="play">{{ clock.playback.value.paused ? 'Play' : 'Pause' }}</button>
+      <input id="playback-time" :key="duration" :value="time" aria-label="Simulated playback time" @input="seek" type="range" min="0" :max="duration" step="any" :disabled="!duration" />
       <output for="playback-time">{{ time.toFixed(3) }} s</output>
     </div>
     <footer>
-      <p>Open the subtitle menu in the top right to load files or change appearance. Preview settings last until reload.</p>
+      <p>Test lower track</p>
+      <button v-for="(_, lang) in wordSamples" :key="lang" @click="example(lang)">{{ lang }}</button>
       <button @click="samples">Reload samples</button>
+      <p>Choose a lower word to try the synthetic dictionary. Playback is simulated. Settings reset on reload.</p>
     </footer>
   </main>
 </template>

@@ -15,4 +15,5 @@ h1 { font-size: 22px; letter-spacing: -.6px; color: #83ebd1; margin: 0; }
 .timeline input { flex: 1; accent-color: #83ebd1; min-width: 80px; }
 footer { justify-content: space-between; margin-top: 16px; color: #adbed3; }
 footer p { margin: 0; }
-footer button { border: 1px solid #485669; color: white; background: #172335; padding: 9px 14px; border-radius: 9px; cursor: pointer; }
+footer button, .timeline button { border: 1px solid #485669; color: white; background: #172335; padding: 9px 14px; border-radius: 9px; cursor: pointer; }
+footer button:hover, .timeline button:hover { border-color: #83ebd1; }

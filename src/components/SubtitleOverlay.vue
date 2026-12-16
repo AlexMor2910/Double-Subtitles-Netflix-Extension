@@ -1,8 +1,14 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch, type ShallowRef } from 'vue'
+import WordCue from './WordCue.vue'
+import DictionaryPanel from './DictionaryPanel.vue'
+import { useInteraction, type Interaction } from '../services/interaction'
+import { useWordLookup, type WordDictionary } from '../services/wordLookup'
+import { sourceLocale, wordSegmenter, type SubtitleSegment } from '../services/wordSegments'
+import type { SubtitleCue } from '../types/subtitles'
 import AppearanceControls from './AppearanceControls.vue'
 import { useCaptionFit } from '../services/captionFit'
-import { slots as appearanceSlots, useAppearance, type AppearanceStore } from '../services/appearance'
+import { slots as appearanceSlots, useAppearance, type AppearanceStore, type PreferenceStore } from '../services/appearance'
 import { useOverlayShortcuts } from '../services/overlayShortcuts'
 import { getActiveCues } from '../services/SubtitleSynchronizer'
 import { useLocalSubtitleTracks } from '../services/useLocalSubtitleTracks'
@@ -13,6 +19,9 @@ import type { panelState } from '../services/ObserverDiagnostics'
 
 const props = defineProps<{
   playback: ShallowRef<VideoPlaybackState | null>
+  player?: ShallowRef<{ pause(): boolean } | null>
+  dictionary?: WordDictionary
+  interactionStore?: PreferenceStore<Interaction>
   contentRevision?: ShallowRef<number>
   contentId?: ShallowRef<string | null>
   store?: AppearanceStore
@@ -28,6 +37,15 @@ const expanded = ref(false)
 const editing = ref(false)
 const panel = ref<HTMLElement | null>(null)
 const { appearance, reset, unavailable } = useAppearance(props.store)
+const { preferences: interaction, unavailable: interactionUnavailable } = useInteraction(props.interactionStore)
+const { selection, request, close } = useWordLookup()
+const pauseFailed = ref(false)
+const lowerLanguage = computed(() => selections.value[1].loaded?.track.languageCode)
+const segmentationMessage = computed(() => {
+  if (!interaction.value.enabled || !selections.value[1].loaded) return
+  if (!sourceLocale(lowerLanguage.value)) return 'Unknown lower track language. Word lookup is disabled.'
+  if (!wordSegmenter(lowerLanguage.value)) return 'Word segmentation is unavailable for this language.'
+})
 const area = useCaptionFit(appearance)
 const captionStyle = computed(() => {
   const { position, spacing, background, opacity } = appearance.value
@@ -49,6 +67,17 @@ const captionLabels: Record<CaptionType, string> = {
 }
 const playbackTime = computed(() => props.playback.value?.currentTime)
 
+// Keep overlapping cues stable when a sibling expires, even for repeated XML IDs.
+const cueKeys = new WeakMap<SubtitleCue, symbol>()
+function cueKey(cue: SubtitleCue) {
+  let key = cueKeys.get(cue)
+  if (!key) {
+    key = Symbol()
+    cueKeys.set(cue, key)
+  }
+  return key
+}
+
 const captions = computed(() => {
   const time = playbackTime.value
   if (!enabled.value || time === undefined) return []
@@ -58,6 +87,47 @@ const captions = computed(() => {
     cues: loaded ? getActiveCues(loaded.track, time) : [],
   }))
 })
+
+function pick(cue: SubtitleCue, part: SubtitleSegment) {
+  const state = props.playback.value
+  if (!state || state.seeking || !interaction.value.enabled || !captions.value[1]?.cues.includes(cue)) return
+  pauseFailed.value = false
+  if (interaction.value.pause && !state.paused && !state.ended) {
+    try {
+      pauseFailed.value = !props.player?.value?.pause()
+    } catch {
+      pauseFailed.value = true
+    }
+  }
+  void request(cue, part, lowerLanguage.value, props.dictionary)
+}
+
+function dismiss() {
+  area.value?.querySelector<HTMLElement>('.subtitle-word[aria-pressed=true]')?.focus({ preventScroll: true })
+  close()
+}
+
+watch(() => !!selection.value, (active, _, cleanup) => {
+  if (!active) return
+  function escape(event: KeyboardEvent) {
+    if (event.key !== 'Escape' || event.isComposing || event.defaultPrevented) return
+    const root = panel.value?.getRootNode()
+    const target = root instanceof ShadowRoot && event.target === root.host ? root.activeElement : event.target
+    if (target instanceof Element && (target.closest('input, textarea, select, [contenteditable]') || panel.value?.contains(target))) return
+    event.stopPropagation()
+    event.preventDefault()
+    dismiss()
+  }
+  window.addEventListener('keydown', escape, true)
+  cleanup(() => window.removeEventListener('keydown', escape, true))
+})
+watch([enabled, () => interaction.value.enabled, () => selections.value[1], () => props.player?.value,
+  () => props.contentId?.value, () => props.contentRevision?.value, () => props.dictionary], close, { flush: 'sync' })
+watch(() => props.playback.value, (state, previous) => {
+  const cue = selection.value?.cue
+  if (cue && (!state || state.seeking || state.ended || (previous?.paused && !state.paused)
+    || state.currentTime < cue.startTime || state.currentTime >= cue.endTime)) close()
+}, { flush: 'sync' })
 
 function chooseFile(slot: 0 | 1, event: Event): void {
   const input = event.currentTarget as HTMLInputElement
@@ -155,9 +225,16 @@ onBeforeUnmount(dispose)
             </template>
           </dl>
         </details>
+        <fieldset class="interaction">
+          <legend>Word lookup</legend>
+          <label><input v-model="interaction.enabled" type="checkbox" /> Enable interactive subtitles</label>
+          <label><input v-model="interaction.pause" type="checkbox" :disabled="!interaction.enabled" /> Pause playback on word selection</label>
+          <p v-if="segmentationMessage" role="status">{{ segmentationMessage }}</p>
+          <p v-else-if="interaction.enabled">{{ dictionary?.attribution ?? 'Dictionary data is not yet available in this build.' }}</p>
+        </fieldset>
       </div>
       <AppearanceControls v-if="editing" v-model="appearance" @reset="reset" />
-      <p v-if="unavailable" role="status">Storage unavailable. Changes may only last for this page.</p>
+      <p v-if="unavailable || interactionUnavailable" role="status">Storage unavailable. Changes may only last for this page.</p>
     </div>
   </aside>
   <div ref="area" class="captions" :style="captionStyle">
@@ -165,11 +242,15 @@ onBeforeUnmount(dispose)
       <template v-for="(key, index) in appearanceSlots" :key="key">
         <div v-if="captions[index]?.cues.length" :class="['track', key]" :lang="captions[index]?.language"
           :style="{ '--size': appearance[key].size + 'px', color: appearance[key].color, fontWeight: appearance[key].weight }">
-          <div v-for="(cue, cueIndex) in captions[index]?.cues" :key="cueIndex" class="cue">
-            <span dir="auto">{{ cue.text }}</span>
+          <div v-for="cue in captions[index]?.cues" :key="cueKey(cue)" class="cue">
+            <WordCue v-if="index === 1 && interaction.enabled && !segmentationMessage" :cue="cue" :language="lowerLanguage"
+              :selected="selection?.cue === cue ? selection.segment.start : undefined" @pick="pick(cue, $event)" />
+            <span v-else dir="auto">{{ cue.text }}</span>
           </div>
         </div>
       </template>
     </div>
   </div>
+  <DictionaryPanel v-if="selection" :selection="selection" :attribution="dictionary?.attribution"
+    :pause-failed="pauseFailed" @close="dismiss" />
 </template>

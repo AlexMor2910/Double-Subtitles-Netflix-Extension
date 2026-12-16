@@ -1,11 +1,12 @@
 import { createApp, reactive, shallowRef } from 'vue'
 import { emptyCounts, panelState } from '../src/services/ObserverDiagnostics'
-import { appearanceKey, type AppearanceStore } from '../src/services/appearance'
+import { appearanceKey, type PreferenceStore } from '../src/services/appearance'
+import { interactionKey } from '../src/services/interaction'
 import { browser } from 'wxt/browser'
 import { defineContentScript } from 'wxt/utils/define-content-script'
 import SubtitleOverlay from '../src/components/SubtitleOverlay.vue'
 import overlayStyles from '../src/components/subtitle-overlay.css?inline'
-import type { VideoPlaybackState } from '../src/services/HTMLVideoAdapter'
+import type { HTMLVideoAdapter, VideoPlaybackState } from '../src/services/HTMLVideoAdapter'
 import { detectPlatform } from '../src/services/PlatformAdapter'
 import { startPlayerOverlay } from '../src/services/PlayerOverlayLifecycle'
 import { LocalCatalogSubtitleProvider } from '../src/services/LocalCatalogSubtitleProvider'
@@ -83,15 +84,22 @@ export default defineContentScript({
         if (result !== undefined) respond(result)
       }
       if (registration) browser.runtime.onMessage.addListener(receive)
-      const store: AppearanceStore = {
-        read: async () => (await browser.storage.local.get(appearanceKey))[appearanceKey],
-        write: async value => { await browser.storage.local.set({ [appearanceKey]: value }) },
+      function localStore<T>(key: string): PreferenceStore<T> {
+        return {
+          read: async () => (await browser.storage.local.get(key))[key],
+          write: async value => { await browser.storage.local.set({ [key]: value }) },
+        }
       }
-      const app = createApp(SubtitleOverlay, { store, playback, contentRevision, contentId, provider, report, diagnostics, observing: live ? observing : undefined, toggleObservation })
+      const player = shallowRef<HTMLVideoAdapter | null>(null)
+      const app = createApp(SubtitleOverlay, {
+        store: localStore(appearanceKey), interactionStore: localStore(interactionKey), player,
+        playback, contentRevision, contentId, provider, report, diagnostics, observing: live ? observing : undefined, toggleObservation,
+      })
       app.mount(container)
 
       return {
         host,
+        setPlayer: next => { player.value = next },
         updatePlayback: state => { playback.value = state },
         clearTracks: () => { contentRevision.value++ },
         setContent: next => {

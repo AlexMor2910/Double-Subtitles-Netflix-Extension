@@ -116,7 +116,7 @@
   overflow-wrap: anywhere;
   text-shadow: 0 1px 3px #000b;
 }
-.cue span {
+.cue > span {
   padding-inline: 0.32em;
   background: var(--back);
   border-radius: 0.15em;
@@ -125,3 +125,43 @@
   white-space: pre-wrap;
   unicode-bidi: plaintext;
 }
+.subtitle-word {
+  pointer-events: auto;
+  cursor: pointer;
+  touch-action: manipulation;
+  border-radius: .12em;
+  text-decoration: underline dotted #ffffff65 .055em;
+  text-underline-offset: .1em;
+}
+.subtitle-word:hover { background: #92ffe839; }
+.subtitle-word[aria-pressed=true] { background: #106254; color: white; text-decoration-style: solid; }
+.subtitle-word:focus-visible, .dictionary button:focus-visible { outline: 2px solid #9fffe8; outline-offset: -1px; }
+.interaction { display: grid; gap: 6px; min-width: 0; margin: 0; border: 1px solid #394655; border-radius: 10px; }
+.interaction legend { font-weight: 650; }
+.dictionary {
+  position: absolute;
+  z-index: 1;
+  left: 8px;
+  top: 8px;
+  box-sizing: border-box;
+  width: min(320px, 100% - 16px);
+  max-height: min(60%, 380px);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  pointer-events: auto;
+  background: #101923fa;
+  color: #f5f8ff;
+  font: 14px/1.45 system-ui, sans-serif;
+  padding: 0 16px 14px;
+  border: 1px solid #ffffff36;
+  border-radius: 14px;
+  box-shadow: 0 8px 28px #0005;
+}
+.dictionary-head { display: flex; align-items: center; gap: 10px; padding: 10px 0; background: #101923; position: sticky; top: 0; }
+.dictionary-head strong { font-size: 20px; color: #83ebd1; }
+.dictionary-head button { margin-left: auto; background: #283546; color: white; border: 0; border-radius: 8px; font-size: 20px; cursor: pointer; padding: 4px 10px; }
+.dictionary section { border-top: 1px solid #394655; padding: 9px 0; }
+.dictionary p { margin: 0 0 6px; }
+.dictionary small { display: block; font-size: 12px; color: #c2d1e2; }
+.dictionary > small { margin-top: 6px; color: #97decf; }

@@ -5,7 +5,8 @@ export function useOverlayShortcuts(panel: Ref<HTMLElement | null>, active: () =
     if (!event.ctrlKey || !event.altKey || !event.shiftKey || event.metaKey || event.repeat || event.isComposing || event.defaultPrevented) return
     if (!panel.value?.isConnected || !active()) return
     const root = panel.value.getRootNode()
-    if (root instanceof ShadowRoot && (root.host.hasAttribute('hidden') || root.activeElement)) return
+    if (root instanceof ShadowRoot && (root.host.hasAttribute('hidden') ||
+      (root.activeElement && !root.activeElement.matches('.subtitle-word')))) return
     if (event.composedPath().some(node => node instanceof Element &&
       (node.matches('input,textarea,select,button,summary,[contenteditable],[role="textbox"],[role="combobox"],[role="slider"]') || panel.value?.contains(node)))) return
     switch (event.code) {
