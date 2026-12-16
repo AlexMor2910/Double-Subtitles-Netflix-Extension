@@ -1,0 +1,6 @@
+<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttp="http://www.w3.org/ns/ttml#parameter"
+    ttp:tickRate="1000" xml:lang="en">
+  <body><div>
+    <p begin="0t" end="5000t">Beyond the lake, the last train of the evening winds through the hills.<br/>“Will we get there before sunset?”<br/>مساء الخير! — こんにちは。</p>
+  </div></body>
+</tt>

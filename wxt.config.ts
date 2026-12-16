@@ -5,6 +5,7 @@ export default defineConfig({
   manifestVersion: 3,
   targetBrowsers: ['chrome', 'edge'],
   manifest: {
+    permissions: ['storage'],
     name: 'Bilingual Subtitle Overlay',
     description: 'Preview two local subtitle tracks on the supported video test page.',
     web_accessible_resources: [{

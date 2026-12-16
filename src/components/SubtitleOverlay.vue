@@ -1,5 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch, type ShallowRef } from 'vue'
+import AppearanceControls from './AppearanceControls.vue'
+import { useCaptionFit } from '../services/captionFit'
+import { slots as appearanceSlots, useAppearance, type AppearanceStore } from '../services/appearance'
+import { useOverlayShortcuts } from '../services/overlayShortcuts'
 import { getActiveCues } from '../services/SubtitleSynchronizer'
 import { useLocalSubtitleTracks } from '../services/useLocalSubtitleTracks'
 import type { VideoPlaybackState } from '../services/HTMLVideoAdapter'
@@ -11,6 +15,7 @@ const props = defineProps<{
   playback: ShallowRef<VideoPlaybackState | null>
   contentRevision?: ShallowRef<number>
   contentId?: ShallowRef<string | null>
+  store?: AppearanceStore
   provider?: SubtitleProvider
   observing?: ShallowRef<boolean>
   diagnostics?: ReturnType<typeof panelState>
@@ -19,6 +24,22 @@ const props = defineProps<{
 }>()
 const { selections, catalog, load, select, setContent, swap, clear, dispose } = useLocalSubtitleTracks(props.provider)
 const enabled = ref(true)
+const expanded = ref(false)
+const editing = ref(false)
+const panel = ref<HTMLElement | null>(null)
+const { appearance, reset, unavailable } = useAppearance(props.store)
+const area = useCaptionFit(appearance)
+const captionStyle = computed(() => {
+  const { position, spacing, background, opacity } = appearance.value
+  const alpha = Math.round(opacity * 255 / 100).toString(16).padStart(2, '0')
+  return { '--lift': position + '%', '--gap': spacing + 'px', '--back': background + alpha }
+})
+useOverlayShortcuts(panel, () => !!props.playback.value && props.contentId?.value !== null, swap, enabled, expanded)
+
+// The standalone timeline uses the same load path and derives its length from parsed cues.
+const duration = computed(() => selections.value.reduce((end, selection) =>
+  selection.loaded?.track.cues.reduce((max, cue) => Math.max(max, cue.endTime), end) ?? end, 0))
+defineExpose({ load, duration })
 const slots = [0, 1] as const
 const captionLabels: Record<CaptionType, string> = {
   regular: 'Subtitles',
@@ -58,70 +79,97 @@ onBeforeUnmount(dispose)
 </script>
 
 <template>
-  <details class="controls">
-    <summary>Bilingual subtitles</summary>
-    <div class="panel">
-      <label v-if="observing">
-        <input type="checkbox" :checked="observing.value" @change="toggleObservation?.(($event.target as HTMLInputElement).checked)" />
-        Observe Netflix subtitles (DevTools required)
-      </label>
-      <dl v-if="diagnostics && observing" class="diagnostics">
-        <dt>DevTools</dt><dd>{{ diagnostics.connected ? 'Connected' : 'Disconnected' }}</dd>
-        <dt>Observer</dt><dd>{{ diagnostics.failed ? 'Failed' : diagnostics.initialized ? 'Listening' : observing.value ? 'Waiting' : 'Idle' }}</dd>
-        <dt>Observation</dt><dd>{{ !observing.value ? 'Off' : diagnostics.confirmed ? 'Enabled' : 'Pending' }}</dd>
-        <dt>Completed requests</dt><dd>{{ diagnostics.counts['request completed'] }}</dd>
-        <dt>Policy checks</dt><dd>{{ diagnostics.counts['policy checked'] }}</dd>
-        <dt>Candidate responses</dt><dd>{{ diagnostics.counts['response matched'] }}</dd>
-        <dt>Context rejections</dt><dd>{{ diagnostics.counts['context rejected'] }}</dd>
-        <dt>Unavailable bodies</dt><dd>{{ diagnostics.counts['body unavailable'] }}</dd>
-        <dt>Unidentified tracks</dt><dd>{{ diagnostics.counts['track unidentified'] }}</dd>
-        <dt>Parsing failures</dt><dd>{{ diagnostics.parseFailures + diagnostics.counts['metadata parse failed'] }}</dd>
-        <dt>Observer errors</dt><dd>{{ diagnostics.counts['observation failed'] }}</dd>
-        <dt>Declined registrations</dt><dd>{{ diagnostics.counts['registration declined'] }}</dd>
-        <dt>Registered tracks</dt><dd>{{ diagnostics.registered }}</dd>
-        <template v-for="(_, reason) in rejectionCounts" :key="reason">
-          <dt>{{ reason }}</dt><dd>{{ diagnostics.counts[reason] }}</dd>
-        </template>
-      </dl>
-      <p v-if="playbackTime === undefined" role="status">Waiting for a video.</p>
-      <template v-if="provider">
-        <p v-if="catalog.loading" role="status">Discovering subtitle tracks…</p>
-        <p v-else-if="catalog.error" role="alert">{{ catalog.error }}</p>
-        <p v-else-if="!catalog.tracks.length" role="status">No catalog tracks available for this episode.</p>
-      </template>
-      <div v-for="slot in slots" :key="slot" class="file">
-        <template v-if="provider">
-          <label :for="'subtitle-track-' + slot">Track {{ slot + 1 }}</label>
-          <select
-            :id="'subtitle-track-' + slot"
-            :value="selections[slot].selectedId ?? ''"
-            :disabled="!catalog.tracks.length"
-            @change="chooseTrack(slot, $event)"
-          >
-            <option value="">Choose a catalog track</option>
-            <option v-for="track in catalog.tracks" :key="track.id" :value="track.id">
-              {{ track.label }} ({{ track.languageCode }}) · {{ captionLabels[track.captionType] }}
-            </option>
-          </select>
-        </template>
-        <label :for="'subtitle-file-' + slot">{{ provider ? 'Load local file' : `Track ${slot + 1}` }}</label>
-        <input :id="'subtitle-file-' + slot" type="file" accept=".ttml,.dfxp,.xml" @change="chooseFile(slot, $event)" />
-        <p v-if="selections[slot].loading" role="status">Loading track {{ slot + 1 }}…</p>
-        <p v-else-if="selections[slot].loaded && !selections[slot].selectedId">{{ selections[slot].loaded.filename }} ({{ selections[slot].loaded.track.languageCode }})</p>
-        <p v-if="selections[slot].error" role="alert">{{ selections[slot].error }}</p>
-      </div>
-      <div class="actions">
-        <label><input v-model="enabled" type="checkbox" /> Show subtitles</label>
-        <button type="button" @click="swap">Swap tracks</button>
-        <button type="button" @click="clear">Clear tracks</button>
-      </div>
+  <aside ref="panel" class="controls" :class="{ expanded }" aria-label="LinguaScope">
+    <div class="toolbar">
+      <button class="brand" aria-label="Bilingual subtitles" title="Bilingual subtitles · Ctrl+Alt+Shift+3" :aria-expanded="expanded" @click="expanded = !expanded">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect x="2" y="4" width="20" height="16" rx="4"/><path d="M6 11h5m2 0h5M6 15h12"/>
+        </svg>
+        <span v-if="expanded">LinguaScope</span>
+        <span aria-hidden="true">{{ expanded ? '−' : '+' }}</span>
+      </button>
+      <button class="quick" aria-label="Swap tracks" title="Swap tracks · Ctrl+Alt+Shift+1" @click="swap"><span class="sr">Swap tracks</span></button>
+      <button class="quick visibility" aria-label="Show subtitles" :aria-pressed="enabled" :title="(enabled ? 'Hide' : 'Show') + ' subtitles · Ctrl+Alt+Shift+2'" @click="enabled = !enabled">{{ enabled ? 'On' : 'Off' }}</button>
     </div>
-  </details>
-  <div class="captions">
-    <div v-for="(track, index) in captions" :key="index" :lang="track.language">
-      <div v-for="(cue, cueIndex) in track.cues" :key="cueIndex" class="cue">
-        <span dir="auto">{{ cue.text }}</span>
+    <div v-show="expanded" class="panel">
+      <div class="tabs">
+        <button :aria-pressed="!editing" @click="editing = false">Tracks</button>
+        <button :aria-pressed="editing" @click="editing = true">Appearance</button>
       </div>
+      <div v-show="!editing" class="tracks">
+        <label v-if="observing">
+          <input type="checkbox" :checked="observing.value" @change="toggleObservation?.(($event.target as HTMLInputElement).checked)" />
+          Observe Netflix subtitles (DevTools required)
+        </label>
+        <p v-if="playbackTime === undefined" role="status">Waiting for a video.</p>
+        <template v-if="provider">
+          <p v-if="catalog.loading" role="status">Discovering subtitle tracks…</p>
+          <p v-else-if="catalog.error" role="alert">{{ catalog.error }}</p>
+          <p v-else-if="!catalog.tracks.length" role="status">No catalog tracks available for this episode.</p>
+        </template>
+        <div v-for="slot in slots" :key="slot" class="file">
+          <template v-if="provider">
+            <label :for="'subtitle-track-' + slot">Track {{ slot + 1 }} · {{ slot ? 'Secondary' : 'Primary' }}</label>
+            <select
+              :id="'subtitle-track-' + slot"
+              :value="selections[slot].selectedId ?? ''"
+              :disabled="!catalog.tracks.length"
+              @change="chooseTrack(slot, $event)"
+            >
+              <option value="">Choose a catalog track</option>
+              <option v-for="track in catalog.tracks" :key="track.id" :value="track.id">
+                {{ track.label }} ({{ track.languageCode }}) · {{ captionLabels[track.captionType] }}
+              </option>
+            </select>
+          </template>
+          <label class="upload">
+            {{ provider ? 'Load local file' : slot ? 'Secondary · Load local file' : 'Primary · Load local file' }}
+            <input :id="'subtitle-file-' + slot" class="sr" type="file" :aria-label="(slot ? 'Secondary' : 'Primary') + ' · Load local file'" accept=".ttml,.dfxp,.xml" @change="chooseFile(slot, $event)" />
+          </label>
+          <p v-if="selections[slot].loading" role="status">Loading track {{ slot + 1 }}…</p>
+          <p v-else-if="selections[slot].loaded && !selections[slot].selectedId">{{ selections[slot].loaded.filename }} ({{ selections[slot].loaded.track.languageCode }})</p>
+          <p v-if="selections[slot].error" role="alert">{{ selections[slot].error }}</p>
+        </div>
+        <div class="actions">
+          <label><input v-model="enabled" type="checkbox" /> Show subtitles</label>
+          <button type="button" @click="clear">Clear tracks</button>
+        </div>
+        <details v-if="diagnostics && observing">
+          <summary>Observation diagnostics</summary>
+          <dl class="diagnostics">
+            <dt>DevTools</dt><dd>{{ diagnostics.connected ? 'Connected' : 'Disconnected' }}</dd>
+            <dt>Observer</dt><dd>{{ diagnostics.failed ? 'Failed' : diagnostics.initialized ? 'Listening' : observing.value ? 'Waiting' : 'Idle' }}</dd>
+            <dt>Observation</dt><dd>{{ !observing.value ? 'Off' : diagnostics.confirmed ? 'Enabled' : 'Pending' }}</dd>
+            <dt>Completed requests</dt><dd>{{ diagnostics.counts['request completed'] }}</dd>
+            <dt>Policy checks</dt><dd>{{ diagnostics.counts['policy checked'] }}</dd>
+            <dt>Candidate responses</dt><dd>{{ diagnostics.counts['response matched'] }}</dd>
+            <dt>Context rejections</dt><dd>{{ diagnostics.counts['context rejected'] }}</dd>
+            <dt>Unavailable bodies</dt><dd>{{ diagnostics.counts['body unavailable'] }}</dd>
+            <dt>Unidentified tracks</dt><dd>{{ diagnostics.counts['track unidentified'] }}</dd>
+            <dt>Parsing failures</dt><dd>{{ diagnostics.parseFailures + diagnostics.counts['metadata parse failed'] }}</dd>
+            <dt>Observer errors</dt><dd>{{ diagnostics.counts['observation failed'] }}</dd>
+            <dt>Declined registrations</dt><dd>{{ diagnostics.counts['registration declined'] }}</dd>
+            <dt>Registered tracks</dt><dd>{{ diagnostics.registered }}</dd>
+            <template v-for="(_, reason) in rejectionCounts" :key="reason">
+              <dt>{{ reason }}</dt><dd>{{ diagnostics.counts[reason] }}</dd>
+            </template>
+          </dl>
+        </details>
+      </div>
+      <AppearanceControls v-if="editing" v-model="appearance" @reset="reset" />
+      <p v-if="unavailable" role="status">Storage unavailable. Changes may only last for this page.</p>
+    </div>
+  </aside>
+  <div ref="area" class="captions" :style="captionStyle">
+    <div class="caption-group">
+      <template v-for="(key, index) in appearanceSlots" :key="key">
+        <div v-if="captions[index]?.cues.length" :class="['track', key]" :lang="captions[index]?.language"
+          :style="{ '--size': appearance[key].size + 'px', color: appearance[key].color, fontWeight: appearance[key].weight }">
+          <div v-for="(cue, cueIndex) in captions[index]?.cues" :key="cueIndex" class="cue">
+            <span dir="auto">{{ cue.text }}</span>
+          </div>
+        </div>
+      </template>
     </div>
   </div>
 </template>

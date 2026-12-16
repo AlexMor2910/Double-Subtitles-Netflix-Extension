@@ -1,18 +1,3 @@
-.diagnostics {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 2px 12px;
-  padding: 8px;
-  background: #0d1017;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-
-.diagnostics dd {
-  margin: 0;
-  text-align: right;
-}
-
 :host {
   all: initial;
   position: fixed;
@@ -31,81 +16,112 @@
   position: absolute;
 }
 
+
 .controls {
   position: absolute;
-  inset-block-start: 0.5rem;
-  inset-inline-end: 0.5rem;
+  top: 8px;
+  right: 8px;
   z-index: 1;
-  width: max-content;
-  max-width: calc(100% - 1rem);
-  max-height: max(2.5rem, calc(100% - 4rem));
+  max-width: calc(100% - 16px);
+  max-height: calc(100% - 16px);
   overflow: auto;
-  background: #171b25;
-  border: 1px solid #59647c;
-  border-radius: 0.5rem;
+  overscroll-behavior: contain;
   pointer-events: auto;
+  color: #f5f8ff;
+  background: #111923f5;
+  border: 1px solid #ffffff36;
+  border-radius: 14px;
+  box-shadow: 0 8px 28px #0004;
+  accent-color: #69e2c3;
+  scrollbar-width: thin;
 }
 
-summary,
-.panel {
-  padding: 0.55rem 0.75rem;
-}
-
-summary {
-  cursor: pointer;
-}
-
-.panel {
-  max-width: 20rem;
-}
-
-.file label,
-.file input,
-.file select {
-  display: block;
-  margin-bottom: 0.4rem;
+.controls.expanded { width: 302px; }
+.controls * { box-sizing: border-box; }
+.controls :focus-visible, .upload:focus-within { outline: 2px solid #92f8e1; outline-offset: 2px; }
+.controls :is(button, input, select, summary, .upload) { cursor: pointer; font: inherit; }
+.controls :is(button, select) {
+  color: inherit;
+  border: 1px solid #ffffff21;
+  background: #263242;
+  border-radius: 8px;
+  padding: 6px 9px;
   max-width: 100%;
 }
-
-p {
-  margin: 0 0 0.5rem;
-  overflow-wrap: anywhere;
-}
-
-[role="alert"] {
-  color: #ffb9c4;
-}
-
-.actions {
+.controls button:hover, .upload:hover { background: #344559; }
+.toolbar, .row, .actions, .settings label, .tabs {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
 }
-
-button,
-input,
-select {
-  font: inherit;
+.toolbar {
+  padding: 5px;
+  position: sticky;
+  top: 0;
+  background: #111923;
+  z-index: 1;
 }
+.toolbar button { background: transparent; border: 0; min-height: 32px; }
+.toolbar .brand { display: flex; align-items: center; gap: 8px; font-weight: 650; margin-right: auto; }
+.brand svg, .settings output, .upload, .controls summary { color: #83ebd1; }
+.toolbar .quick:not(.visibility)::before { content: '⇅'; font-size: 19px; line-height: 1; }
+.toolbar .visibility { background: #3b414d; min-width: 44px; }
+.visibility[aria-pressed=true] { background: #19453e; color: #9af5de; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.panel { padding: 4px 14px 14px; font-size: 13px; overflow-wrap: anywhere; }
+.tabs { margin: 4px 0 14px; }
+.tabs button { flex: 1; font-weight: 600; }
+.tabs button[aria-pressed=true] { background: #83ebd1; color: #102327; box-shadow: inset 0 -3px #399e89; }
+.tracks, .settings, .file { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.file { gap: 6px; }
+.file select { width: 100%; }
+.upload { justify-self: start; padding: 4px; border-radius: 4px; }
+.upload::before { content: '+ '; }
+.panel p { margin: 0; color: #c1ccda; }
+.panel [role=alert] { color: #ffb9c4; }
+.diagnostics { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; font-variant-numeric: tabular-nums; }
+.diagnostics dd { margin: 0; }
+.settings fieldset { min-width: 0; margin: 0; border: 1px solid #394655; border-radius: 10px; padding: 10px; }
+.settings legend { text-transform: capitalize; font-weight: 650; }
+.settings input[type=color] { background: transparent; border: 0; padding: 0; width: 38px; height: 30px; }
+.settings input[type=range] { flex: 1 0 100%; min-width: 0; margin: 0; height: 20px; }
+.settings fieldset .row { margin-top: 8px; }
+.settings output { font-variant-numeric: tabular-nums; }
 
+/* The paired percentages interpolate over free space, including after wrapping. */
 .captions {
   position: absolute;
-  inset-inline: 5%;
-  inset-block-end: 3.5rem;
+  inset: min(64px, 22%) 4% 2%;
+  container-type: size;
   text-align: center;
-  font-size: clamp(16px, 3vw, 30px);
-  font-weight: 650;
+  pointer-events: none;
 }
-
-.cue {
-  margin-block: 0.2em;
+.caption-group {
+  position: absolute;
+  inset-inline: 0;
+  bottom: var(--lift);
+  transform: translateY(var(--lift));
+  display: grid;
+  gap: min(var(--gap), 10cqh);
+  max-height: 100%;
+  overflow: hidden;
+}
+.track {
+  font-size: max(12px, calc(var(--size) * var(--fit, 1)));
+  line-height: 1.28;
+  min-height: 0;
+  overflow: hidden;
   overflow-wrap: anywhere;
+  text-shadow: 0 1px 3px #000b;
 }
-
 .cue span {
-  padding-inline: 0.35em;
-  background: rgb(0 0 0 / 88%);
+  padding-inline: 0.32em;
+  background: var(--back);
+  border-radius: 0.15em;
+  -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
   white-space: pre-wrap;
+  unicode-bidi: plaintext;
 }

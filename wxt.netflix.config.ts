@@ -7,6 +7,7 @@ export default defineConfig({
   outDir: '.output/netflix',
   publicDir: 'experimental-public',
   manifest: {
+    permissions: ['storage'],
     name: 'Bilingual Subtitle Overlay - Netflix Experiment',
     description: 'Unofficial experimental overlay for authorized subtitle testing.',
   },

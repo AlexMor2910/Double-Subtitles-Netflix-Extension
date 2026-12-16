@@ -1,4 +1,4 @@
-﻿# Bilingual Subtitle Overlay
+# Bilingual Subtitle Overlay
 
 A Chromium Manifest V3 extension for previewing two local TTML subtitle tracks over HTML video on the included loopback test pages. The standalone subtitle preview also runs without the extension.
 
@@ -16,6 +16,16 @@ Use Node.js 22 or later, subject to the installed Vite version's Node.js require
 3. After rebuilding, reload the extension on that browser's Extensions page and refresh the test tab.
 
 [Chrome unpacked extension guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) · [Edge sideloading guide](https://learn.microsoft.com/en-us/microsoft-edge/extensions-chromium/getting-started/extension-sideloading)
+
+## Customize subtitles
+
+Run `npm run dev:preview` and open the printed loopback URL. The standalone slider starts with two synthetic tracks. Use the subtitle icon with **+** in the top right to open **Bilingual subtitles**. The arrow swaps tracks and **On / Off** controls caption visibility even when collapsed. **Tracks** contains the available selectors, local file inputs, visibility and clear actions. In the experiment, expand **Observation diagnostics** there.
+
+Choose **Appearance** for separate size (12–56 px), color and weight (400–800 in hundreds). Primary starts at 30 px white 700, secondary at 24 px pale gold 500. The shared black background starts at 78% opacity (0–100%), spacing at 8 px (0–40) and height at 10% of available travel from the bottom (0–100%). **Reset appearance** restores these values without clearing selections. Swapping changes the content in each slot.
+
+With focus outside controls, hold **Ctrl+Alt+Shift** and press **1** to swap, **2** to toggle text or **3** to toggle the panel. Use the top digit row. The standalone preview keeps changes until reload. Installed builds request only `storage` to save appearance in extension-local storage across sessions. No subtitles or viewing data are saved. Small video areas can reduce rendered size to fit.
+
+[Milestone 10](docs/milestone-10.md) was **completed on December 15, 2026**. The user reported **28/28 manual checks passed** across the standalone preview (14/14), installed local Edge extension (8/8) and authorized Netflix experiment (6/6). The earlier automated suite passed 91/91 tests across 12 files. See the [verification record](docs/milestone-10.md#verification) for coverage and retest instructions.
 
 ## Test live playback
 
@@ -45,11 +55,11 @@ Use Node.js 22 or later, subject to the installed Vite version's Node.js require
 
 The WXT DevTools page uses `chrome.devtools.network.onRequestFinished`. It first filters requests to the simulator's same-origin `/registered-subtitles/` fixture paths and checks the active episode in the inspected tab. Then it reads a completed response with `getContent()`. It forwards only the document and sanitized track fields to the isolated overlay. The overlay verifies the current episode and TTML, preserves the root language tag, and keeps one registration per episode, language and caption type in memory. Both selectors subscribe to registration changes. The built-in catalog and manual file loading remain available.
 
-WXT adds `devtools_page` to the manifest. Static script access stays on loopback, with no extra API permissions, background worker, URL logging, request modification, or request replay. Requests made before DevTools opens and cached responses with unavailable bodies may be missed. The observer does not scan unrelated XML or recover missing bodies from the network. [Chromium DevTools network API](https://developer.chrome.com/docs/extensions/reference/api/devtools/network) · [WXT DevTools entrypoint](https://wxt.dev/guide/essentials/entrypoints#devtools)
+WXT adds `devtools_page` to the manifest. Static script access stays on loopback, with no network permissions, background worker, URL logging, request modification, or request replay. Requests made before DevTools opens and cached responses with unavailable bodies may be missed. The observer does not scan unrelated XML or recover missing bodies from the network. [Chromium DevTools network API](https://developer.chrome.com/docs/extensions/reference/api/devtools/network) · [WXT DevTools entrypoint](https://wxt.dev/guide/essentials/entrypoints#devtools)
 
 ## Architecture and scope
 
-- WXT registers its content script on the two loopback test pages. Vue mounts once per document in a closed shadow root. The extension uses in-memory state and has no background worker or extension API permissions.
+- WXT registers its content script on the two loopback test pages. Vue mounts once per document in a closed shadow root. Subtitle state stays in memory. Only appearance uses extension storage. There is no background worker.
 - The file picker reads only files the user selects. The local track state, TTML parser, playback adapter, and subtitle rendering have separate responsibilities. The overlay renders caption strings as text and reads each track's cues independently from the same video clock.
 - The platform adapters select the video and determine content identity. They share the existing `HTMLVideoAdapter` for media events and playback sampling. The Netflix adapter selects a light-DOM video by rendered size on watch routes. It uses the watch path for episode identity. The fixture uses its synthetic episode parameter.
 - The lifecycle watches for new and replacement videos, rechecks the URL for same-document navigation, and clears tracks when content changes. A resize observer updates the overlay bounds. Container fullscreen reparents the same host into the fullscreen element, which Chromium presents in its top layer. Native video-only fullscreen and Picture-in-Picture are outside the overlay's supported rendering surface. [Fullscreen API guide](https://developer.mozilla.org/en-US/docs/Web/API/Fullscreen_API/Guide)

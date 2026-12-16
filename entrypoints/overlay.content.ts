@@ -1,5 +1,6 @@
 import { createApp, reactive, shallowRef } from 'vue'
 import { emptyCounts, panelState } from '../src/services/ObserverDiagnostics'
+import { appearanceKey, type AppearanceStore } from '../src/services/appearance'
 import { browser } from 'wxt/browser'
 import { defineContentScript } from 'wxt/utils/define-content-script'
 import SubtitleOverlay from '../src/components/SubtitleOverlay.vue'
@@ -82,7 +83,11 @@ export default defineContentScript({
         if (result !== undefined) respond(result)
       }
       if (registration) browser.runtime.onMessage.addListener(receive)
-      const app = createApp(SubtitleOverlay, { playback, contentRevision, contentId, provider, report, diagnostics, observing: live ? observing : undefined, toggleObservation })
+      const store: AppearanceStore = {
+        read: async () => (await browser.storage.local.get(appearanceKey))[appearanceKey],
+        write: async value => { await browser.storage.local.set({ [appearanceKey]: value }) },
+      }
+      const app = createApp(SubtitleOverlay, { store, playback, contentRevision, contentId, provider, report, diagnostics, observing: live ? observing : undefined, toggleObservation })
       app.mount(container)
 
       return {
