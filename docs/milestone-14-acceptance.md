@@ -1,6 +1,33 @@
 # M14 user acceptance
 
-**PENDING USER VERIFICATION** for all 54 checks. Record browser, profile, build and observed outcomes as useful. No screenshots required. Ratings change real schedules. Use disposable entries for destructive or repeated tests. Keep an existing M13 installation for migration verification. Do not uninstall it, clear storage or change the system clock.
+**M14 accepted and completed.** The user reported the following 24 essential outcomes as passed. Parentheses identify clear corresponding checklist outcomes only. No inference of a specific browser, dataset, timing, extra substeps or 54 individual passes.
+
+1. Existing vocabulary remained intact (2).
+2. Existing vocabulary appeared as new.
+3. Newly saved vocabulary became eligible (5).
+4. Inflections did not create duplicates (6).
+5. Sessions started.
+6. English answers were initially hidden.
+7. Revealed definitions matched snapshots.
+8. All four rating buttons worked.
+9. Calculated intervals appeared.
+10. Successful ratings advanced the session.
+11. Again gave a short learning interval.
+12. Easy excluded the card from the immediate queue.
+13. Learning cards became eligible when due.
+14. Language filtering worked.
+15. Session size was respected.
+16. Session completion worked.
+17. Committed reviews survived exit (31).
+18. Unrated cards remained eligible (32).
+19. Progress survived browser restart.
+20. Concurrent reviews could not overwrite newer progress.
+21. Review worked without an installed dictionary.
+22. Vocabulary removal removed its review card.
+23. Resaving a deleted word created a new card (45).
+24. Existing subtitle and dictionary functionality worked.
+
+Unreported details remain pending user verification. Record browser, profile, build and observed outcomes as useful. No screenshots required. Ratings change real schedules. Use disposable entries for destructive or repeated tests. Keep an existing M13 installation for migration verification. Do not uninstall it, clear storage or change the system clock.
 
 ## Quick start
 

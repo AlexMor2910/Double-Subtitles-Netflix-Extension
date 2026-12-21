@@ -5,21 +5,24 @@ const TTP_NS = "http://www.w3.org/ns/ttml#parameter";
 export const XML_NS = "http://www.w3.org/XML/1998/namespace";
 const PARSER_ERROR_NS = "http://www.mozilla.org/newlayout/xml/parsererror.xml";
 
+export const maxLocalBytes = 8 * 1024 * 1024
+
 let nextTrackId = 0;
 
 function parseTicks(value: string): number {
     if (!/^\d+(?:\.\d+)?t$/.test(value)) {
-        throw new Error(`Unsupported timestamp: ${value}`);
+        throw new Error("Unsupported timestamp");
     }
 
     const ticks = Number(value.slice(0, -1));
     if (!Number.isFinite(ticks)) {
-        throw new Error(`Invalid timestamp: ${value}`);
+        throw new Error("Invalid timestamp");
     }
     return ticks;
 }
 
-function extractText(node: Node): string {
+function extractText(node: Node, depth = 0): string {
+    if (depth > 64) throw new Error("Subtitle nesting limit exceeded");
     if (node.nodeType === Node.TEXT_NODE || node.nodeType === Node.CDATA_SECTION_NODE) {
         return node.textContent ?? "";
     }
@@ -32,10 +35,11 @@ function extractText(node: Node): string {
         return "\n";
     }
 
-    return Array.from(node.childNodes).map(extractText).join("");
+    return Array.from(node.childNodes).map(child => extractText(child, depth + 1)).join("");
 }
 
 export function parseTTMLRoot(xml: string): Element {
+    if (xml.length > maxLocalBytes || /<!DOCTYPE/i.test(xml)) throw new Error("Unsupported TTML size or document type");
     const document = new DOMParser().parseFromString(xml, "application/xml");
 
     if (document.getElementsByTagNameNS(PARSER_ERROR_NS, "parsererror").length) {
@@ -61,7 +65,9 @@ export function parseTTML(xml: string): SubtitleTrack {
     const languageCode = root.getAttributeNS(XML_NS, "lang") || "und";
 
     const body = Array.from(root.children).find(child => child.namespaceURI === TTML_NS && child.localName === "body");
-    const elements = Array.from(body?.getElementsByTagNameNS(TTML_NS, "p") ?? []);
+    const paragraphs = body?.getElementsByTagNameNS(TTML_NS, "p") ?? [];
+    if (paragraphs.length > 50000) throw new Error("Too many subtitle cues");
+    const elements = Array.from(paragraphs);
     const cues: SubtitleCue[] = elements.map((element, index) => {
         const startTicks = parseTicks(element.getAttribute("begin")?.trim() ?? "");
         const end = element.getAttribute("end");
@@ -75,6 +81,7 @@ export function parseTTML(xml: string): SubtitleTrack {
         if (!Number.isFinite(endTime) || startTime >= endTime) {
             throw new Error("Invalid subtitle cue duration");
         }
+        if (element.getElementsByTagNameNS(TTML_NS, "p").length) throw new Error("Nested subtitle cues");
         return {
             id: element.getAttributeNS(XML_NS, "id") ?? `cue-${index}`,
             startTime,

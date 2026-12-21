@@ -1,6 +1,6 @@
 import type { RegisteredSubtitleProvider } from './RegisteredSubtitleProvider'
 import type { ObservationContext, RegisterObservedSubtitle } from './SubtitleObservation'
-import type { ObserverPulse, ObserverReply, panelState } from './ObserverDiagnostics'
+import { emptyCounts, type ObserverPulse, type ObserverReply, type panelState } from './ObserverDiagnostics'
 
 interface RegistrationSender {
   id?: string
@@ -22,6 +22,10 @@ export function createSubtitleRegistrationSession(provider: RegisteredSubtitlePr
 
     if (message.type === 'subtitle-observer-status' && diagnostics) {
       const pulse = message as ObserverPulse
+      const keys = Object.keys(emptyCounts()) as (keyof ObserverPulse['counts'])[]
+      if (typeof pulse.initialized !== 'boolean' || typeof pulse.failed !== 'boolean'
+          || !pulse.counts || typeof pulse.counts !== 'object' || Object.keys(pulse.counts).length !== keys.length
+          || !keys.every(key => Number.isSafeInteger(pulse.counts[key]) && pulse.counts[key] >= 0)) return
       diagnostics.connected = true
       diagnostics.confirmed = enabled && pulse.epoch === context.epoch
       diagnostics.initialized = diagnostics.confirmed && pulse.initialized === true
@@ -38,7 +42,7 @@ export function createSubtitleRegistrationSession(provider: RegisteredSubtitlePr
       return false
     }
     return typeof xml === 'string'
-      && track?.contentId === context.contentId && typeof track.languageCode === 'string'
+      && track?.contentId === context.contentId && typeof track.languageCode === 'string' && track.languageCode.length <= 128
       && ['regular', 'cc', 'sdh', 'forced'].includes(track.captionType)
       && (track.sourceTrackId === undefined || (typeof track.sourceTrackId === 'string' && track.sourceTrackId.length > 0 && track.sourceTrackId.length <= 256))
       && provider.register(track, xml)

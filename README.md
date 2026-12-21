@@ -2,11 +2,21 @@
 
 A Chromium Manifest V3 extension for previewing two local TTML subtitle tracks over HTML video on the included loopback test pages. The standalone subtitle preview also runs without the extension.
 
+## Release status
+
+M14 is accepted. M16 prepares a personal-use MVP. The private test ZIPs use 0.1.0.2 while stable 0.1.1 awaits approval. Public compliance and listing material is historical only. **No public release or store submission is authorized.** M9 and M11 remain deferred. M15 is removed. The ordinary builds are limited to loopback fixtures. The separate watch-page experiment remains blocked from distribution. No live test is authorized by this README.
+
+- [User guide](docs/user-guide.md) · [Troubleshooting](docs/troubleshooting.md) · [Manual release checks](docs/milestone-16-acceptance.md)
+- [Release assessment](docs/milestone-16.md) · [Builds and integrity](docs/release-builds.md) · [Open decisions](docs/release-blockers.md)
+- [Security assessment](docs/security-review.md) · [Draft privacy policy](docs/privacy-policy-draft.md) · [Compliance](docs/release-compliance.md) · [Third-party notices](docs/third-party-notices.md)
+
+The [GPL-3.0-only proposal](docs/licensing-proposal/README.md) awaits confirmation of rights and license choice. No project software license grant was applied. See the [locked dependency inventory](docs/dependency-inventory.csv). Third-party and dictionary terms apply separately. Do not distribute source, packages or data without rights review and owner approval. A private security contact is pending. Report issues privately to the maintainer through an established private channel, using synthetic examples and version information only. Never post credentials, signed URLs, subtitles, browsing traces or profile data.
+
 ## Build and install
 
-Use Node.js 22 or later, subject to the installed Vite version's Node.js requirements. From the repository root, run `npm ci`.
+Verified with Node 24.5.0 and npm 11.4.2. Use `npm ci --ignore-scripts` in a clean checkout. Run `npm test` and `npm run typecheck` before packaging. The raw outputs below retain the development placeholder 0.0.0. For fresh testing use the nonzero local ZIP in the [build guide](docs/release-builds.md). Keep the same path and extension ID for existing profiles. Do not uninstall to update.
 
-| Browser | Production build | Unpacked extension directory |
+| Browser | Local build | Unpacked extension directory |
 | --- | --- | --- |
 | Google Chrome | `npm run build` | `.output/chrome-mv3` |
 | Microsoft Edge | `npm run build:edge` | `.output/edge-mv3` |
@@ -57,8 +67,8 @@ Install the local `scripts/dictionaries/work/{de,es,en}-top3000.dict` files indi
 | M12.4 Word-anchored dictionary popover | Completed, accepted |
 | M12.5 Frequency-based multilingual dictionary expansion and optimization | Accepted and completed at 3,000 targets per language |
 | M13 Vocabulary saving and management | Accepted and completed |
-| M14 Spaced repetition | Implemented, pending user verification |
-| M16 Production release preparation | Pending |
+| M14 Spaced repetition | Accepted and completed, [24 user-reported outcomes](docs/milestone-14-acceptance.md) |
+| M16 Production release preparation | Local candidates prepared, user checks pending, public distribution blocked |
 
 M15 was removed from scope. Later identifiers are unchanged.
 
@@ -98,7 +108,7 @@ Hover to highlight. Click a lower word to look it up, or Tab to the cue and use 
 4. Select a player language again after selecting **Off**. It should still appear once per selector. With DevTools Network caching enabled, repeat the selection. A cached response registers only if Chromium supplies its body. Try **Next episode** and verify that the registered options and active cues clear. Episode 2 has its own versions of the two tracks.
 5. Close DevTools and select a language you have yet to register in the current episode. The player still shows its own captions, while the overlay receives no new registration. Previously registered tracks are available until navigation or reload. Reopen DevTools and reselect the language to observe another completed request.
 
-The WXT DevTools page uses `chrome.devtools.network.onRequestFinished`. It first filters requests to the simulator's same-origin `/registered-subtitles/` fixture paths and checks the active episode in the inspected tab. Then it reads a completed response with `getContent()`. It forwards only the document and sanitized track fields to the isolated overlay. The overlay verifies the current episode and TTML, preserves the root language tag, and keeps one registration per episode, language and caption type in memory. Both selectors subscribe to registration changes. The built-in catalog and manual file loading remain available.
+The WXT DevTools page uses `chrome.devtools.network.onRequestFinished`. It first filters requests to the simulator's same-origin `/registered-subtitles/` fixture paths and checks the active episode in the inspected tab. Then it reads a completed response with `getContent()`. It forwards only the document and sanitized track fields to the isolated overlay. The overlay verifies the current episode and TTML, preserves the root language tag, and keeps distinct track variants in memory, capped at 64 registrations per active content key. Both selectors subscribe to registration changes. The built-in catalog and manual file loading remain available.
 
 WXT adds `devtools_page` to the manifest. Static script access stays on loopback, with no network permissions, URL logging, request modification, or request replay. Requests made before DevTools opens and cached responses with unavailable bodies may be missed. The observer does not scan unrelated XML or recover missing bodies from the network. [Chromium DevTools network API](https://developer.chrome.com/docs/extensions/reference/api/devtools/network) · [WXT DevTools entrypoint](https://wxt.dev/guide/essentials/entrypoints#devtools)
 
@@ -112,7 +122,7 @@ WXT adds `devtools_page` to the manifest. Static script access stays on loopback
 
 ## Experimental Netflix playback in Edge
 
-Default builds remain loopback-only. For authorized testing, [install the separate Edge experiment](docs/netflix-integration.md#experimental-edge-build). It matches only `https://www.netflix.com/watch/*`. Refresh on the watch page if you arrived from Browse. The overlay starts independently. Acquiring new tracks requires the tab's DevTools and explicit observation. Register all desired languages in one session, switch observation off and close DevTools. Registered tracks remain available in that episode until cleared or the document is replaced.
+Default builds remain loopback-only. Only with separate authorization, [review the Edge experiment](docs/netflix-integration.md#experimental-edge-build). It matches only `https://www.netflix.com/watch/*`. Refresh on the watch page if you arrived from Browse. The overlay starts independently. Acquiring new tracks requires the tab's DevTools and explicit observation. Register all desired languages in one session, switch observation off and close DevTools. Registered tracks remain available in that episode until cleared or the document is replaced.
 
 The [Milestone 9 decision and Edge test plan](docs/milestone-9.md) explain why independent acquisition remains blocked.
 

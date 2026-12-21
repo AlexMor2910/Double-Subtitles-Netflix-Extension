@@ -35,7 +35,8 @@ export function wordSegmenter(tag?: string) {
 
 export function segmentWords(text: string, tag?: string): SubtitleSegment[] {
   if (!text) return []
-  const segmenter = wordSegmenter(tag)
+  // Bound DOM amplification on very long cues while retaining the full text.
+  const segmenter = text.length <= 8192 && wordSegmenter(tag)
   if (segmenter) {
     try {
       return Array.from(segmenter.segment(text), ({ segment, index, isWordLike }) => ({

@@ -1,6 +1,6 @@
 # M14 · Local spaced repetition
 
-Implemented, **PENDING USER VERIFICATION**. [Quick start and all 54 checks](milestone-14-acceptance.md). M13 is accepted by user decision without inferring individual manual passes. The MVP retains 3,000 dictionary targets per language. No acquisition, dictionary regeneration or vocabulary selection changes. M15 stays removed and M16 has not begun.
+**Accepted and completed by user decision.** See the 24 reported results below the linked checklist heading. [Quick start and all 54 checks](milestone-14-acceptance.md). M13 is accepted by user decision without inferring individual manual passes. The MVP retains 3,000 dictionary targets per language. No acquisition, dictionary regeneration or vocabulary selection changes. M15 stays removed and M16 covers release preparation only.
 
 ## Workflow
 

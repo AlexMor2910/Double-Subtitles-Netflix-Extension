@@ -17,6 +17,10 @@ export interface SavedEntry extends Snapshot {
   license: string
 }
 
+export function validVocabularyId(value: unknown): value is string {
+  return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)
+}
+
 const digest = /^[a-f0-9]{64}$/
 const text = (s: unknown): s is string => typeof s === 'string' && !!s.trim()
 const strings = (a: unknown) => Array.isArray(a) && a.every(text)
@@ -28,7 +32,7 @@ export function usable(c: Snapshot) {
 
 export function validateSaved(v: SavedEntry) {
   if (v?.schema !== 1) throw Error('Unsupported vocabulary schema. Update the extension.')
-  if (!text(v.id) || !digest.test(v.identity) || !digest.test(v.version) || !text(v.language) || sourceLocale(v.language) !== v.language
+  if (!validVocabularyId(v.id) || !text(v.identity) || !digest.test(v.identity) || !text(v.version) || !digest.test(v.version) || !text(v.language) || sourceLocale(v.language) !== v.language
     || !text(v.lemma) || !text(v.pos) || !text(v.encountered) || v.encountered.length > 128 || /[\s\p{Cc}]/u.test(v.encountered)
     || !Number.isSafeInteger(v.created) || v.updated !== v.created || !text(v.attribution) || !text(v.license)
     || !text(v.source) || !v.source.startsWith('https://en.wiktionary.org/wiki/') || !strings(v.tags)

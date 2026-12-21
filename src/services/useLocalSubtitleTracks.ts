@@ -1,5 +1,5 @@
 import { shallowRef } from 'vue'
-import { parseTTML } from './TTMLParser'
+import { maxLocalBytes, parseTTML } from './TTMLParser'
 import type { SubtitleTrack } from '../types/subtitles'
 import type { AvailableSubtitleTrack, SubtitleProvider } from './SubtitleProvider'
 
@@ -34,7 +34,7 @@ export function useLocalSubtitleTracks(provider?: SubtitleProvider) {
     selections.value = next
   }
 
-  async function load(slot: TrackSlot, file: Pick<File, 'name' | 'text'>): Promise<void> {
+  async function load(slot: TrackSlot, file: Pick<File, 'name' | 'text'> & Partial<Pick<File, 'size' | 'arrayBuffer'>>): Promise<void> {
     pending[slot]?.abort()
     const request = new AbortController()
     pending[slot] = request
@@ -42,7 +42,10 @@ export function useLocalSubtitleTracks(provider?: SubtitleProvider) {
     setSelection(slot, { loaded: previous.loaded, loading: true })
 
     try {
-      const xml = await file.text()
+      if (file.size !== undefined && file.size > maxLocalBytes) throw new Error('Subtitle file exceeds 8 MiB.')
+      const xml = file.arrayBuffer
+        ? new TextDecoder('utf-8', { fatal: true }).decode(await file.arrayBuffer())
+        : await file.text()
       if (request.signal.aborted) return
       setSelection(slot, { loaded: { filename: file.name, track: parseTTML(xml) } })
     } catch (error) {

@@ -63,7 +63,7 @@ it('migrates v1 exactly once, retaining UUIDs, snapshot data and the unique iden
   const db = await legacy([a])
   db.onversionchange = () => db.close()
   expect((await queue('', start)).item).toEqual({ entry: a, review: newReview(a) })
-  expect(await saveEntry({ ...a, id: 'duplicate' })).toEqual(a)
+  expect(await saveEntry({ ...a, id: crypto.randomUUID() })).toEqual(a)
   expect(await listSaved()).toEqual([a])
   expect((await queue('',start)).fresh).toBe(1)
   await saveEntry(await word('ir','es'))
@@ -105,9 +105,9 @@ it('prioritizes learning and relearning before reviews and new cards across lang
 
 it('breaks equal new-card times by UUID and handles empty queues', async () => {
   expect((await queue('',start)).item).toBeUndefined()
-  await saveEntry({ ...await word('b'), id: 'b' })
-  await saveEntry({ ...await word('a'), id: 'a' })
-  expect((await queue('',start)).item?.entry.id).toBe('a')
+  await saveEntry({ ...await word('b'), id: 'b0000000-0000-4000-8000-000000000000' })
+  await saveEntry({ ...await word('a'), id: 'a0000000-0000-4000-8000-000000000000' })
+  expect((await queue('',start)).item?.entry.id).toBe('a0000000-0000-4000-8000-000000000000')
 })
 
 it('aborts a new vocabulary write if its review cannot be created', async () => {

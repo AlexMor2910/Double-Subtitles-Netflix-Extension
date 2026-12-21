@@ -1,6 +1,7 @@
 import { createEmptyCard, fsrs, Rating, State, type Card, type Grade } from 'ts-fsrs'
+import { sourceLocale } from './wordSegments'
 import { schedulerVersion, type Review } from './reviewState'
-import { validateSaved } from './vocabulary'
+import { validVocabularyId, validateSaved } from './vocabulary'
 import { read, transaction } from './vocabularyStore'
 
 const scheduler = fsrs({ request_retention: 0.9, enable_fuzz: false })
@@ -20,7 +21,7 @@ export function checked(r: Review) {
     && Number.isFinite(m.stability) && m.stability > 0 && Number.isFinite(m.difficulty) && m.difficulty >= 1 && m.difficulty <= 10
     && timestamp(m.last_review) && m.last_review < r.at
     : m === undefined && r.revision === 0 && r.bucket === 2
-  if (!valid || !natural(r.revision) || !timestamp(r.at) || typeof r.id !== 'string' || !r.id || !r.language) {
+  if (!valid || !natural(r.revision) || !timestamp(r.at) || !validVocabularyId(r.id) || typeof r.language !== 'string' || sourceLocale(r.language) !== r.language) {
     throw new ReviewError('Invalid review state. Progress was preserved. Check the extension version.')
   }
   return r
@@ -59,6 +60,7 @@ function interval(ms: number) {
 
 export function rate(id: string, revision: number, grade: Grade, revealed: number, clock = Date.now) {
   return transaction('readwrite', async (entries, reviews) => {
+    if (!validVocabularyId(id) || !natural(revision)) throw new ReviewError('Invalid review reference. Reload the queue.')
     if (!grades.includes(grade)) throw new ReviewError('Invalid rating. Choose a displayed rating.')
     const entry = await read(entries.get(id))
     if (!entry) throw new ReviewError('This word was removed. Reload the queue.')

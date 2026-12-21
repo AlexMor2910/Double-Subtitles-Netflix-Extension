@@ -21,7 +21,7 @@ export class RegisteredSubtitleProvider implements SubtitleProvider {
   }
 
   register(track: ObservedTrack, xml: string): boolean {
-    if (!this.contentId || track.contentId !== this.contentId || xml.length > maxObservedSubtitleLength) {
+    if (this.documents.size >= 64 || !this.contentId || track.contentId !== this.contentId || xml.length > maxObservedSubtitleLength) {
       this.report('scope rejected')
       return false
     }

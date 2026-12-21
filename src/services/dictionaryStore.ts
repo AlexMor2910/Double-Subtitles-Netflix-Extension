@@ -12,6 +12,8 @@ interface Vocabulary {
 }
 
 interface Manifest extends Omit<Pack, 'version' | 'entries'> {
+  duplicates?: number
+  invalid?: number
   vocabulary?: Vocabulary
   format: number
   schema: number
@@ -117,8 +119,26 @@ async function verified(blob: Blob, expected: string) {
   return new TextDecoder('utf-8', { fatal: true }).decode(bytes)
 }
 
+// Reject undeclared nested payloads before storing any object from a pack.
+function fields(value: object, names: string) {
+  const allowed = names.split(' ')
+  check(value && typeof value === 'object' && !Array.isArray(value) && Object.keys(value).every(key => allowed.includes(key)))
+}
+
+function validateShape(entry: Entry) {
+  fields(entry, 'id word key lexical pos senses tags forms translations source article')
+  for (const form of entry.forms) fields(form, 'kind word key tags')
+  for (const translation of entry.translations) fields(translation, 'word tags sense')
+  for (const sense of entry.senses) {
+    fields(sense, 'id definitions notes translations tags links')
+    for (const link of sense.links) fields(link, 'kind word key')
+    for (const translation of sense.translations) fields(translation, 'word tags sense')
+  }
+}
+
 function validate(m: Manifest) {
-  check(m && typeof m === 'object')
+  fields(m, 'format schema id language target license attribution changes sources vocabulary entries senses inflections forward duplicates invalid blocks')
+  for (const n of [m.duplicates, m.invalid]) check(n === undefined || Number.isSafeInteger(n) && Number(n) >= 0)
   for (const count of [m.entries, m.senses, m.inflections, m.forward]) check(Number.isSafeInteger(count) && count >= 0)
   check(m.format === 1 && m.schema === 1 && m.target === 'en', 'Incompatible dictionary version or target')
   check(typeof m.language === 'string' && sourceLocale(m.language) === m.language && m.id === 'enwiktionary-' + m.language)
@@ -126,15 +146,18 @@ function validate(m: Manifest) {
   check(typeof m.changes === 'string' && m.changes.trim() && m.entries > 0)
   check(m.sources && typeof m.sources === 'object' && !Array.isArray(m.sources))
   for (const s of Object.values(m.sources)) {
+    fields(s, 'url sha256 retrieved modified gzipHash')
+    if ('gzipHash' in s) check(typeof s.gzipHash === 'string' && /^[a-f0-9]{64}$/.test(s.gzipHash))
     check(typeof s.url === 'string' && s.url.startsWith('https://kaikki.org/dictionary/') && typeof s.sha256 === 'string' && /^[a-f0-9]{64}$/.test(s.sha256))
     check(typeof s.retrieved === 'string' && /^\d{4}-\d\d-\d\d$/.test(s.retrieved) && (s.modified === null || typeof s.modified === 'string'))
   }
   if (m.vocabulary !== undefined) {
     const v = m.vocabulary
-    check(v && typeof v === 'object')
+    fields(v, 'targets resolved defined forms auxiliary frequency')
     for (const n of [v.targets, v.resolved, v.defined, v.forms, v.auxiliary]) check(Number.isSafeInteger(n) && n >= 0)
     check(v.targets > 0 && v.defined <= v.resolved && v.resolved <= v.targets && v.resolved <= m.entries - v.auxiliary && v.forms > 0)
     const f = v.frequency
+    fields(f, 'license attribution method url revision sha256 manifestHash')
     check(f && f.license === m.license && typeof f.attribution === 'string' && f.attribution.trim())
     check(typeof f.method === 'string' && f.method.trim() && typeof f.url === 'string' && f.url.startsWith('https://'))
     check(typeof f.revision === 'string' && f.revision.trim())
@@ -175,6 +198,7 @@ async function stage(file: Blob, progress: (percent: number) => void, version: s
         const rows = text.slice(0, -1).split('\n').map(line => {
           const entry: Entry = JSON.parse(line)
           check(validEntry(entry) && /^[a-f0-9]{64}$/.test(entry.id) && !!entry.pos?.trim() && entry.senses.length)
+          validateShape(entry)
           check(entry.lexical === entry.senses.some(s => !s.links.length && !s.tags.some(t => t === 'form-of' || t === 'alt-of')))
           check(entry.lexical || !entry.forms.length)
           check(entry.forms.length <= 4096 && entry.senses.length <= 1024)

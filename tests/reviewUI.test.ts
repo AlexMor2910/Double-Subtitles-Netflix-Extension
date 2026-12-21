@@ -9,12 +9,24 @@ vi.mock('../src/services/review', async importOriginal => ({
   ...await importOriginal<typeof import('../src/services/review')>(), queue: vi.fn(), rate: vi.fn(),
 }))
 const entry: SavedEntry = {
-  schema: 1, id: 'card', identity: 'a'.repeat(64), language: 'de', lemma: 'gehen', encountered: 'ging',
+  schema: 1, id: 'a0000000-0000-4000-8000-000000000000', identity: 'a'.repeat(64), language: 'de', lemma: 'gehen', encountered: 'ging',
   pos: 'verb', tags: [], source: 'article', attribution: 'Contributors', license: 'license',
   version: 'v', created: 1, updated: 1, analyses: ['past'],
   senses: [{ tags: [], definitions: ['to go'], translations: [{ word: 'walk', tags: [], sense: null }] }],
 }
 const review = newReview(entry)
+
+it('renders snapshot text, definitions and attribution without creating elements', async () => {
+  const text = '<img src=x onerror="throw 1">'
+  const hostile = { ...entry, lemma: text, attribution: text, senses: [{ ...entry.senses[0]!, definitions: [text] }] }
+  vi.mocked(queue).mockResolvedValue({ ...available, item: { entry: hostile, review } })
+  await mount()
+  await click('Start review')
+  expect(root.textContent).toContain(text)
+  await click('Reveal answer')
+  expect(root.textContent!.split(text).length).toBeGreaterThanOrEqual(4)
+  expect(root.querySelector('img')).toBeNull()
+})
 const available = { due: 0, fresh: 1, next: undefined, item: { entry, review } }
 const empty = { due: 0, fresh: 0, next: undefined, item: undefined }
 const saved = preview(review,1000)[0]!.next

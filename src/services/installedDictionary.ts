@@ -16,8 +16,8 @@ export function allowed(message: unknown, sender: { id?: string, tab?: unknown, 
     : /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/(overlay-test|netflix-test)\.html(?:[?#].*)?$/
   if (!valid.test(sender.url) || !message || typeof message !== 'object') return false
   const m = message as LookupMessage
-  return Object.keys(m).length === (m.possibleInitial === true ? 4 : 3)
-    && (!('possibleInitial' in m) || m.possibleInitial === true) && m.type === 'dictionary.lookup' && typeof m.language === 'string'
+  return !Array.isArray(m) && ['type', 'language', 'word'].every(key => Object.hasOwn(m, key)) && Object.keys(m).length === (m.possibleInitial === true ? 4 : 3)
+    && (!('possibleInitial' in m) || Object.hasOwn(m, 'possibleInitial') && m.possibleInitial === true) && m.type === 'dictionary.lookup' && typeof m.language === 'string'
     && sourceLocale(m.language) === m.language && typeof m.word === 'string' && m.word.length <= 128
     && !/[\s\p{Cc}]/u.test(m.word) && segmentWords(m.word, m.language).some(s => s.isWordLike && s.text === m.word)
 }
@@ -31,7 +31,8 @@ interface VocabularyMessage {
 
 export function allowedVocabulary(message: unknown, sender: Parameters<typeof allowed>[1], id: string, live: boolean): message is VocabularyMessage {
   const m = message as VocabularyMessage
-  return !!m && typeof m === 'object' && Object.keys(m).length === 4
+  return !!m && typeof m === 'object' && !Array.isArray(m) && Object.keys(m).length === 4
+    && ['type', 'recordId', 'version', 'query'].every(key => Object.hasOwn(m, key))
     && (m.type === 'vocabulary.status' || m.type === 'vocabulary.save')
     && typeof m.recordId === 'string' && /^[a-f0-9]{64}$/.test(m.recordId)
     && typeof m.version === 'string' && /^[a-f0-9]{64}$/.test(m.version)

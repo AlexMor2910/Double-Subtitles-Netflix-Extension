@@ -28,20 +28,20 @@ function validTexts(values: string[]) {
 }
 
 function validTranslations(values: Translation[]) {
-  return Array.isArray(values) && values.every(t => typeof t.word === 'string' && validTexts(t.tags)
-    && (t.sense === null || typeof t.sense === 'string'))
+  return Array.isArray(values) && values.every(t => !!t && typeof t.word === 'string' && t.word.length <= 16384 && validTexts(t.tags)
+    && (t.sense === null || typeof t.sense === 'string' && t.sense.length <= 16384))
 }
 
 function validWord(row: { word: string, key: string }) {
-  return typeof row.word === 'string' && !!row.word.trim() && row.word.normalize('NFC') === row.key
+  return !!row && typeof row.word === 'string' && row.word.length <= 16384 && !!row.word.trim() && row.word.normalize('NFC') === row.key
 }
 
 export function validEntry(e: Entry) {
   return validWord(e) && typeof e.id === 'string' && typeof e.lexical === 'boolean'
-    && (typeof e.pos === 'string' || e.pos === null) && validTexts(e.tags) && validTranslations(e.translations)
+    && (typeof e.pos === 'string' && e.pos.length <= 16384 || e.pos === null) && validTexts(e.tags) && validTranslations(e.translations)
     && typeof e.article === 'string' && e.article.startsWith('https://en.wiktionary.org/wiki/')
     && Array.isArray(e.forms) && e.forms.every(f => validWord(f) && validTexts(f.tags) && ['alternative', 'inflection'].includes(f.kind))
-    && Array.isArray(e.senses) && e.senses.every((s, i) => s.id === i && validTexts(s.tags) && validTexts(s.notes)
+    && Array.isArray(e.senses) && e.senses.every((s, i) => !!s && s.id === i && validTexts(s.tags) && validTexts(s.notes)
       && validTexts(s.definitions) && validTranslations(s.translations) && Array.isArray(s.links)
       && s.links.every(l => validWord(l) && ['form_of', 'alt_of'].includes(l.kind)))
 }
