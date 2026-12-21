@@ -1,0 +1,8 @@
+﻿<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttp="http://www.w3.org/ns/ttml#parameter" ttp:tickRate="1000" xml:lang="de">
+  <body><div>
+    <p begin="0t" end="15000t">Also gut. Fahr los! Das Licht ist an. Er hat Schmerzen im Hals.</p>
+    <p begin="15000t" end="30000t">Mit irgendwelchen Leuten? Das hat er mit den Händen abgetupft.</p>
+    <p begin="30000t" end="45000t">Die Hausbesetzer sahen die Klaue und potenziell gefährliche Kratzer.</p>
+    <p begin="45000t" end="60000t">Morgen! Essen! Sie! Arm! Laut! Weg! Am Morgen ist er gegangen.</p>
+  </div></body>
+</tt>

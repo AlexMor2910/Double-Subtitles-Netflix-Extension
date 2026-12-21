@@ -7,11 +7,15 @@ import { sourceLocale } from './wordSegments'
 // Small presentation projection of the research entry. Evidence belongs to a
 // specific candidate (and sense), never to all meanings of the selected form.
 export type Candidate = Pick<Entry, 'word' | 'pos' | 'tags' | 'source'> & {
+  recordId?: string
+  vocabulary?: (action: 'status' | 'save') => Promise<boolean>
+  analyses?: string[]
+  translations?: Entry['translations']
   senses: Pick<Entry['senses'][number], 'definitions' | 'translations' | 'tags'>[]
 }
 export type DictionaryResult =
-  | { status: 'found', candidates: Candidate[] }
-  | { status: 'missing' | 'unsupported' | 'unknown' | 'failed' | 'cancelled' }
+  | { status: 'found', candidates: Candidate[], pack?: { language: string, version: string } }
+  | { status: 'missing' | 'installing' | 'notInstalled' | 'unavailable' | 'unsupported' | 'unknown' | 'failed' | 'cancelled' }
 
 export interface WordDictionary {
   attribution: string
@@ -24,6 +28,11 @@ export interface WordSelection {
   segment: SubtitleSegment
   language?: string
   result: DictionaryResult | { status: 'loading' | 'unavailable' }
+}
+
+export function possibleGermanInitial(language: string, word: string, prefix: string) {
+  return new Intl.Locale(language).language === 'de' && /^\p{Lu}\p{Ll}+$/u.test(word.normalize())
+    && /(?:^|[.!?\u2026])[\s\p{Pi}\p{Pf}\p{Pd}"'(\u201e]*$/u.test(prefix)
 }
 
 export function useWordLookup() {
@@ -53,7 +62,8 @@ export function useWordLookup() {
       const generic = locale.region && !locale.script && language === locale.language + '-' + locale.region ? locale.language : undefined
       const sourceLanguage = provider.supports(language) ? language : generic && provider.supports(generic) ? generic : undefined
       const result: DictionaryResult = sourceLanguage
-        ? await provider.lookup({ word: segment.text, sourceLanguage, targetLanguage: 'en' }, controller.signal)
+        ? await provider.lookup({ word: segment.text, sourceLanguage, targetLanguage: 'en',
+          ...(possibleGermanInitial(sourceLanguage, segment.text, cue.text.slice(0, segment.start)) && { possibleInitial: true as const }) }, controller.signal)
         : { status: 'unsupported' }
       if (pending === controller) selection.value = { ...context, result }
     } catch (error) {

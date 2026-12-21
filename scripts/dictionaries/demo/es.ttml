@@ -1,0 +1,8 @@
+<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttp="http://www.w3.org/ns/ttml#parameter" ttp:tickRate="1000" xml:lang="es">
+  <body><div>
+    <p begin="0t" end="15000t">¿Tienes tiempo? No tengo dinero para el café.</p>
+    <p begin="15000t" end="30000t">Ayer fui al banco. ¿Dónde están los niños?</p>
+    <p begin="30000t" end="45000t">Las niñas ya están en casa. Estoy comiéndolo.</p>
+    <p begin="45000t" end="60000t">Sí, este año tenemos más tiempo. zzzxqv</p>
+  </div></body>
+</tt>

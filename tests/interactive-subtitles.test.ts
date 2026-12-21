@@ -320,3 +320,59 @@ it('shows only explicit translations and renders dictionary strings as text', as
   expect(panel()).toContain('Translation · explicit')
   expect(find('.dictionary b')).toBeNull()
 })
+
+it('keeps inside clicks, retries the same word and dismisses outside', async () => {
+  const { provider, lookup } = delayed()
+  const { load, words, panel, find } = setup(provider)
+  await load()
+  words()[0]!.click()
+  await nextTick()
+  find('.dictionary-body').click()
+  await nextTick()
+  expect(panel()).toContain('Looking up')
+  words()[0]!.click()
+  await nextTick()
+  expect(panel()).toContain('Looking up')
+  expect(lookup).toHaveBeenCalledTimes(2)
+  words()[1]!.click()
+  await nextTick()
+  document.body.click()
+  await nextTick()
+  expect(panel()).toBeUndefined()
+})
+
+it('distinguishes pack states and retains every synthetic sense', async () => {
+  vi.useFakeTimers()
+  const { load, words, panel } = setup(previewDictionary)
+  await load(1,'en','unpacked installing unavailable Dense')
+  for (const [index, text] of ['No dictionary installed','Installation in progress','not yet available','Preview sense 40'].entries()) {
+    words()[index]!.click()
+    await vi.advanceTimersByTimeAsync(200)
+    expect(panel()).toContain(text)
+  }
+})
+
+it('repositions on fullscreen and disconnects after losing its anchor', async () => {
+  const { load, words, panel, find } = setup(delayed().provider)
+  await load()
+  const disconnect = vi.fn()
+  const observe = vi.fn()
+  vi.stubGlobal('ResizeObserver', class { observe = observe; disconnect = disconnect })
+  try {
+    words()[0]!.click()
+    await nextTick()
+    const layer = find('.dictionary-layer')
+    Object.defineProperties(layer, {clientWidth:{value:600},clientHeight:{value:400}})
+    layer.getBoundingClientRect = () => new DOMRect(0,0,600,400)
+    find('.caption-group').getBoundingClientRect = () => new DOMRect(0,300,600,50)
+    words()[0]!.getBoundingClientRect = () => new DOMRect(20,300,50,20)
+    document.dispatchEvent(new Event('fullscreenchange'))
+    await vi.waitFor(() => expect(find('.dictionary').style.left).toBe('6px'))
+    expect(observe).toHaveBeenCalledWith(layer)
+    words()[0]!.remove()
+    await vi.waitFor(() => expect(panel()).toBeUndefined())
+    expect(disconnect).toHaveBeenCalled()
+  } finally {
+    vi.unstubAllGlobals()
+  }
+})

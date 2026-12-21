@@ -1,0 +1,20 @@
+{
+  "de": {
+    "text": "Wo bist du? Ich bin noch zu Hause. Wir müssen jetzt gehen. Hast du die Kinder gesehen? Nein, sie sind schon in der Schule. Kannst du mir bitte helfen? Ich habe heute keine Zeit. Mein Bruder kommt morgen mit dem Zug. Wir warten hier auf dich.",
+    "lemmas": "wo sein du ich sein noch zu Haus wir müssen jetzt gehen haben du der Kind sehen nein sie sein schon in der Schule können du ich bitte helfen ich haben heute kein Zeit mein Bruder kommen morgen mit der Zug wir warten hier auf du",
+    "stress": {"gegangen":"gehen","ging":"gehen","Häusern":"Haus","besser":"gut","gehst":"gehen","Kinder":"Kind"},
+    "probe": ["Haus","Bank","Straße","bank","Straẞe","Kaffee","Häuser","der","und","Ich"]
+  },
+  "es": {
+    "text": "¿Dónde estás? Estoy en casa. ¿Tienes un minuto? No puedo salir ahora porque mis amigos vienen a comer. ¿Quieres algo de la tienda? Sí, necesito agua y pan. Los niños ya han vuelto de la escuela. Nos vemos mañana por la tarde.",
+    "lemmas": "dónde estar estar en casa tener un minuto no poder salir ahora porque mío amigo venir a comer querer algo de el tienda sí necesitar agua y pan el niño ya haber volver de el escuela nos ver mañana por el tarde",
+    "stress": {"fui":"ir","tuvieron":"tener","tengo":"tener","niños":"niño","hablando":"hablar","comiéndolo":"comer"},
+    "probe": ["fui","año","ano","año","sí","si","Tienes","tú","tu","niñas"]
+  },
+  "en": {
+    "text": "Are you ready? We have to leave now. Where did you put the keys? I thought they were on the table. Please wait a minute. My sister is coming home from work and she needs the car. Can we walk to school today? It’s only ten minutes away.",
+    "lemmas": "be you ready we have to leave now where do you put the key I think they be on the table please wait a minute my sister be come home from work and she need the car can we walk to school today it only ten minute away",
+    "stress": {"went":"go","children":"child","saw":"see","better":"good","going":"go","mice":"mouse"},
+    "probe": ["coffee","house","water","don't","Don’t","went","saw","go","the","Coffee","COFFEE","best"]
+  }
+}

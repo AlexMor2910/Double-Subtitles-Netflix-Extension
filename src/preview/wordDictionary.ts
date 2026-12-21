@@ -3,7 +3,7 @@ import type { Candidate, WordDictionary } from '../services/wordLookup'
 export const samples = {
   de: 'Ich habe gearbeitet. Die Bank ist offen.',
   es: 'Ayer fui al banco.\nLos niños juegan.',
-  en: 'I saw a bank. Slow, error, bank.',
+  en: 'bank saw Slow error missing unpacked installing\nDense unavailable bank saw Dense',
   ja: '私は学生です。',
   und: 'Unknown language.',
 }
@@ -13,6 +13,8 @@ function entry(word: string, pos: string, tags: string[], ...definitions: string
 }
 
 const data = new Map<string, Candidate[]>([
+  ['en:Dense', [entry('Dense', 'adjective', ['synthetic'], ...Array.from({ length: 40 }, (_, i) =>
+    'Preview sense ' + (i+1) + '. This deliberately long example tests wrapping, scrolling and access to the final interpretation in a narrow player.'))]],
   ['de:gearbeitet', [entry('arbeiten', 'verb', ['past participle'], 'To work.')]],
   ['de:Bank', [entry('Bank', 'noun', ['feminine'], 'A long seat.', 'A financial institution.')]],
   ['de:Café', [entry('Café', 'noun', ['neuter'], 'A place serving coffee.')]],
@@ -41,6 +43,8 @@ export const previewDictionary: WordDictionary = {
       }, { once: true })
     })
     if (word === 'error') return { status: 'failed' }
+    if (word === 'unpacked') return { status: 'notInstalled' }
+    if (word === 'installing' || word === 'unavailable') return { status: word }
     const candidates = data.get(sourceLanguage + ':' + word.normalize('NFC'))
     return candidates ? { status: 'found', candidates } : { status: 'missing' }
   },

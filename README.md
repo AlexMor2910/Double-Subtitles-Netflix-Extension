@@ -23,7 +23,7 @@ Run `npm run dev:preview` and open the printed loopback URL. The standalone slid
 
 Choose **Appearance** for separate size (12–56 px), color and weight (400–800 in hundreds). Primary starts at 30 px white 700, secondary at 24 px pale gold 500. The shared black background starts at 78% opacity (0–100%), spacing at 8 px (0–40) and height at 10% of available travel from the bottom (0–100%). **Reset appearance** restores these values without clearing selections. Swapping changes the content in each slot.
 
-With focus outside controls, hold **Ctrl+Alt+Shift** and press **1** to swap, **2** to toggle text or **3** to toggle the panel. Use the top digit row. The standalone preview keeps changes until reload. Installed builds request only `storage` to save appearance and interaction settings locally across sessions. No subtitles or viewing data are saved. Small video areas can reduce rendered size to fit.
+With focus outside controls, hold **Ctrl+Alt+Shift** and press **1** to swap, **2** to toggle text or **3** to toggle the panel. Use the top digit row. The standalone preview keeps changes until reload. Installed builds request only `storage` to save appearance and interaction settings locally across sessions. No subtitle documents or viewing history are saved. Small video areas can reduce rendered size to fit.
 
 [Milestone 10](docs/milestone-10.md) was **completed on December 15, 2026**. The user reported **28/28 manual checks passed** across the standalone preview (14/14), installed local Edge extension (8/8) and authorized Netflix experiment (6/6). The earlier automated suite passed 91/91 tests across 12 files. See the [verification record](docs/milestone-10.md#verification) for coverage and retest instructions.
 
@@ -35,7 +35,42 @@ Run `npm run dev:preview` and open the root URL printed by Vite. Choose **es** b
 
 Only the secondary slot has selectable words, even when it appears alone. Hover highlights a word. Click, tap or Tab to a cue, move with Left/Right or Home/End, and press Enter or Space. Escape closes the result. Under **Tracks → Word lookup**, interaction and automatic pausing both default to on. Closing a lookup leaves playback as it is. **Reset appearance** does not reset these two preferences.
 
-Installed extensions store the two switches locally with the existing storage permission. Selected words and lookup results stay in memory. Installed builds support word selection and pausing but display a dictionary-unavailable message until a real provider is integrated. No dictionary service is contacted. See [Milestone 12.2](docs/milestone-12.2.md) for verification, screenshots and the manual acceptance checklist.
+Installed extensions store the two switches locally with the existing storage permission. Unsaved selections and lookup results stay in memory. See [Milestone 12.2](docs/milestone-12.2.md) for the historical verification record.
+
+## Saved vocabulary (M13)
+
+Select a lower subtitle word and choose **Save vocabulary** for the interpretation you want. **Saved** confirms local persistence. Open **Extension options > Saved vocabulary** to search, inspect or remove entries. Dictionary changes leave saved snapshots intact. Uninstalling the extension or clearing its data can erase them. See [architecture and measurements](docs/milestone-13.md) and [user verification](docs/milestone-13-acceptance.md).
+
+## Local review (M14)
+
+Open **Extension options → Review**. Choose a language and a limit of 10, 20 or 50 presentations. Recall the English meaning, reveal the saved answer and select Again, Hard, Good or Easy. Review uses local FSRS-6.0 schedules and works after dictionary removal. Removing vocabulary also removes its review progress. Reload the existing installation without uninstalling to keep M13 entries. See [architecture and measurements](docs/milestone-14.md) and [user verification](docs/milestone-14-acceptance.md).
+
+## Offline dictionaries · M12.5
+
+Install the local `scripts/dictionaries/work/{de,es,en}-top3000.dict` files individually through Extension options. Each targets 3,000 estimated common lemmas with source-supported inflections. See [coverage and limitations](docs/milestone-12.5.md), [acceptance](docs/milestone-12.5-acceptance.md) and [regeneration](scripts/dictionaries/README.md). These local development artifacts have incomplete coverage and are excluded from builds.
+
+| Milestone | Status |
+|---|---|
+| M12.1 Dictionary research | Completed |
+| M12.2 Interactive subtitle words | Completed |
+| M12.3 Real offline dictionary integration | Completed |
+| M12.4 Word-anchored dictionary popover | Completed, accepted |
+| M12.5 Frequency-based multilingual dictionary expansion and optimization | Accepted and completed at 3,000 targets per language |
+| M13 Vocabulary saving and management | Accepted and completed |
+| M14 Spaced repetition | Implemented, pending user verification |
+| M16 Production release preparation | Pending |
+
+M15 was removed from scope. Later identifiers are unchanged.
+
+### M12.3 validation packs
+
+Generate [local packs](scripts/dictionaries/README.md), rebuild and reload the extension, then open its **Details → Extension options**. Choose a trusted `.dict` file and click **Install or replace** for each language. For the [54 manual checks](docs/milestone-12.3-acceptance.md), start with `scripts/dictionaries/work/de.dict`, `es.dict` and `en.dict`. The larger local pilots are `scripts/dictionaries/work/de-pilot.dict`, `es-pilot.dict` and `en-pilot.dict`. Use **Source details** to inspect version metadata or **Remove** to delete a pack. Each build/profile has separate storage.
+
+Load a secondary TTML track with a known language. Select a lower word such as **gegangen**, **fui** or **saw** for English definitions, even offline. No upper track is required. These small research samples have limited coverage. No dictionary service is contacted. [Measurements, limitations and pending manual checks](docs/milestone-12.3.md).
+
+### Word-anchored lookup
+
+Hover to highlight. Click a lower word to look it up, or Tab to the cue and use arrows and Enter. Selecting it again retries. Use the entry buttons to jump between interpretations, scroll for further senses and expand source details. Close with ×, Escape or an outside click. Closing itself leaves playback paused. In the synthetic preview choose **en** for Dense, Slow, missing, unpacked and error. See [M12.4 screenshots and measurements](docs/milestone-12.4.md) and the [64 manual checks](docs/milestone-12.4-acceptance.md).
 
 ## Test live playback
 
@@ -65,11 +100,11 @@ Installed extensions store the two switches locally with the existing storage pe
 
 The WXT DevTools page uses `chrome.devtools.network.onRequestFinished`. It first filters requests to the simulator's same-origin `/registered-subtitles/` fixture paths and checks the active episode in the inspected tab. Then it reads a completed response with `getContent()`. It forwards only the document and sanitized track fields to the isolated overlay. The overlay verifies the current episode and TTML, preserves the root language tag, and keeps one registration per episode, language and caption type in memory. Both selectors subscribe to registration changes. The built-in catalog and manual file loading remain available.
 
-WXT adds `devtools_page` to the manifest. Static script access stays on loopback, with no network permissions, background worker, URL logging, request modification, or request replay. Requests made before DevTools opens and cached responses with unavailable bodies may be missed. The observer does not scan unrelated XML or recover missing bodies from the network. [Chromium DevTools network API](https://developer.chrome.com/docs/extensions/reference/api/devtools/network) · [WXT DevTools entrypoint](https://wxt.dev/guide/essentials/entrypoints#devtools)
+WXT adds `devtools_page` to the manifest. Static script access stays on loopback, with no network permissions, URL logging, request modification, or request replay. Requests made before DevTools opens and cached responses with unavailable bodies may be missed. The observer does not scan unrelated XML or recover missing bodies from the network. [Chromium DevTools network API](https://developer.chrome.com/docs/extensions/reference/api/devtools/network) · [WXT DevTools entrypoint](https://wxt.dev/guide/essentials/entrypoints#devtools)
 
 ## Architecture and scope
 
-- WXT registers its content script on the two loopback test pages. Vue mounts once per document in a closed shadow root. Subtitle state stays in memory. Only appearance and interaction preferences use extension storage. There is no background worker.
+- WXT registers its content script on the two loopback test pages. Vue mounts once per document in a closed shadow root. Subtitle state stays in memory. Only appearance and interaction preferences use the extension storage API. The MV3 worker reads extension-origin IndexedDB for dictionary requests. Explicit saves use a separate personal-vocabulary database shared with options.
 - The file picker reads only files the user selects. The local track state, TTML parser, playback adapter, and subtitle rendering have separate responsibilities. The overlay renders caption strings as text and reads each track's cues independently from the same video clock.
 - The platform adapters select the video and determine content identity. They share the existing `HTMLVideoAdapter` for media events and playback sampling. The Netflix adapter selects a light-DOM video by rendered size on watch routes. It uses the watch path for episode identity. The fixture uses its synthetic episode parameter.
 - The lifecycle watches for new and replacement videos, rechecks the URL for same-document navigation, and clears tracks when content changes. A resize observer updates the overlay bounds. Container fullscreen reparents the same host into the fullscreen element, which Chromium presents in its top layer. Native video-only fullscreen and Picture-in-Picture are outside the overlay's supported rendering surface. [Fullscreen API guide](https://developer.mozilla.org/en-US/docs/Web/API/Fullscreen_API/Guide)

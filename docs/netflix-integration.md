@@ -1,5 +1,7 @@
 # Netflix subtitle integration review
 
+The [M12.3 dictionary](milestone-12.3.md) uses an independent extension worker and local options page. Install packs separately in the experimental profile. The worker accepts single-word requests from the existing top-level watch script only in that build. It has no subtitle acquisition role. The DevTools requirement, authorization boundaries and response eligibility below are unchanged. No live M12.3 testing is recorded.
+
 See the [Milestone 9 acquisition decision and acceptance procedure](milestone-9.md) for the current browser API comparison. The experimental build still requires DevTools for new registrations.
 
 The product goal is two independently selected official tracks for the current title, irrespective of audio language. Production stays local. See [the separate Edge experiment](#experimental-edge-build) for installation and diagnostics. This review examined public documentation, declared dependencies and repository licenses. It did not exercise any of the projects against Netflix or reuse their implementation code.

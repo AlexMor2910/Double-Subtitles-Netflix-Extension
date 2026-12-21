@@ -1,0 +1,2 @@
+# Permanent restrictions
+Never open, launch or control browsers, including headless browsers. Never execute browser automation or use Playwright, Puppeteer, Selenium or Chrome DevTools Protocol. No screenshots, screen recordings, manual acceptance testing, autonomous browser visual calibration or live Netflix testing. Inspect commands before execution for indirect browser launches. Leave browser verification to the user. Static inspection, offline tests, dictionary analysis, preprocessing, pack generation and builds are allowed.

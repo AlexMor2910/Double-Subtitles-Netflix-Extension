@@ -12,7 +12,7 @@ export type Pack = {
   version: 1, language: string, target: 'en', sources: Record<string, Source>,
   license: string, attribution: string, entries: Entry[]
 }
-export type Query = { word: string, sourceLanguage: string, targetLanguage?: string }
+export type Query = { word: string, sourceLanguage: string, targetLanguage?: string, possibleInitial?: true }
 type Match = { entry: Entry, form?: Form }
 type Relation = { from: string, sense: number, link: Link, candidates: Entry[] }
 type Result = { status: 'unsupported' | 'missing' } | {
@@ -36,7 +36,7 @@ function validWord(row: { word: string, key: string }) {
   return typeof row.word === 'string' && !!row.word.trim() && row.word.normalize('NFC') === row.key
 }
 
-function validEntry(e: Entry) {
+export function validEntry(e: Entry) {
   return validWord(e) && typeof e.id === 'string' && typeof e.lexical === 'boolean'
     && (typeof e.pos === 'string' || e.pos === null) && validTexts(e.tags) && validTranslations(e.translations)
     && typeof e.article === 'string' && e.article.startsWith('https://en.wiktionary.org/wiki/')

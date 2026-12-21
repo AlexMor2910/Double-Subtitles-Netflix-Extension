@@ -138,30 +138,40 @@
 .subtitle-word:focus-visible, .dictionary button:focus-visible { outline: 2px solid #9fffe8; outline-offset: -1px; }
 .interaction { display: grid; gap: 6px; min-width: 0; margin: 0; border: 1px solid #394655; border-radius: 10px; }
 .interaction legend { font-weight: 650; }
+.subtitle-word[aria-pressed=true] { text-decoration: underline solid #91ffe6 .09em; text-shadow: none; }
+.dictionary-layer { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
 .dictionary {
-  position: absolute;
-  z-index: 1;
-  left: 8px;
-  top: 8px;
-  box-sizing: border-box;
-  width: min(320px, 100% - 16px);
-  max-height: min(60%, 380px);
-  overflow: auto;
-  overflow-wrap: anywhere;
-  overscroll-behavior: contain;
-  pointer-events: auto;
-  background: #101923fa;
-  color: #f5f8ff;
-  font: 14px/1.45 system-ui, sans-serif;
-  padding: 0 16px 14px;
-  border: 1px solid #ffffff36;
-  border-radius: 14px;
-  box-shadow: 0 8px 28px #0005;
+  position: absolute; visibility: hidden; display: flex; flex-direction: column;
+  box-sizing: border-box; pointer-events: auto; user-select: text; text-align: left;
+  background: #111c29; color: #f6f9ff; font: 14px/1.45 system-ui, sans-serif;
+  overflow-wrap: anywhere; border-radius: 14px;
+  box-shadow: 0 0 0 1px #ffffff38, 0 6px 22px #0005;
 }
-.dictionary-head { display: flex; align-items: center; gap: 10px; padding: 10px 0; background: #101923; position: sticky; top: 0; }
-.dictionary-head strong { font-size: 20px; color: #83ebd1; }
-.dictionary-head button { margin-left: auto; background: #283546; color: white; border: 0; border-radius: 8px; font-size: 20px; cursor: pointer; padding: 4px 10px; }
-.dictionary section { border-top: 1px solid #394655; padding: 9px 0; }
+.dictionary[data-tip]::after {
+  content: ""; position: absolute; left: var(--tip); bottom: -5px;
+  width: 10px; height: 10px; background: inherit; transform: translateX(-50%) rotate(45deg);
+}
+.dictionary[data-side=below]::after { top: -5px; }
+.dictionary-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #344253; }
+.dictionary-head strong { font-size: 19px; color: #90f4d8; overflow: auto; max-height: 3em; }
+.dictionary-head button { margin-left: auto; background: #29394c; color: white; border: 0; border-radius: 8px; font: 21px/32px system-ui; padding: 0 10px; cursor: pointer; }
+.dictionary-body { position: relative; overflow: auto; overscroll-behavior: contain; padding: 12px 16px; scrollbar-width: thin; }
+.dictionary nav { display: flex; overflow-x: auto; scrollbar-width: thin; gap: 5px; margin-block: 6px; }
+.dictionary nav button { flex: none; }
+.dictionary nav button { background: #203e46; color: #aef6e4; border: 0; border-radius: 7px; padding: 5px 9px; font: 600 13px system-ui; cursor: pointer; max-width: 100%; }
+.dictionary nav button:hover, .dictionary-head button:hover { background: #385768; }
+.dictionary :focus-visible { outline: 2px solid #91ffe6; outline-offset: -2px; }
+.dictionary section { padding: 6px 0 12px; }
+.dictionary section + section { border-top: 1px solid #36475a; padding-top: 12px; }
+.dictionary h3 { margin: 0; font-size: 17px; }
+.dictionary .save-vocabulary { margin: 5px 0; background: #203e46; color: #aef6e4; border: 1px solid #79c8ba; border-radius: 7px; padding: 5px 9px; font: 600 13px system-ui; cursor: pointer; }
+.dictionary .save-vocabulary[aria-disabled=true] { cursor: default; color: white; border-color: #64798a; }
+.dictionary h3 span { font: 13px system-ui; color: #90f4d8; margin-left: 4px; }
+.dictionary ol { margin: 7px 0; padding-left: 22px; }
+.dictionary li::marker { color: #90f4d8; }
 .dictionary p { margin: 0 0 6px; }
-.dictionary small { display: block; font-size: 12px; color: #c2d1e2; }
-.dictionary > small { margin-top: 6px; color: #97decf; }
+.dictionary small, .dictionary summary { display: block; font-size: 12px; color: #c2d1e2; }
+.dictionary summary { display: list-item; cursor: pointer; }
+.dictionary[data-compact] .dictionary-head { padding: 4px 9px; }
+.dictionary[data-compact] strong { font-size: 15px; max-height: 1.5em; }
+.dictionary[data-compact] .dictionary-body { padding: 6px 10px; }

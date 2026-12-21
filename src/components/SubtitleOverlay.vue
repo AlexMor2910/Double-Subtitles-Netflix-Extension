@@ -251,6 +251,6 @@ onBeforeUnmount(dispose)
       </template>
     </div>
   </div>
-  <DictionaryPanel v-if="selection" :selection="selection" :attribution="dictionary?.attribution"
+  <DictionaryPanel v-if="selection" :area="area" @outside="close" :selection="selection" :attribution="dictionary?.attribution"
     :pause-failed="pauseFailed" @close="dismiss" />
 </template>
