@@ -8,11 +8,31 @@ M14 accepted on 24 owner-reported outcomes. M9 and M11 deferred, M15 removed. Fu
 |[Moderate assurance](security-review.md)|PASS for tested controls. Simulated environments and static review leave residual risks.|
 |[Personal packaging](release-builds.md)|PASS. Three private test archives, standalone preview, 69 matching files across repeat and clean input builds.|
 |Stable installation|PENDING USER VERIFICATION. [Essential checks](milestone-16-acceptance.md).|
-|[Decisions](release-blockers.md)|PENDING USER DECISION. License authority, GPL-3.0-only, 0.1.1, residual risks and checkpoint.|
+|[Decisions](release-blockers.md)|PENDING USER DECISION. License authority, GPL-3.0-only, 0.1.1 versus 1.0.0, residual risks and any further checkpoint.|
 
-## Proposed local checkpoint
+## Independent reconciliation · 2026-12-21
 
-Current base master 4d36b73, five commits ahead. Preserve the original working changes. Review git status --short --ignored, git diff and all new files separately. Use the explicit staging lists at the end summarized below, only with approval. Review git diff --cached --check and git diff --cached before each local commit.
+At audit start master was clean and matched the locally available origin/master at `db45890a5b8a51799021ca017bbd181491e6518f` (Milestone 16 achieved). The previous five-commit lead and outstanding staging instructions are obsolete. No remote fetch was performed.
+
+Reverified 192 extension tests, 12 Python and five isolated TypeScript tests, both type checks, four builds, all 69 prior file hashes and three ZIPs by reconstruction, both npm audits (zero known advisories) and whitespace checks. The earlier isolated-build evidence is retained. No new clean-room run, benchmarks, browser tests or extended fuzz campaign. See [secret audit](security-review.md) and [user-only navigation checks](milestone-16-acceptance.md).
+
+### Supplementary findings
+
+The owner supplied Repository_Review_and_Security_Assurance.md during the review. Its preliminary assessment names no commit. The following results apply to db45890. Severity is the preliminary release priority, independent of exploitability.
+
+|ID|Priority|Classification|Evidence, action and retest|
+|---|---|---|---|
+|F01|Medium|Previously resolved|The committed README already identifies storage for preferences. Both WXT configurations and all three built MV3 manifests declare only storage. Static checks passed.|
+|F02|Medium|Previously resolved for documentation, pending user verification for navigation|The committed README, wxt.netflix.config.ts and experimental manifest agree on https://www.netflix.com/watch/* only. The entrypoint checks a numeric watch route. PlayerOverlayLifecycle handles URL changes after injection. A same-document transition from Browse might lack an initial script. No reproduced failure or permission expansion. See [navigation checks](milestone-16-acceptance.md).|
+|F03|Medium|Confirmed, corrected|The README lacked the exact experimental command. Added npm run build:edge:netflix with its separate output and restriction. Build and manifest checks passed.|
+|F04|Medium|Confirmed, decision pending|Package and raw builds remain 0.0.0. Private ZIP copies are 0.1.0.2. Owner must choose 0.1.1 or 1.0.0 before aligning and rebuilding.|
+|F05|Medium|Confirmed, decision pending|No root LICENSE. docs/licensing-proposal/LICENSE is proposal text only. Confirm authority and GPL-3.0-only before applying a grant.|
+|F06|Low|Confirmed, optional|No .github/workflows in this checkout. Local checks passed. No CI requirement for personal use.|
+|F07|Low|Not applicable|Remote description and topics are optional hosting metadata. Their current state cannot be established from local Git refs. No hosting changes or release requirement.|
+
+## Historical checkpoint plan · superseded by db45890
+
+Earlier base master 4d36b73, five commits ahead. Preserve the original working changes. Review git status --short --ignored, git diff and all new files separately. Use the explicit staging lists at the end summarized below, only with approval. Review git diff --cached --check and git diff --cached before each local commit.
 
 1. Record M14 acceptance using the two listed M14 documents.
 2. **Harden subtitle, pack, message and scheduler validation**. Include shared lexical validation, message guards, segmentation and synthetic regression fixtures.
@@ -64,7 +84,7 @@ Before changes 181 Vitest tests across 23 files, 12 Python tests, five isolated 
 
 [Release builds](release-builds.md) records output directories and SHA-256 values. Two post-change runs in this checkout with the same toolchain and installed dependencies matched byte-for-byte across all 69 output files (22 Chrome, 22 Edge, 9 experimental, 16 preview). Reconstructed ZIPs matched archived bytes including the local manifest override and notices. No claim across operating systems, clean checkouts, npm installations or compression versions. Complete pack hashes matched their existing reports for all three languages. No extension package contains .dict data. No Netflix or preview archive prepared.
 
-## Current proposed checkpoint commands · do not run without approval
+## Archived checkpoint commands · already superseded, do not run
 
 Review the five unpublished commits before considering any push. Use git log --oneline origin/master..HEAD, git diff --stat b1eb73f..HEAD, git status --short --ignored and git diff --check. Inspect new files individually. No need to restage the accepted M12.3 through M14 tree. The following are proposed owner commands only, subject to separate approval for staging and each commit. Review git diff --cached and git diff --cached --check before each commit. Do not push or tag.
 

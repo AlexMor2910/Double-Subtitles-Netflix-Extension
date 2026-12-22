@@ -1,5 +1,29 @@
 # Security review · M16 · 2026-12-21
 
+## Final local secret audit · 2026-12-21
+
+Audit baseline [db45890 with complete commit ID](milestone-16.md#independent-reconciliation--2026-12-21). Clean master and locally cached origin/master pointed to the same commit. No other branches or tags. No remote fetch. The history includes src/main.js deleted in 62a8184. Object inspection covers prior contents independently of renaming.
+
+Verified Gitleaks 8.30.1 for Windows x64 against the published GitHub release digest (SHA-256 d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e). Checked version and git, dir and stdin help. Used built-in rules with no baseline or configuration overrides, ignored inline suppressions and enabled full redaction. No .gitleaksignore, .gitleaks.toml, .env variants, .npmrc or .netrc found. Reports processed locally in memory. No project contents sent to scanning services or credentials tested.
+
+|Pass|Scope and outcome|
+|---|---|
+|History|Gitleaks git with --log-opts="--all --full-history -m --no-renames" returned zero. Independent stdin pass covered 387 reachable objects (12 commits, 89 trees, 286 blobs) plus one unreferenced blob.|
+|Directory|Gitleaks dir with 8 MB threshold returned zero. Debug diagnostics identified default exclusions for .git and node_modules, 38 default file skips and 17 size skips. Supplementary passes addressed these gaps.|
+|Stdin|Separate streams for Git administrative files outside object storage, tracked files and nondependency ignored files under 8 MB returned zero.|
+|Outputs|Separate dir scans with archive depth two of .output, dist, .wxt, personal-local and release-local returned zero. 53 extension files, 16 preview files, seven WXT support files, three current and two historical ZIPs (78 archive members) and four checksum/inventory files. ZIP CRC checks passed. No source maps in extension or preview outputs or ZIPs.|
+|False positives|Five Sourcegraph-token alerts in Git batch framing. All five matched generated Git object IDs on header lines. Rescanning the same 388 payloads without generated headers returned zero.|
+
+Targeted inspection covered URL checks, response handling, episode transitions, settings, acquisition scripts, local stores and fixtures. Password references in SubtitleObservation.ts and NetflixSubtitleObservation.ts reject embedded credentials. Base64 decoding handles transient response bodies. Review.vue uses a local operation token for stale responses. The 54 loose TTML paths matched 21 known fixture hashes.
+
+The initial byte pass covered 6,670 working files (196 tracked, 6,164 under node_modules including 507 dependency maps, 310 other ignored files) and 25 Git administrative files. It also streamed nine gzip files and all 78 ZIP members. Total 7,912,007,381 bytes including expanded content, no read errors or skipped links. The separately supplied untracked Repository_Review_and_Security_Assurance.md brought the working file total to 6,671. Checked it separately alongside the final documentation edits. A second Sourcegraph rule alert in a draft of this report was the same class of false positive, the exact HEAD hash. The full ID is recorded in the milestone report.
+
+Supplementary checks used overlapping chunks and patterns for keys, bearer and OAuth material, passwords, cookies, access tokens, connection strings, credential-bearing and signed URLs, database signatures, profile and capture filenames. No personal vocabulary database, review database, network capture or persisted browser authentication identified. Of 68 file/category matches, 63 came from 58 dependency files, all identical to the earlier isolated locked install. These included dotenv documentation, type declarations, URL parsers, generated tables and binary string fragments. None established a project credential.
+
+The remaining five file/category combinations were in ignored scripts/dictionaries/work/{English,German,Spanish}.gz. Their SHA-256 digests matched the corresponding existing pack headers. There were 226 actual signature query parameters in upstream Google link contexts (190 Google Books, 36 other Google contexts), three authentication-like example strings and two hyphenated lexical matches. These are upstream data, with no evidence of project authentication or viewing history. Keep the caches excluded. No URLs replayed, signature validity unknown. No exposed project credential confirmed or rotation indicated.
+
+Scope ends at project files and locally available objects. No unrelated profile data, external repositories, remote-only revisions or external verification. Raw object storage was read through Git. Large caches and installed dependencies received targeted byte checks rather than exhaustive scanner decoding. No OCR, media transcription or universal deobfuscation. Matches can be missed in encoded, encrypted or unfamiliar formats. These results are point-in-time evidence only.
+
 ## Personal MVP assurance · 2026-12-21
 
 This revision supersedes prior counts and the open S5 assessment below. Moderate assurance means source and output inspection plus isolated negative tests. No external target was probed. No confirmed unresolved critical, high or medium finding identified. This cannot prove absence of vulnerabilities.

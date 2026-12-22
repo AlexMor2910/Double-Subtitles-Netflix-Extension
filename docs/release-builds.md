@@ -4,7 +4,7 @@
 
 Verified toolchain on Windows PowerShell with Node 24.5.0, npm 11.4.2, Python 3.13.6 and the existing package-lock.json. Use these versions for reproduction. Python preprocessing uses standard-library facilities including sqlite3 and hashlib.file_digest (3.11+). No dictionary generation is part of packaging. The installed dependency tree was reused during this review. A separate clean-machine build is pending.
 
-Use a clean authorized checkout containing all proposed checkpoint files. Keep package-lock.json, compiler configuration, public catalog and WXT configs unchanged. No secret, account, signing key or environment file is required. npm ci replaces node_modules, so reserve it for the clean checkout. On POSIX omit .cmd. Do not run npm run dev, browser scripts or automatic publishing tools for release verification.
+Use a clean checkout of db45890a5b8a51799021ca017bbd181491e6518f for this candidate. Keep package-lock.json, compiler configuration, public catalog and WXT configs unchanged. No secret, account, signing key or environment file is required. npm ci replaces node_modules, so reserve it for the clean checkout. On POSIX omit .cmd. Do not run npm run dev, browser scripts or automatic publishing tools for release verification.
 
 ```powershell
 npm.cmd ci --ignore-scripts
@@ -39,7 +39,7 @@ Chrome and Edge use wxt.config.ts with the experimental flag false. The separate
 
 ## Personal test builds · 2026-12-21
 
-Current outputs live in ignored personal-local/. All extension ZIPs are private version **0.1.0.2**. Version 0.1.1 is proposed only. Under [Chromium's numeric version rules](https://developer.chrome.com/docs/extensions/reference/manifest/version) 0.1.0.1 < 0.1.0.2 < 0.1.1. Raw development metadata remains 0.0.0 and unsuitable as a stable version. After approval set package.json, lockfile root and packages[""].version to 0.1.1. Use that one version for raw WXT builds, archive creation and validation instead of the temporary override. Rebuild in fresh staging and repeat verification before adopting it. No identifier change. See [in-place update precautions](user-guide.md).
+Current outputs live in ignored personal-local/. All extension ZIPs are private version **0.1.0.2**. The owner has yet to choose between 0.1.1 and 1.0.0. Under [Chromium's numeric version rules](https://developer.chrome.com/docs/extensions/reference/manifest/version) 0.1.0.1 < 0.1.0.2 < 0.1.1 < 1.0.0. Raw development metadata remains 0.0.0 and unsuitable as a stable version. After approval set package.json, lockfile root and packages[""].version to the approved number. Use that one version for raw WXT builds, archive creation and validation instead of the temporary override. Rebuild in fresh staging and repeat verification before adopting it. No identifier change. See [in-place update precautions](user-guide.md).
 
 |Private artifact|Files|Unpacked bytes|ZIP bytes|SHA-256|
 |---|---:|---:|---:|---|

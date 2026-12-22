@@ -3,9 +3,9 @@
 |ID|Owner and action|State|
 |---|---|---|
 |P1|Owner confirms authority and GPL-3.0-only for original code|PENDING USER DECISION|
-|P2|Owner approves 0.1.1, then maintainer aligns package, root lock metadata, generated manifests and ZIP validation and repeats builds|PENDING USER DECISION|
+|P2|Owner chooses and approves 0.1.1 or 1.0.0, then maintainer aligns package, root lock metadata, generated manifests and ZIP validation and repeats builds|PENDING USER DECISION|
 |P3|Owner checks [identity, persistence and offline use](milestone-16-acceptance.md) on intended target|PENDING USER VERIFICATION|
-|P4|Owner reviews profile loss, local resource limits, dependency and trusted-source residual risks and authorizes a local checkpoint separately|PENDING USER DECISION|
+|P4|Owner reviews profile loss, local resource limits, dependency and trusted-source residual risks and authorizes any further Git changes separately. Existing M16 checkpoint is db45890|PENDING USER DECISION|
 |P5|Maintainer verified targeted esbuild patch and both audit modes|PASS|
 
 ## Historical register · 2026-12-21

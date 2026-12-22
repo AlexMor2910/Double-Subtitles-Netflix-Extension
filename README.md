@@ -4,7 +4,7 @@ A Chromium Manifest V3 extension for previewing two local TTML subtitle tracks o
 
 ## Release status
 
-M14 is accepted. M16 prepares a personal-use MVP. The private test ZIPs use 0.1.0.2 while stable 0.1.1 awaits approval. Public compliance and listing material is historical only. **No public release or store submission is authorized.** M9 and M11 remain deferred. M15 is removed. The ordinary builds are limited to loopback fixtures. The separate watch-page experiment remains blocked from distribution. No live test is authorized by this README.
+M14 is accepted. M16 prepares a personal-use MVP. The private test ZIPs use 0.1.0.2 while the stable version decision (0.1.1 or 1.0.0) remains open. Public compliance and listing material is historical only. **No public release or store submission is authorized.** M9 and M11 remain deferred. M15 is removed. The ordinary builds are limited to loopback fixtures. The separate watch-page experiment remains blocked from distribution. No live test is authorized by this README.
 
 - [User guide](docs/user-guide.md) · [Troubleshooting](docs/troubleshooting.md) · [Manual release checks](docs/milestone-16-acceptance.md)
 - [Release assessment](docs/milestone-16.md) · [Builds and integrity](docs/release-builds.md) · [Open decisions](docs/release-blockers.md)
@@ -16,14 +16,14 @@ The [GPL-3.0-only proposal](docs/licensing-proposal/README.md) awaits confirmati
 
 Verified with Node 24.5.0 and npm 11.4.2. Use `npm ci --ignore-scripts` in a clean checkout. Run `npm test` and `npm run typecheck` before packaging. The raw outputs below retain the development placeholder 0.0.0. For fresh testing use the nonzero local ZIP in the [build guide](docs/release-builds.md). Keep the same path and extension ID for existing profiles. Do not uninstall to update.
 
-| Browser | Local build | Unpacked extension directory |
+| Browser | Local build | Raw development output |
 | --- | --- | --- |
 | Google Chrome | `npm run build` | `.output/chrome-mv3` |
 | Microsoft Edge | `npm run build:edge` | `.output/edge-mv3` |
 
 1. Open `chrome://extensions/` in Chrome or `edge://extensions/` in Edge.
-2. Enable **Developer mode**, choose **Load unpacked**, and select the corresponding directory above. Select the directory that contains `manifest.json`.
-3. After rebuilding, reload the extension on that browser's Extensions page and refresh the test tab.
+2. For a fresh test, extract the verified matching loopback ZIP into a dedicated directory. Enable **Developer mode**, choose **Load unpacked**, and select the extracted folder containing `manifest.json`. The raw build paths above are for development.
+3. For an existing installation, follow the [same-directory update procedure](docs/user-guide.md). Reload the existing extension card and refresh the test tab.
 
 [Chrome unpacked extension guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) · [Edge sideloading guide](https://learn.microsoft.com/en-us/microsoft-edge/extensions-chromium/getting-started/extension-sideloading)
 
@@ -68,7 +68,7 @@ Install the local `scripts/dictionaries/work/{de,es,en}-top3000.dict` files indi
 | M12.5 Frequency-based multilingual dictionary expansion and optimization | Accepted and completed at 3,000 targets per language |
 | M13 Vocabulary saving and management | Accepted and completed |
 | M14 Spaced repetition | Accepted and completed, [24 user-reported outcomes](docs/milestone-14-acceptance.md) |
-| M16 Production release preparation | Local candidates prepared, user checks pending, public distribution blocked |
+| M16 Personal release and security assurance | Private candidates verified statically, owner decisions and browser checks pending |
 
 M15 was removed from scope. Later identifiers are unchanged.
 
@@ -82,7 +82,7 @@ Load a secondary TTML track with a known language. Select a lower word such as *
 
 Hover to highlight. Click a lower word to look it up, or Tab to the cue and use arrows and Enter. Selecting it again retries. Use the entry buttons to jump between interpretations, scroll for further senses and expand source details. Close with ×, Escape or an outside click. Closing itself leaves playback paused. In the synthetic preview choose **en** for Dense, Slow, missing, unpacked and error. See [M12.4 screenshots and measurements](docs/milestone-12.4.md) and the [64 manual checks](docs/milestone-12.4-acceptance.md).
 
-## Test live playback
+## Test local video playback
 
 1. Run `npm run dev:preview`. Open `http://localhost:5173/overlay-test.html` using the port printed by Vite if it differs.
 2. Choose a local video that your browser can play and that runs for at least five seconds. Expand **Bilingual subtitles** in the player and choose `tests/fixtures/de.ttml` and `tests/fixtures/es.ttml`.
@@ -121,6 +121,8 @@ WXT adds `devtools_page` to the manifest. Static script access stays on loopback
 - Netflix video ranking and episode detection depend on accessible video elements and identifiable watch routes. A content change that keeps the same watch path can require manually clearing the selections.
 
 ## Experimental Netflix playback in Edge
+
+For a separate experimental build run `npm run build:edge:netflix`. Its raw output is `.output/netflix/edge-mv3`. Keep it separate from the ordinary Edge installation. See the [user-only single-page navigation checks](docs/milestone-16-acceptance.md) before evaluating route changes. Building this target grants no platform authorization.
 
 Default builds remain loopback-only. Only with separate authorization, [review the Edge experiment](docs/netflix-integration.md#experimental-edge-build). It matches only `https://www.netflix.com/watch/*`. Refresh on the watch page if you arrived from Browse. The overlay starts independently. Acquiring new tracks requires the tab's DevTools and explicit observation. Register all desired languages in one session, switch observation off and close DevTools. Registered tracks remain available in that episode until cleared or the document is replaced.
 
