@@ -1,137 +1,146 @@
 # Bilingual Subtitle Overlay
 
-A Chromium Manifest V3 extension for previewing two local TTML subtitle tracks over HTML video on the included loopback test pages. The standalone subtitle preview also runs without the extension.
+**Interactive bilingual subtitles, offline dictionaries and spaced repetition for language learning.**
 
-## Release status
+A personal software engineering project built around a Chromium Manifest V3 extension and a standalone video preview. It combines synchronized TTML subtitles with interactive word lookup, multilingual dictionary preprocessing, personal vocabulary management and FSRS-based review.
 
-M14 is accepted. M16 prepares a personal-use MVP. The private test ZIPs use 0.1.0.2 while the stable version decision (0.1.1 or 1.0.0) remains open. Public compliance and listing material is historical only. **No public release or store submission is authorized.** M9 and M11 remain deferred. M15 is removed. The ordinary builds are limited to loopback fixtures. The separate watch-page experiment remains blocked from distribution. No live test is authorized by this README.
+The ordinary Chrome and Edge builds operate on local loopback test pages. A separate experimental Edge integration targets Netflix watch pages; it is not an official Netflix product or a supported public integration.
 
-- [User guide](docs/user-guide.md) · [Troubleshooting](docs/troubleshooting.md) · [Manual release checks](docs/milestone-16-acceptance.md)
-- [Release assessment](docs/milestone-16.md) · [Builds and integrity](docs/release-builds.md) · [Open decisions](docs/release-blockers.md)
-- [Security assessment](docs/security-review.md) · [Draft privacy policy](docs/privacy-policy-draft.md) · [Compliance](docs/release-compliance.md) · [Third-party notices](docs/third-party-notices.md)
+## Features
 
-The [GPL-3.0-only proposal](docs/licensing-proposal/README.md) awaits confirmation of rights and license choice. No project software license grant was applied. See the [locked dependency inventory](docs/dependency-inventory.csv). Third-party and dictionary terms apply separately. Do not distribute source, packages or data without rights review and owner approval. A private security contact is pending. Report issues privately to the maintainer through an established private channel, using synthetic examples and version information only. Never post credentials, signed URLs, subtitles, browsing traces or profile data.
+- Two independently selectable subtitle tracks synchronized to the same video clock, with adjustable size, color, weight, spacing and position.
+- Interactive words in the lower subtitle slot, with anchored dictionary results, keyboard navigation and optional playback pausing.
+- Offline German, Spanish and English dictionaries with English definitions, source-supported inflections and multiple lexical interpretations where available.
+- Explicit vocabulary saving, search, language filtering and duplicate prevention.
+- Local spaced repetition using FSRS 6.0, with Again, Hard, Good and Easy ratings.
+- Local-first storage: no dictionary API calls, telemetry or viewing-history persistence in the documented implementation.
 
-## Build and install
+## Try the demonstration
 
-Verified with Node 24.5.0 and npm 11.4.2. Use `npm ci --ignore-scripts` in a clean checkout. Run `npm test` and `npm run typecheck` before packaging. The raw outputs below retain the development placeholder 0.0.0. For fresh testing use the nonzero local ZIP in the [build guide](docs/release-builds.md). Keep the same path and extension ID for existing profiles. Do not uninstall to update.
+Run `npm run dev:preview` and open the loopback URL printed by Vite. The standalone preview uses synthetic subtitles and a small synthetic dictionary; it does not require the extension. Choose Spanish and select **fui**, or English and select **bank**, to explore multiple interpretations.
 
-| Browser | Local build | Raw development output |
+For video playback, open `/overlay-test.html` on the same local server and select a local video and the synthetic TTML fixtures. The simulated streaming player is available at `/netflix-test.html`.
+
+## Engineering results
+
+The following figures are reported in the project verification records; they are not claims of independent certification or public-release readiness.
+
+| Metric | Reported result |
+| --- | ---: |
+| Dictionary target lemmas | 9,000 |
+| Target lemmas with definitions | 8,605 (95.61%) |
+| Indexed spellings | 156,948 |
+| Automated tests | 209/209 |
+| Successful build targets | 4 |
+| Identical generated file hashes in reproducibility checks | 69/69 |
+| Reconstructed candidate archives matching byte-for-byte | 3/3 |
+| Known dependency advisories at the last audit | 0 |
+| Confirmed exposed project credentials in the inspected scope | 0 |
+| Unresolved confirmed medium, high or critical vulnerabilities in the assessed scope | 0 |
+
+Evidence: [dictionary coverage](docs/milestone-12.5.md), [release assessment](docs/milestone-16.md), [build integrity](docs/release-builds.md) and [security assessment](docs/security-review.md). The dictionary coverage figure measures definitions for the selected target lemmas, not coverage of arbitrary subtitle text.
+
+## Technology stack
+
+| Layer | Technologies |
+| --- | --- |
+| Extension | Chromium Manifest V3, WXT |
+| Interface | Vue 3, TypeScript |
+| Build and preview | Vite, Node.js, npm |
+| Subtitle processing | TTML, HTML video APIs, word segmentation |
+| Dictionary pipeline | Python, local dictionary packs |
+| Persistence | IndexedDB, extension storage |
+| Scheduling | FSRS 6.0 via ts-fsrs |
+| Verification | Vitest, Python tests, TypeScript checks, Gitleaks |
+
+## Architecture
+
+```mermaid
+flowchart TD
+    T[Local TTML tracks] --> P[TTML parser and track state]
+    V[HTML video clock] --> S[Playback synchronization]
+    P --> S
+    S --> O[Vue subtitle overlay]
+    O --> W[Lower-track word interaction]
+    W --> B[MV3 background worker]
+    B --> D[(Offline dictionary IndexedDB)]
+    K[Python dictionary preprocessing] --> F[Local dictionary packs]
+    F --> I[Options: validated pack installation]
+    I --> D
+    B --> W
+    W --> E[Explicit vocabulary save]
+    E --> A[(Personal vocabulary and review stores)]
+    A <--> R[Options: vocabulary and FSRS review]
+```
+
+The overlay mounts in a closed shadow root. Subtitle documents and unsaved lookup state remain in memory. Appearance and interaction preferences use extension storage; dictionaries and explicitly saved vocabulary use separate extension-origin IndexedDB databases. Review scheduling operates on saved vocabulary snapshots, including after dictionary removal.
+
+## Local development and testing
+
+Verified development environment: Node 24.5.0 and npm 11.4.2.
+
+```sh
+npm ci --ignore-scripts
+npm test
+npm run typecheck
+npm run dev:preview
+```
+
+| Target | Build command | Raw development output |
 | --- | --- | --- |
-| Google Chrome | `npm run build` | `.output/chrome-mv3` |
-| Microsoft Edge | `npm run build:edge` | `.output/edge-mv3` |
+| Chrome (loopback) | `npm run build` | `.output/chrome-mv3` |
+| Edge (loopback) | `npm run build:edge` | `.output/edge-mv3` |
+| Standalone preview | `npm run build:preview` | `dist` |
+| Experimental Edge watch-page build | `npm run build:edge:netflix` | `.output/netflix/edge-mv3` |
 
-1. Open `chrome://extensions/` in Chrome or `edge://extensions/` in Edge.
-2. For a fresh test, extract the verified matching loopback ZIP into a dedicated directory. Enable **Developer mode**, choose **Load unpacked**, and select the extracted folder containing `manifest.json`. The raw build paths above are for development.
-3. For an existing installation, follow the [same-directory update procedure](docs/user-guide.md). Reload the existing extension card and refresh the test tab.
+For a fresh local extension test, use the verified nonzero-version candidate ZIP described in the [build guide](docs/release-builds.md). Extract it into a dedicated directory, enable Developer mode in `chrome://extensions/` or `edge://extensions/`, and select **Load unpacked** with the folder containing `manifest.json`.
 
-[Chrome unpacked extension guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) · [Edge sideloading guide](https://learn.microsoft.com/en-us/microsoft-edge/extensions-chromium/getting-started/extension-sideloading)
+For an existing installation, retain the same directory, browser profile and extension identity. Reload the existing extension rather than uninstalling it. See the [user guide](docs/user-guide.md) and [troubleshooting](docs/troubleshooting.md).
 
-## Customize subtitles
+### Offline dictionaries and review
 
-Run `npm run dev:preview` and open the printed loopback URL. The standalone slider starts with two synthetic tracks. Use the subtitle icon with **+** in the top right to open **Bilingual subtitles**. The arrow swaps tracks and **On / Off** controls caption visibility even when collapsed. **Tracks** contains the available selectors, local file inputs, visibility and clear actions. In the experiment, expand **Observation diagnostics** there.
+Generate trusted local packs using the [dictionary pipeline instructions](scripts/dictionaries/README.md). Install `scripts/dictionaries/work/{de,es,en}-top3000.dict` individually through Extension options. These development artifacts are excluded from builds and have incomplete coverage.
 
-Choose **Appearance** for separate size (12–56 px), color and weight (400–800 in hundreds). Primary starts at 30 px white 700, secondary at 24 px pale gold 500. The shared black background starts at 78% opacity (0–100%), spacing at 8 px (0–40) and height at 10% of available travel from the bottom (0–100%). **Reset appearance** restores these values without clearing selections. Swapping changes the content in each slot.
+Load a lower TTML track with a known language, select a word and choose **Save vocabulary** for the desired interpretation. In Extension options, use **Saved vocabulary** to manage entries or **Review** to start a 10-, 20- or 50-presentation FSRS session.
 
-With focus outside controls, hold **Ctrl+Alt+Shift** and press **1** to swap, **2** to toggle text or **3** to toggle the panel. Use the top digit row. The standalone preview keeps changes until reload. Installed builds request only `storage` to save appearance and interaction settings locally across sessions. No subtitle documents or viewing history are saved. Small video areas can reduce rendered size to fit.
+## Security and privacy
 
-[Milestone 10](docs/milestone-10.md) was **completed on December 15, 2026**. The user reported **28/28 manual checks passed** across the standalone preview (14/14), installed local Edge extension (8/8) and authorized Netflix experiment (6/6). The earlier automated suite passed 91/91 tests across 12 files. See the [verification record](docs/milestone-10.md#verification) for coverage and retest instructions.
+- Ordinary content-script access is restricted to loopback fixtures; the separate experimental build matches only Netflix watch routes.
+- The documented extension API permission is `storage`; the DevTools observer is declared separately through `devtools_page`.
+- Subtitle rendering uses text rather than HTML insertion. Input validation, bounded subtitle processing, dictionary installation checks and transactional storage protections are documented in the security assessment.
+- The December 21, 2026 local audit used Gitleaks 8.30.1 and supplementary inspection of Git history, generated artifacts and ignored project files. No genuine exposed project credentials were reported.
+- No subtitle documents or viewing history are persisted. Vocabulary and review data are saved locally only through explicit user actions and review interactions.
 
-## Interactive lower subtitles · dictionary preview
+See [security assessment](docs/security-review.md), [dependency inventory](docs/dependency-inventory.csv) and [draft privacy policy](docs/privacy-policy-draft.md). The assessment is moderate, scope-limited assurance, not a formal security certification. Report issues privately using synthetic examples; never include credentials, signed URLs, real subtitle payloads or profile data.
 
-**Milestone 12.2 was completed on December 15, 2026.** The user reported **44/44 manual checks passed** across the standalone preview (19/19), installed local Edge extension (15/15) and authorized Netflix experiment (10/10). The [verification record](docs/milestone-12.2.md#verification-record) separates these results from the earlier 132/132 regression tests. Netflix testing covered word interaction and playback. Real dictionary lookups were unavailable, and physical touch was not manually verified.
+## Status and limitations
 
-Run `npm run dev:preview` and open the root URL printed by Vite. Choose **es** below the scene and select **fui** to see two interpretations. Try **en** for **bank**, delayed **Slow** and simulated **error**. **ja** demonstrates an unsupported dictionary language. With **und**, open **Tracks** to see why word lookup is unavailable. This standalone preview uses a **small synthetic test dictionary** and a simulated playback clock.
+The project is a personal-use MVP. M14 is accepted; M16 candidate builds and automated security checks have been reported as verified, with final browser acceptance and stable-release decisions still pending in the supplied records. The documented candidate version is `0.1.0.2`; raw development metadata is `0.0.0`. No stable version is asserted here.
 
-Only the secondary slot has selectable words, even when it appears alone. Hover highlights a word. Click, tap or Tab to a cue, move with Left/Right or Home/End, and press Enter or Space. Escape closes the result. Under **Tracks → Word lookup**, interaction and automatic pausing both default to on. Closing a lookup leaves playback as it is. **Reset appearance** does not reset these two preferences.
+- Dictionary coverage is incomplete, and publisher authenticity depends on trusted sources.
+- Uninstallation, profile deletion or extension identity changes can erase personal data; portable backup is not implemented.
+- Native video-only fullscreen and Picture-in-Picture are outside the supported overlay surface.
+- The experimental Edge integration requires separate platform authorization. New track acquisition depends on DevTools and explicit observation; missing response bodies are not recovered or replayed. Browse-to-watch navigation may require refreshing the watch page.
+- M9 and M11 remain deferred; M15 was removed. Public package distribution, dictionary redistribution and browser-store submission are outside scope.
 
-Installed extensions store the two switches locally with the existing storage permission. Unsaved selections and lookup results stay in memory. See [Milestone 12.2](docs/milestone-12.2.md) for the historical verification record.
+See [manual release checks](docs/milestone-16-acceptance.md), [open decisions](docs/release-blockers.md) and [experimental integration](docs/netflix-integration.md). This README does not authorize live platform testing or distribution.
 
-## Saved vocabulary (M13)
+## Development documentation
 
-Select a lower subtitle word and choose **Save vocabulary** for the interpretation you want. **Saved** confirms local persistence. Open **Extension options > Saved vocabulary** to search, inspect or remove entries. Dictionary changes leave saved snapshots intact. Uninstalling the extension or clearing its data can erase them. See [architecture and measurements](docs/milestone-13.md) and [user verification](docs/milestone-13-acceptance.md).
+| Topic | Documentation |
+| --- | --- |
+| Appearance and controls | [M10](docs/milestone-10.md) |
+| Interactive words | [M12.2](docs/milestone-12.2.md) |
+| Offline dictionary installation | [M12.3](docs/milestone-12.3.md) |
+| Anchored lookup interface | [M12.4](docs/milestone-12.4.md) |
+| Multilingual dictionary coverage | [M12.5](docs/milestone-12.5.md) |
+| Vocabulary management | [M13](docs/milestone-13.md) |
+| Spaced repetition | [M14](docs/milestone-14.md) |
+| Release and security assurance | [M16](docs/milestone-16.md) |
+| Detailed historical test procedures | [README development reference](docs/readme-development-reference.md) |
 
-## Local review (M14)
+## License
 
-Open **Extension options → Review**. Choose a language and a limit of 10, 20 or 50 presentations. Recall the English meaning, reveal the saved answer and select Again, Hard, Good or Easy. Review uses local FSRS-6.0 schedules and works after dictionary removal. Removing vocabulary also removes its review progress. Reload the existing installation without uninstalling to keep M13 entries. See [architecture and measurements](docs/milestone-14.md) and [user verification](docs/milestone-14-acceptance.md).
+Consult the repository's current root `LICENSE` file for the applicable project license. The maintainer has reported selecting a Creative Commons license, but the exact variant has not been verified in the supplied materials. The earlier GPL-3.0-only proposal is historical and is not an assertion of the current license grant.
 
-## Offline dictionaries · M12.5
-
-Install the local `scripts/dictionaries/work/{de,es,en}-top3000.dict` files individually through Extension options. Each targets 3,000 estimated common lemmas with source-supported inflections. See [coverage and limitations](docs/milestone-12.5.md), [acceptance](docs/milestone-12.5-acceptance.md) and [regeneration](scripts/dictionaries/README.md). These local development artifacts have incomplete coverage and are excluded from builds.
-
-| Milestone | Status |
-|---|---|
-| M12.1 Dictionary research | Completed |
-| M12.2 Interactive subtitle words | Completed |
-| M12.3 Real offline dictionary integration | Completed |
-| M12.4 Word-anchored dictionary popover | Completed, accepted |
-| M12.5 Frequency-based multilingual dictionary expansion and optimization | Accepted and completed at 3,000 targets per language |
-| M13 Vocabulary saving and management | Accepted and completed |
-| M14 Spaced repetition | Accepted and completed, [24 user-reported outcomes](docs/milestone-14-acceptance.md) |
-| M16 Personal release and security assurance | Private candidates verified statically, owner decisions and browser checks pending |
-
-M15 was removed from scope. Later identifiers are unchanged.
-
-### M12.3 validation packs
-
-Generate [local packs](scripts/dictionaries/README.md), rebuild and reload the extension, then open its **Details → Extension options**. Choose a trusted `.dict` file and click **Install or replace** for each language. For the [54 manual checks](docs/milestone-12.3-acceptance.md), start with `scripts/dictionaries/work/de.dict`, `es.dict` and `en.dict`. The larger local pilots are `scripts/dictionaries/work/de-pilot.dict`, `es-pilot.dict` and `en-pilot.dict`. Use **Source details** to inspect version metadata or **Remove** to delete a pack. Each build/profile has separate storage.
-
-Load a secondary TTML track with a known language. Select a lower word such as **gegangen**, **fui** or **saw** for English definitions, even offline. No upper track is required. These small research samples have limited coverage. No dictionary service is contacted. [Measurements, limitations and pending manual checks](docs/milestone-12.3.md).
-
-### Word-anchored lookup
-
-Hover to highlight. Click a lower word to look it up, or Tab to the cue and use arrows and Enter. Selecting it again retries. Use the entry buttons to jump between interpretations, scroll for further senses and expand source details. Close with ×, Escape or an outside click. Closing itself leaves playback paused. In the synthetic preview choose **en** for Dense, Slow, missing, unpacked and error. See [M12.4 screenshots and measurements](docs/milestone-12.4.md) and the [64 manual checks](docs/milestone-12.4-acceptance.md).
-
-## Test local video playback
-
-1. Run `npm run dev:preview`. Open `http://localhost:5173/overlay-test.html` using the port printed by Vite if it differs.
-2. Choose a local video that your browser can play and that runs for at least five seconds. Expand **Bilingual subtitles** in the player and choose `tests/fixtures/de.ttml` and `tests/fixtures/es.ttml`.
-3. Play and pause the video, then seek around 2.1 seconds. Both German cues and one Spanish cue should appear there. Just after 2.25 seconds, the Spanish track should have no visible cue until 2.5 seconds.
-4. Change **Playback speed** and seek while paused. Check that captions still follow the video clock. Use **Swap tracks**, toggle **Show subtitles**, and use **Clear tracks**.
-5. Load the tracks again, click **Replace video element**, and play the replacement. The same files should follow the new video clock. Use **Fullscreen player** to check the overlay in page-level fullscreen.
-6. Open `http://localhost:5173/` for the standalone slider preview. It uses the same parser and synchronizer.
-
-## Test the simulated streaming player
-
-1. Reload the rebuilt extension, run `npm run dev:preview`, and open `http://localhost:5173/netflix-test.html`. The page inserts a video after a short delay. During the delay, the extension panel reports that it is waiting for a video.
-2. Choose a local video and open **Bilingual subtitles**. Pick two catalog tracks, such as Japanese CC and Arabic subtitles. Episode 1 also includes Brazilian Portuguese subtitles and SDH, and European Portuguese forced subtitles. The extension discovers metadata automatically and loads subtitle files only when selected. **Load local file** is available for either slot.
-3. Use **Toggle player width** and verify that the overlay follows the video bounds. Check that the native playback and seek controls remain clickable.
-4. Use **Fullscreen container**. Check that the same loaded tracks and overlay panel appear over the video. Press Escape and check that the overlay returns to its windowed position. Use the page button for this check because the native video fullscreen button may fullscreen the video element alone.
-5. Use **Swap tracks** and verify the caption order changes. Use **Replace video element** and play again. Both selections should remain. Choose **Next episode**. The URL changes in place, the selections clear, and episode 2 offers a different catalog. From episode 3 onward the simulator shows an empty catalog and the file picker remains available. Use the browser Back button to rediscover the previous episode.
-6. In DevTools, enable **Verbose** console output and filter for `[Bilingual subtitles]` to see discovery, mounting, content changes, fullscreen transitions, and cleanup. Diagnostics contain only platform labels and event messages.
-
-## Register subtitles from the player menu
-
-1. Reload the unpacked extension, open `http://localhost:5173/netflix-test.html`, and open the tab's DevTools before choosing a language. Load a local video that plays for at least five seconds.
-2. In the simulator's **Player subtitles** menu, choose **German (Germany)**. Wait for the player request to complete, then choose **Spanish (Latin America) · CC**. These are the player's own selections and trigger its normal local TTML requests.
-3. Open **Bilingual subtitles**. Select the `de-DE` subtitles in one slot and the `es-419` CC track in the other. Set the player menu to **Off** to see just the bilingual overlay. Seek to one second to see both tracks.
-4. Select a player language again after selecting **Off**. It should still appear once per selector. With DevTools Network caching enabled, repeat the selection. A cached response registers only if Chromium supplies its body. Try **Next episode** and verify that the registered options and active cues clear. Episode 2 has its own versions of the two tracks.
-5. Close DevTools and select a language you have yet to register in the current episode. The player still shows its own captions, while the overlay receives no new registration. Previously registered tracks are available until navigation or reload. Reopen DevTools and reselect the language to observe another completed request.
-
-The WXT DevTools page uses `chrome.devtools.network.onRequestFinished`. It first filters requests to the simulator's same-origin `/registered-subtitles/` fixture paths and checks the active episode in the inspected tab. Then it reads a completed response with `getContent()`. It forwards only the document and sanitized track fields to the isolated overlay. The overlay verifies the current episode and TTML, preserves the root language tag, and keeps distinct track variants in memory, capped at 64 registrations per active content key. Both selectors subscribe to registration changes. The built-in catalog and manual file loading remain available.
-
-WXT adds `devtools_page` to the manifest. Static script access stays on loopback, with no network permissions, URL logging, request modification, or request replay. Requests made before DevTools opens and cached responses with unavailable bodies may be missed. The observer does not scan unrelated XML or recover missing bodies from the network. [Chromium DevTools network API](https://developer.chrome.com/docs/extensions/reference/api/devtools/network) · [WXT DevTools entrypoint](https://wxt.dev/guide/essentials/entrypoints#devtools)
-
-## Architecture and scope
-
-- WXT registers its content script on the two loopback test pages. Vue mounts once per document in a closed shadow root. Subtitle state stays in memory. Only appearance and interaction preferences use the extension storage API. The MV3 worker reads extension-origin IndexedDB for dictionary requests. Explicit saves use a separate personal-vocabulary database shared with options.
-- The file picker reads only files the user selects. The local track state, TTML parser, playback adapter, and subtitle rendering have separate responsibilities. The overlay renders caption strings as text and reads each track's cues independently from the same video clock.
-- The platform adapters select the video and determine content identity. They share the existing `HTMLVideoAdapter` for media events and playback sampling. The Netflix adapter selects a light-DOM video by rendered size on watch routes. It uses the watch path for episode identity. The fixture uses its synthetic episode parameter.
-- The lifecycle watches for new and replacement videos, rechecks the URL for same-document navigation, and clears tracks when content changes. A resize observer updates the overlay bounds. Container fullscreen reparents the same host into the fullscreen element, which Chromium presents in its top layer. Native video-only fullscreen and Picture-in-Picture are outside the overlay's supported rendering surface. [Fullscreen API guide](https://developer.mozilla.org/en-US/docs/Web/API/Fullscreen_API/Guide)
-- Netflix video ranking and episode detection depend on accessible video elements and identifiable watch routes. A content change that keeps the same watch path can require manually clearing the selections.
-
-## Experimental Netflix playback in Edge
-
-For a separate experimental build run `npm run build:edge:netflix`. Its raw output is `.output/netflix/edge-mv3`. Keep it separate from the ordinary Edge installation. See the [user-only single-page navigation checks](docs/milestone-16-acceptance.md) before evaluating route changes. Building this target grants no platform authorization.
-
-Default builds remain loopback-only. Only with separate authorization, [review the Edge experiment](docs/netflix-integration.md#experimental-edge-build). It matches only `https://www.netflix.com/watch/*`. Refresh on the watch page if you arrived from Browse. The overlay starts independently. Acquiring new tracks requires the tab's DevTools and explicit observation. Register all desired languages in one session, switch observation off and close DevTools. Registered tracks remain available in that episode until cleared or the document is replaced.
-
-The [Milestone 9 decision and Edge test plan](docs/milestone-9.md) explain why independent acquisition remains blocked.
-
-## Fullscreen investigation
-
-The Milestone 3 manual failure did not reproduce in isolated headless Edge when a trusted click invoked **Fullscreen container**. Both the earlier and current builds moved the visible overlay host inside the fullscreen stage, matched the video bounds, and restored the host to the document body on exit. The current build also loaded and rendered a selected Japanese catalog cue. A direct scripted request in the same environment was denied before fullscreen began. The cause of the original desktop failure remains unconfirmed.
-
-For a desktop retest, use the page's **Fullscreen container** button and check whether the simulator says that container fullscreen is active. If it reports video-only fullscreen, exit and use the page button. If the request is rejected, capture the error shown by the fixture and the browser and version. Native video-only fullscreen and Picture-in-Picture remain outside the overlay's rendering surface. [Browser fullscreen requirements](https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen)
-
-Run `npm test`, `npm run typecheck`, and both production build commands above. Use `npm run build:preview` to build the standalone slider preview into `dist`.
+Third-party dependencies, dictionaries and upstream datasets retain their respective terms. See [third-party notices](docs/third-party-notices.md) and [release compliance](docs/release-compliance.md). No additional license grant is made by this README.
