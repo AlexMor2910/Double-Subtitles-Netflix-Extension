@@ -1,5 +1,7 @@
 # Security review · M16 · 2026-12-21
 
+For the subsequent Options changes see the [M17 security addendum](milestone-17.md#security-and-recovery). The original M16 assessment below covers its own build.
+
 ## Final local secret audit · 2026-12-21
 
 Audit baseline [db45890 with complete commit ID](milestone-16.md#independent-reconciliation--2026-12-21). Clean master and locally cached origin/master pointed to the same commit. No other branches or tags. No remote fetch. The history includes src/main.js deleted in 62a8184. Object inspection covers prior contents independently of renaming.

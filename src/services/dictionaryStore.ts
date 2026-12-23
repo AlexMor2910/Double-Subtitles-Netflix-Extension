@@ -25,7 +25,8 @@ interface Manifest extends Omit<Pack, 'version' | 'entries'> {
   forward: number
   blocks: [number, string][]
 }
-interface Active {
+export interface Active {
+  packBytes?: number
   language: string
   version: string
   vocabulary?: Vocabulary
@@ -167,7 +168,13 @@ function validate(m: Manifest) {
   for (const block of m.blocks) check(Array.isArray(block) && block.length === 2 && Number.isInteger(block[0]) && block[0] > 0 && block[0] <= 262144 && typeof block[1] === 'string' && /^[a-f0-9]{64}$/.test(block[1]))
 }
 
-export function install(file: Blob, progress: (percent: number) => void) {
+export const dictionaryLanguages = {
+  de: { name: 'German', native: 'Deutsch' },
+  es: { name: 'Spanish', native: 'Español' },
+  en: { name: 'English', native: 'English' },
+}
+
+export function install(file: Blob, progress: (percent: number) => void, expected?: { language: string, version?: string }) {
   return navigator.locks.request('dictionary-write', async () => {
     const prefix = await file.slice(0, 72).text()
     check(/^\d{8}[a-f0-9]{64}$/.test(prefix), 'Invalid pack header')
@@ -178,6 +185,12 @@ export function install(file: Blob, progress: (percent: number) => void) {
     validate(m)
     check(m.blocks.reduce((n, b) => n + b[0], offset) === file.size)
     const { language } = m
+    if (expected) {
+      check(Object.hasOwn(dictionaryLanguages, language), 'Unsupported pack language')
+      check(language === expected.language, 'Wrong pack language')
+      const current = (await installed()).find(p => p.language === language)
+      check(current?.version === expected.version, 'Pack changed. Refresh options.')
+    }
     await discardStaging()
     return navigator.locks.request('dictionary-install-' + language, () => stage(file, progress, version, offset, m))
   })
@@ -221,7 +234,7 @@ async function stage(file: Blob, progress: (percent: number) => void, version: s
       }
       check(entries === m.entries && senses === m.senses && inflections === m.inflections && forward === m.forward)
       await write(tx => {
-        tx.objectStore('active').put({ language, version, entries, vocabulary: m.vocabulary }, language)
+        tx.objectStore('active').put({ language, version, packBytes: file.size, entries, vocabulary: m.vocabulary }, language)
         if (old) erase(tx, old.version)
       })
     } catch (error) {

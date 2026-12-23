@@ -4,7 +4,7 @@ A Chromium Manifest V3 extension for previewing two local TTML subtitle tracks o
 
 ## Release status
 
-M14 is accepted. M16 prepares a personal-use MVP. The private test ZIPs use 0.1.0.2 while the stable version decision (0.1.1 or 1.0.0) remains open. Public compliance and listing material is historical only. **No public release or store submission is authorized.** M9 and M11 remain deferred. M15 is removed. The ordinary builds are limited to loopback fixtures. The separate watch-page experiment remains blocked from distribution. No live test is authorized by this README.
+M14 is accepted. M16 is accepted as the personal-use MVP. [M17 dictionary management](docs/milestone-17.md) and [M17.1 controls and card refinements](docs/milestone-17.1.md) await [owner verification](docs/milestone-17-acceptance.md). The private test ZIPs use 0.1.0.2 while the stable version decision (0.1.1 or 1.0.0) remains open. Public compliance and listing material is historical only. **No public release or store submission is authorized.** M9 and M11 remain deferred. M15 is removed. The ordinary builds are limited to loopback fixtures. The separate watch-page experiment remains blocked from distribution. No live test is authorized by this README.
 
 - [User guide](docs/user-guide.md) · [Troubleshooting](docs/troubleshooting.md) · [Manual release checks](docs/milestone-16-acceptance.md)
 - [Release assessment](docs/milestone-16.md) · [Builds and integrity](docs/release-builds.md) · [Open decisions](docs/release-blockers.md)
@@ -26,6 +26,12 @@ Verified with Node 24.5.0 and npm 11.4.2. Use `npm ci --ignore-scripts` in a cle
 3. For an existing installation, follow the [same-directory update procedure](docs/user-guide.md). Reload the existing extension card and refresh the test tab.
 
 [Chrome unpacked extension guide](https://developer.chrome.com/docs/extensions/get-started/tutorial/hello-world#load-unpacked) · [Edge sideloading guide](https://learn.microsoft.com/en-us/microsoft-edge/extensions-chromium/getting-started/extension-sideloading)
+
+## Quick access and roadmap
+
+In the M17.4 working build, select **Bilingual Subtitle Overlay** from the browser’s Extensions menu to open **Offline dictionaries**, **Saved vocabulary** or **Review** directly. Pin it in Chrome or choose **Show in toolbar** in Edge for faster access. The overlay gear opens Offline dictionaries. Each activation opens a new Options tab so another session can remain open.
+
+M17.3 vocabulary CSV export was skipped at the owner’s request and is unscheduled. [M17.4 quick access](docs/milestone-17.4.md) awaits [owner verification](docs/milestone-17.4-acceptance.md). See the [user guide](docs/user-guide.md) for setup.
 
 ## Customize subtitles
 
@@ -74,7 +80,7 @@ M15 was removed from scope. Later identifiers are unchanged.
 
 ### M12.3 validation packs
 
-Generate [local packs](scripts/dictionaries/README.md), rebuild and reload the extension, then open its **Details → Extension options**. Choose a trusted `.dict` file and click **Install or replace** for each language. For the [54 manual checks](docs/milestone-12.3-acceptance.md), start with `scripts/dictionaries/work/de.dict`, `es.dict` and `en.dict`. The larger local pilots are `scripts/dictionaries/work/de-pilot.dict`, `es-pilot.dict` and `en-pilot.dict`. Use **Source details** to inspect version metadata or **Remove** to delete a pack. Each build/profile has separate storage.
+Generate [local packs](scripts/dictionaries/README.md), rebuild and reload the extension, then open its **Details → Extension options**. On each language card choose **Install** or **Replace** and select a trusted `.dict` file. Confirm replacements and removals. For the [54 manual checks](docs/milestone-12.3-acceptance.md), start with `scripts/dictionaries/work/de.dict`, `es.dict` and `en.dict`. The larger local pilots are `scripts/dictionaries/work/de-pilot.dict`, `es-pilot.dict` and `en-pilot.dict`. Use **Dictionary sources and notices** below the cards to inspect provenance or **Remove** to delete a pack. Each build/profile has separate storage.
 
 Load a secondary TTML track with a known language. Select a lower word such as **gegangen**, **fui** or **saw** for English definitions, even offline. No upper track is required. These small research samples have limited coverage. No dictionary service is contacted. [Measurements, limitations and pending manual checks](docs/milestone-12.3.md).
 
@@ -112,7 +118,13 @@ The WXT DevTools page uses `chrome.devtools.network.onRequestFinished`. It first
 
 WXT adds `devtools_page` to the manifest. Static script access stays on loopback, with no network permissions, URL logging, request modification, or request replay. Requests made before DevTools opens and cached responses with unavailable bodies may be missed. The observer does not scan unrelated XML or recover missing bodies from the network. [Chromium DevTools network API](https://developer.chrome.com/docs/extensions/reference/api/devtools/network) · [WXT DevTools entrypoint](https://wxt.dev/guide/essentials/entrypoints#devtools)
 
+Drag the six-dot grip to move the subtitle controls. With the grip focused, press Enter, move with arrows and press Enter again to save. Escape cancels. Use **Appearance → Reset control position** to restore the original placement.
+
+The [M17.2 shared Options design](docs/milestone-17.2.md) brings Offline dictionaries, Saved vocabulary and Review together with sky-blue navigation and actions. [Owner checks](docs/milestone-17.2-acceptance.md) remain pending.
+
 ## Architecture and scope
+
+Options manages packs directly through dictionaryStore. The dashboard reads active summaries and fetches provenance on demand. Writes use the existing dictionary lock and check the version shown to the user before replacing or removing a pack.
 
 - WXT registers its content script on the two loopback test pages. Vue mounts once per document in a closed shadow root. Subtitle state stays in memory. Only appearance and interaction preferences use the extension storage API. The MV3 worker reads extension-origin IndexedDB for dictionary requests. Explicit saves use a separate personal-vocabulary database shared with options.
 - The file picker reads only files the user selects. The local track state, TTML parser, playback adapter, and subtitle rendering have separate responsibilities. The overlay renders caption strings as text and reads each track's cues independently from the same video clock.

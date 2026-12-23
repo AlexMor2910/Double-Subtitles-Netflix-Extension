@@ -42,7 +42,7 @@ export function usePopover(area: () => HTMLElement | null | undefined, selected:
     function outside(event: Event) {
       if (root instanceof ShadowRoot && event.target === root.host) return
       const path = event.composedPath()
-      if (!path.includes(panel) && !path.some(node => node instanceof Element && node.matches('.subtitle-word'))) close()
+      if (!path.includes(panel) && !path.some(node => node instanceof Element && node.matches('.subtitle-word, .toolbar .options-gear'))) close()
     }
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(schedule) : undefined
     observer?.observe(frame)

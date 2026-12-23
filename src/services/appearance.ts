@@ -6,6 +6,7 @@ export const ranges = {
 export const weights = [400, 500, 600, 700, 800] as const
 export const slots = ['primary', 'secondary'] as const
 export const appearanceKey = 'linguaScopeAppearance'
+export interface ControlPosition { x: number, y: number }
 
 export function defaults() {
   return {
@@ -16,7 +17,7 @@ export function defaults() {
   }
 }
 
-export type Appearance = ReturnType<typeof defaults>
+export type Appearance = ReturnType<typeof defaults> & { controls?: ControlPosition }
 export type AppearanceStore = PreferenceStore<Appearance>
 export interface PreferenceStore<T> {
   read(): Promise<unknown>
@@ -37,8 +38,13 @@ function bounded(value: unknown, [min, max]: readonly [number, number], fallback
 
 // Reconstruct from an allowlist on both read and write.
 export function validateAppearance(raw: unknown): Appearance {
-  const result = defaults()
+  const result: Appearance = defaults()
   if (!record(raw) || raw.version !== result.version) return result
+  const point = raw.controls
+  if (record(point) && typeof point.x === 'number' && typeof point.y === 'number' &&
+      point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1) {
+    result.controls = { x: point.x, y: point.y }
+  }
   for (const key of slots) {
     const slot = raw[key]
     if (!record(slot)) continue
@@ -54,7 +60,11 @@ export function validateAppearance(raw: unknown): Appearance {
 }
 
 export function useAppearance(store?: AppearanceStore) {
-  const { preferences: appearance, reset, unavailable } = usePreferences(store, validateAppearance)
+  const { preferences: appearance, flush, unavailable } = usePreferences(store, validateAppearance)
+  function reset() {
+    Object.assign(appearance.value, defaults())
+    void flush()
+  }
   return { appearance, reset, unavailable }
 }
 
@@ -111,5 +121,5 @@ export function usePreferences<T extends object>(store: PreferenceStore<T> | und
     preferences.value = validate(undefined)
     void flush()
   }
-  return { preferences, unavailable, reset }
+  return { preferences, unavailable, reset, flush }
 }

@@ -36,7 +36,23 @@
   scrollbar-width: thin;
 }
 
-.controls.expanded { width: 302px; }
+.control-viewport { position: fixed; inset: 0; pointer-events: none; }
+.controls[data-moved] {
+  position: fixed;
+  top: var(--control-y);
+  left: var(--control-x);
+  right: auto;
+  transform: translate(calc(-1 * var(--control-x)), calc(-1 * var(--control-y)));
+  width: max-content;
+  box-sizing: border-box;
+  max-width: 100%;
+  max-height: 100%;
+}
+.controls.expanded {
+  width: 350px;
+  box-sizing: border-box;
+  container: subtitle-controls / inline-size;
+}
 .controls * { box-sizing: border-box; }
 .controls :focus-visible, .upload:focus-within { outline: 2px solid #92f8e1; outline-offset: 2px; }
 .controls :is(button, input, select, summary, .upload) { cursor: pointer; font: inherit; }
@@ -57,6 +73,9 @@
   gap: 6px;
 }
 .toolbar {
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
   padding: 5px;
   position: sticky;
   top: 0;
@@ -64,10 +83,26 @@
   z-index: 1;
 }
 .toolbar button { background: transparent; border: 0; min-height: 32px; }
+.toolbar .grip { display: grid; place-items: center; cursor: grab; padding: 4px; min-width: 30px; color: #b6c7d6; }
+.toolbar .grip[aria-pressed=true] { background: #19453e; color: #9af5de; outline: 2px solid currentColor; }
+.toolbar .brand { min-width: 0; overflow-wrap: anywhere; }
+.controls[data-dragging] :is(.toolbar, .grip) { cursor: grabbing; }
 .toolbar .brand { display: flex; align-items: center; gap: 8px; font-weight: 650; margin-right: auto; }
+/* Use the available panel width, including when the video is narrower than the window. */
+@container subtitle-controls (min-width: 230px) {
+  .toolbar { flex-wrap: nowrap; }
+  .toolbar button:not(.brand), .toolbar .brand svg { flex-shrink: 0; }
+}
+@container subtitle-controls (max-width: 320px) {
+  .toolbar .brand span:not([aria-hidden]) { display: none; }
+}
 .brand svg, .settings output, .upload, .controls summary { color: #83ebd1; }
 .toolbar .quick:not(.visibility)::before { content: '⇅'; font-size: 19px; line-height: 1; }
 .toolbar .visibility { background: #3b414d; min-width: 44px; }
+.toolbar .options-gear { display: grid; place-items: center; padding: 6px; color: #bae6fd; }
+.toolbar .options-gear:active { color: #082f49; background: #38bdf8; }
+.toolbar .options-gear:disabled { color: #b6c7d6; cursor: wait; }
+.options-error { margin: 0; max-width: 15rem; padding: 4px 10px 10px; color: #ffb9c4; overflow-wrap: anywhere; }
 .visibility[aria-pressed=true] { background: #19453e; color: #9af5de; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .panel { padding: 4px 14px 14px; font-size: 13px; overflow-wrap: anywhere; }

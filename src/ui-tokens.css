@@ -1,0 +1,37 @@
+:root {
+  color-scheme: light;
+  --sky: #38bdf8;
+  --sky-hover: #0ea5e9;
+  --sky-depth: #0284c7;
+  --sky-ink: #0369a1;
+  --on-sky: #082f49;
+  --selected: #e0f2fe;
+  --page: #f8fafc;
+  --surface: #fff;
+  --soft: #f1f5f9;
+  --ink: #1e293b;
+  --muted: #475569;
+  --line: #e2e8f0;
+  --control-line: #64748b;
+  --success: #166534;
+  --success-bg: #f0fdf4;
+  --danger: #b91c1c;
+  --danger-bg: #fef2f2;
+  --warning: #92400e;
+  --warning-bg: #fff7ed;
+  --curve: 14px;
+  --card-curve: 22px;
+  --gap: .8rem;
+  --space: 1.2rem;
+  --card-pad: clamp(1rem, 4vw, 1.45rem);
+  --depth: 0 3px 0;
+  --shadow: 0 3px 0 var(--line);
+  --focus: 3px solid var(--sky-ink);
+  --disabled: #e2e8f0;
+  --speed: 120ms;
+  --font: system-ui, sans-serif;
+  --bold: 750;
+  background: var(--page);
+  color: var(--ink);
+  font: 100%/1.55 var(--font);
+}

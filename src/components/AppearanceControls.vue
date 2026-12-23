@@ -31,5 +31,6 @@ const shared = [
       <input v-model.number="appearance[key]" type="range" :min="ranges[key][0]" :max="ranges[key][1]" :aria-label="label" />
     </label>
     <button type="button" @click="$emit('reset')">Reset appearance</button>
+    <button type="button" @click="delete appearance.controls">Reset control position</button>
   </div>
 </template>

@@ -21,7 +21,7 @@ afterEach(() => {
 const example = 'fui  fui, ¿banco?<br/>¡niños! 👋'
 const xml = (lang: string, text: string) => '<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttp="http://www.w3.org/ns/ttml#parameter" ttp:tickRate="1000" xml:lang="' + lang + '"><body><div><p begin="0t" end="5000t">' + text + '</p></div></body></tt>'
 
-function setup(dictionary?: WordDictionary, interactionStore?: PreferenceStore<Interaction>) {
+function setup(dictionary?: WordDictionary, interactionStore?: PreferenceStore<Interaction>, openOptions?: () => Promise<void>) {
   const host = document.createElement('test-player')
   const container = document.createElement('div')
   host.attachShadow({ mode: 'closed' }).append(container)
@@ -30,7 +30,7 @@ function setup(dictionary?: WordDictionary, interactionStore?: PreferenceStore<I
   const player = shallowRef<{ pause(): boolean } | null>({ pause })
   const contentId = shallowRef('one')
   const playback = shallowRef<VideoPlaybackState>({ currentTime: 1, paused: false, ended: false, seeking: false, playbackRate: 1 })
-  const app = createApp(SubtitleOverlay, { playback, contentId, player, dictionary, interactionStore })
+  const app = createApp(SubtitleOverlay, { playback, contentId, player, dictionary, interactionStore, openOptions })
   const vm = app.mount(container) as unknown as InstanceType<typeof SubtitleOverlay>
   dispose = () => app.unmount()
   const find = (css: string) => container.querySelector<HTMLElement>(css)!
@@ -319,6 +319,22 @@ it('shows only explicit translations and renders dictionary strings as text', as
   expect(panel()).toContain('<b>Sample</b>')
   expect(panel()).toContain('Translation · explicit')
   expect(find('.dictionary b')).toBeNull()
+})
+
+it('keeps a pending lookup and playback state untouched when opening Options', async () => {
+  const { provider, lookup } = delayed()
+  const open = vi.fn(async () => {})
+  const { load, words, panel, find, pause } = setup(provider, undefined, open)
+  await load()
+  words()[0]!.click()
+  await nextTick()
+  const pauses = pause.mock.calls.length
+  find('[aria-label="Open extension options"]').click()
+  await nextTick()
+  expect(open).toHaveBeenCalledOnce()
+  expect(pause).toHaveBeenCalledTimes(pauses)
+  expect(lookup).toHaveBeenCalledOnce()
+  expect(panel()).toContain('Looking up')
 })
 
 it('keeps inside clicks, retries the same word and dismisses outside', async () => {

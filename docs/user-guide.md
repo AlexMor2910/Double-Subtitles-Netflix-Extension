@@ -19,11 +19,35 @@ Use Appearance to choose size, color, weight, spacing, height and backdrop. Rese
 
 ## Look up and keep a word
 
-Open Details → Extension options → Offline dictionaries. Choose a **trusted** local .dict file and Install or replace. Existing developer copies are `scripts/dictionaries/work/de-top3000.dict`, `es-top3000.dict` and `en-top3000.dict` in the same directory. Install separately. Confirm the installed language and version. A checksum detects corruption but cannot identify the publisher. Replacing or removing a language affects future lookups. It does not remove saved snapshots.
+Open Details → Extension options → Offline dictionaries. In the [M17.1 working build](milestone-17.1.md), choose Install on the German, Spanish or English card and select a **trusted** local .dict file. Installation starts immediately. Keep Options open until the result appears. For an installed language choose Replace, select a different version and confirm, or choose Remove and confirm to stop offline lookup. Neither action deletes saved vocabulary or review progress. Use Refresh after changes in another window.
+
+Words with definitions counts the selected headwords that have definitions. Indexed spellings include word forms. Entry counts are separate. Older installations can lack file size or statistics. Open **Dictionary sources and notices** below the cards for attribution and provenance. File size excludes database overhead.
+
+### Move the subtitle controls
+
+In the M17.1 extension build drag the six-dot grip or empty toolbar space. Release to save. To move with a keyboard, focus the grip and press Enter or Space. Use the arrow keys in 12-pixel steps. Press Enter or Space to save or Escape to cancel. Moving focus away cancels an unconfirmed keyboard move.
+
+The position follows the available space as the window, player fullscreen mode or panel size changes. Choose **Bilingual subtitles → Appearance → Reset control position** to return to the upper right of the player. Reset appearance leaves the control position alone. Use the extension on the loopback fixture for persistence checks. The standalone preview has no extension settings store.
+
+### Local pack examples
+
+The archived M16 packages use Install or replace. Existing developer copies are `scripts/dictionaries/work/de-top3000.dict`, `es-top3000.dict` and `en-top3000.dict` in the same directory. Install separately. Confirm the installed language and counts. A checksum detects corruption but cannot identify the publisher. Replacing or removing a language affects future lookups. It does not remove saved snapshots.
 
 Choose a lower word by click or keyboard. Tab to the cue, navigate words with arrows and press Enter or Space. Check all interpretations. For example, select gegangen in the German demo near 17 seconds and choose Save vocabulary next to gehen. Wait for Saved. Closing with Escape does not resume playback automatically. The first saved form is kept. Another inflection resolving to the same reading does not add another copy.
 
 Three thousand targets per language is a selection limit. Definitions cover 2,822 German, 2,790 Spanish and 2,993 English targets. Out-of-vocabulary words, incomplete source morphology such as irgendwelchen and approximate ranks remain expected. Meanings are English dictionary entries without automatic contextual selection.
+
+## Quick access in the M17.4 working build
+
+Open the browser’s Extensions menu (puzzle piece) and select **Bilingual Subtitle Overlay**. To keep the extension visible in Chrome, click the pin beside its name. In Edge, use the show-in-toolbar icon beside its name or open its menu and select **Show in toolbar**. Pinning is optional.
+
+Click the extension icon and choose **Offline dictionaries**, **Saved vocabulary** or **Review**. The shortcuts work offline, without a video, and with subtitles switched off. In the floating subtitle controls, click the gear **Open extension options** or focus it and press Enter or Space. It opens Offline dictionaries. The standalone preview omits this extension-only button.
+
+Each launch opens a new Options tab. Return to an existing tab to continue a review or monitor an import. Keep it open until its operation completes. Switching browser tabs may affect playback or fullscreen. The shortcut does not pause or resume your video.
+
+## Options navigation
+
+Open Details → Extension options. The pale blue tab marks the current page. Choose **Offline dictionaries** to manage packs, **Saved vocabulary** to find saved words or **Review** to practise. The tabs and filters stack on smaller screens. The [shared styling](milestone-17.2.md) leaves overlay colors, placement and scheduling unchanged.
 
 ## Manage and review
 

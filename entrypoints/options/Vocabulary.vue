@@ -55,10 +55,10 @@ onUnmounted(() => window.removeEventListener('focus', load))
 
 <template>
   <section aria-labelledby="saved-title">
-    <h2 id="saved-title">Saved vocabulary</h2>
+    <h1 id="saved-title">Saved vocabulary</h1>
     <p>Saved in this browser profile. Definitions stay here even if you remove a dictionary.</p>
     <div class="filters">
-      <label>Search<input ref="search" v-model="query" type="search" placeholder="Lemma or encountered form"></label>
+      <label class="search">Search<input ref="search" v-model="query" type="search" placeholder="Lemma or encountered form"></label>
       <label>Language<select v-model="language">
         <option value="">All languages</option>
         <option v-for="code in languages" :key="code" :value="code">{{ code }}</option>
@@ -69,13 +69,13 @@ onUnmounted(() => window.removeEventListener('focus', load))
       <button :disabled="busy" @click="load">Refresh</button>
     </div>
     <p v-if="error" role="alert">{{ error }}</p>
-    <p role="status">{{ busy ? 'Updating vocabulary…' : notice }}</p>
+    <p role="status" :class="{ busy }">{{ busy ? 'Updating vocabulary…' : notice }}</p>
     <template v-if="!busy && !error && !matches.length">
-      <p>{{ rows.length ? 'No matches. Try another spelling or language.' : 'No vocabulary saved yet. Choose Save vocabulary on a dictionary entry.' }}</p>
+      <p class="empty">{{ rows.length ? 'No matches. Try another spelling or language.' : 'No vocabulary saved yet. Choose Save vocabulary on a dictionary entry.' }}</p>
     </template>
-    <p v-if="matches.length">{{ matches.length }} of {{ rows.length }} saved entries</p>
+    <p v-if="matches.length" class="count">{{ matches.length }} of {{ rows.length }} saved entries</p>
     <article v-for="v in matches.slice(0, limit)" :key="v.id">
-      <h3><bdi :lang="v.language">{{ v.lemma }}</bdi> · {{ v.pos }} · {{ v.language }}</h3>
+      <h2><bdi :lang="v.language">{{ v.lemma }}</bdi> <span class="badge">{{ v.pos }}</span> <span class="badge language">{{ v.language }}</span></h2>
       <small>Saved {{ new Date(v.created).toLocaleString() }} <span v-if="v.encountered !== v.lemma">· Selected “{{ v.encountered }}”</span></small>
       <p class="gloss">{{ v.senses.find(s => s.definitions.length)?.definitions[0] }}</p>
       <details>
@@ -86,26 +86,21 @@ onUnmounted(() => window.removeEventListener('focus', load))
           <li v-for="(sense, i) in v.senses" :key="i">
             <small>{{ sense.tags.join(' · ') }}</small>
             <p v-for="(definition, j) in sense.definitions" :key="j">{{ definition }}</p>
-            <p v-for="(t, j) in sense.translations" :key="'t'+j">Translation · {{ t.word }} {{ t.sense }} {{ t.tags.join(' · ') }}</p>
+            <p class="translation" v-for="(t, j) in sense.translations" :key="'t'+j">Translation · {{ t.word }} {{ t.sense }} {{ t.tags.join(' · ') }}</p>
           </li>
         </ol>
-        <p v-for="(t, j) in v.translations" :key="j">Translation · {{ t.word }} {{ t.sense }} {{ t.tags.join(' · ') }}</p>
+        <p class="translation" v-for="(t, j) in v.translations" :key="j">Translation · {{ t.word }} {{ t.sense }} {{ t.tags.join(' · ') }}</p>
         <small>{{ v.attribution }} · CC BY-SA 4.0 · Selected fields<br>{{ v.source }}<br>{{ v.license }}<br>Dictionary version {{ v.version }}</small>
       </details>
-      <button :disabled="busy" :aria-label="'Remove ' + v.lemma + ' ' + v.pos + ' ' + v.language" @click="remove(v)">Remove</button>
+      <button class="remove" :disabled="busy" :aria-label="'Remove ' + v.lemma + ' ' + v.pos + ' ' + v.language" @click="remove(v)">Remove</button>
     </article>
-    <button v-if="matches.length > limit" @click="limit += 50">Show more</button>
+    <button class="primary" v-if="matches.length > limit" @click="limit += 50">Show more</button>
   </section>
 </template>
 
 <style scoped>
-section { border-top: 2px solid #234c61; margin-top: 2rem; }
-.filters { display: flex; flex-wrap: wrap; gap: .7rem; align-items: end; }
-label { display: grid; font-size: .9rem; font-weight: 600; }
-select, input, button { border: 1px solid #728699; border-radius: .4rem; padding: .55rem; font: 1rem system-ui; }
-button { background: #16475a; color: white; }
-article button { background: white; color: #972433; margin-top: .75rem; }
-h3 { margin: 0; }
-.gloss { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-:focus-visible { outline: 3px solid #067b84; outline-offset: 3px; }
+h2 { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; margin-bottom: .2rem; }
+.gloss { margin: .7rem 0 0; }
+details { border-top: 1px solid var(--line); }
+.remove { margin-top: .5rem; }
 </style>

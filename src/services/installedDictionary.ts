@@ -10,11 +10,15 @@ interface LookupMessage {
   possibleInitial?: true
 }
 
-export function allowed(message: unknown, sender: { id?: string, tab?: unknown, frameId?: number, url?: string }, id: string, live: boolean): message is LookupMessage {
+export function overlaySender(sender: { id?: string, tab?: unknown, frameId?: number, url?: string }, id: string, live: boolean) {
   if (!sender.tab || sender.frameId !== 0 || sender.id !== id || !sender.url) return false
   const valid = live ? /^https:\/\/www\.netflix\.com\/watch\/[1-9]\d*\/?(?:[?#].*)?$/
     : /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/(overlay-test|netflix-test)\.html(?:[?#].*)?$/
-  if (!valid.test(sender.url) || !message || typeof message !== 'object') return false
+  return valid.test(sender.url)
+}
+
+export function allowed(message: unknown, sender: Parameters<typeof overlaySender>[0], id: string, live: boolean): message is LookupMessage {
+  if (!overlaySender(sender, id, live) || !message || typeof message !== 'object') return false
   const m = message as LookupMessage
   return !Array.isArray(m) && ['type', 'language', 'word'].every(key => Object.hasOwn(m, key)) && Object.keys(m).length === (m.possibleInitial === true ? 4 : 3)
     && (!('possibleInitial' in m) || Object.hasOwn(m, 'possibleInitial') && m.possibleInitial === true) && m.type === 'dictionary.lookup' && typeof m.language === 'string'

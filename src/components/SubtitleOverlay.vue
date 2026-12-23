@@ -10,6 +10,7 @@ import AppearanceControls from './AppearanceControls.vue'
 import { useCaptionFit } from '../services/captionFit'
 import { slots as appearanceSlots, useAppearance, type AppearanceStore, type PreferenceStore } from '../services/appearance'
 import { useOverlayShortcuts } from '../services/overlayShortcuts'
+import { useControlPosition } from '../services/useControlPosition'
 import { getActiveCues } from '../services/SubtitleSynchronizer'
 import { useLocalSubtitleTracks } from '../services/useLocalSubtitleTracks'
 import type { VideoPlaybackState } from '../services/HTMLVideoAdapter'
@@ -21,6 +22,7 @@ const props = defineProps<{
   playback: ShallowRef<VideoPlaybackState | null>
   player?: ShallowRef<{ pause(): boolean } | null>
   dictionary?: WordDictionary
+  openOptions?: (event: MouseEvent) => Promise<void>
   interactionStore?: PreferenceStore<Interaction>
   contentRevision?: ShallowRef<number>
   contentId?: ShallowRef<string | null>
@@ -35,8 +37,25 @@ const { selections, catalog, load, select, setContent, swap, clear, dispose } = 
 const enabled = ref(true)
 const expanded = ref(false)
 const editing = ref(false)
+const openingOptions = ref(false)
+const optionsFailed = ref(false)
+
+async function showOptions(event: MouseEvent) {
+  if (!props.openOptions || openingOptions.value) return
+  openingOptions.value = true
+  optionsFailed.value = false
+  try {
+    await props.openOptions(event)
+  } catch {
+    optionsFailed.value = true
+  } finally {
+    openingOptions.value = false
+  }
+}
+
 const panel = ref<HTMLElement | null>(null)
 const { appearance, reset, unavailable } = useAppearance(props.store)
+const { viewport, keyboard, start, move, end, key: moveKey, blur, toggleKeyboard } = useControlPosition(panel, appearance)
 const { preferences: interaction, unavailable: interactionUnavailable } = useInteraction(props.interactionStore)
 const { selection, request, close } = useWordLookup()
 const pauseFailed = ref(false)
@@ -149,8 +168,16 @@ onBeforeUnmount(dispose)
 </script>
 
 <template>
+  <div ref="viewport" class="control-viewport" aria-hidden="true"></div>
   <aside ref="panel" class="controls" :class="{ expanded }" aria-label="LinguaScope">
-    <div class="toolbar">
+    <div class="toolbar" @pointerdown="start" @pointermove="move" @pointerup="end" @pointercancel="end" @lostpointercapture="end" @click.self.stop>
+      <button type="button" class="grip" aria-label="Move subtitle controls" aria-describedby="move-help"
+        title="Drag to move, or press Enter and use arrow keys" :aria-pressed="keyboard" @keydown="moveKey" @blur="blur" @click.stop="!$event.detail && toggleKeyboard()">
+        <svg width="14" height="20" viewBox="0 0 14 20" fill="currentColor" aria-hidden="true">
+          <circle v-for="n in 6" :key="n" :cx="n % 2 ? 4 : 10" :cy="4 + Math.floor((n-1)/2)*6" r="1.7" />
+        </svg>
+        <span id="move-help" class="sr">Enter or Space to move. Use arrows, then Enter or Space to save, or Escape to cancel.</span>
+      </button>
       <button class="brand" aria-label="Bilingual subtitles" title="Bilingual subtitles · Ctrl+Alt+Shift+3" :aria-expanded="expanded" @click="expanded = !expanded">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
           <rect x="2" y="4" width="20" height="16" rx="4"/><path d="M6 11h5m2 0h5M6 15h12"/>
@@ -160,7 +187,15 @@ onBeforeUnmount(dispose)
       </button>
       <button class="quick" aria-label="Swap tracks" title="Swap tracks · Ctrl+Alt+Shift+1" @click="swap"><span class="sr">Swap tracks</span></button>
       <button class="quick visibility" aria-label="Show subtitles" :aria-pressed="enabled" :title="(enabled ? 'Hide' : 'Show') + ' subtitles · Ctrl+Alt+Shift+2'" @click="enabled = !enabled">{{ enabled ? 'On' : 'Off' }}</button>
+      <button v-if="openOptions" type="button" class="options-gear" aria-label="Open extension options" title="Open extension options"
+        :disabled="openingOptions" @pointerdown.stop @click.stop="showOptions">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 2h4l.7 3 2.2 1.3L20 5.5l2 3.4-2.2 2.1v2l2.2 2.1-2 3.4-3.1-.8-2.2 1.3-.7 3h-4l-.7-3-2.2-1.3-3.1.8-2-3.4L4.2 13v-2L2 8.9l2-3.4 3.1.8L9.3 5Z"/>
+          <circle cx="12" cy="12" r="3.5"/>
+        </svg>
+      </button>
     </div>
+    <p v-if="optionsFailed" class="options-error" role="alert">Unable to open extension options. Please try again.</p>
     <div v-show="expanded" class="panel">
       <div class="tabs">
         <button :aria-pressed="!editing" @click="editing = false">Tracks</button>

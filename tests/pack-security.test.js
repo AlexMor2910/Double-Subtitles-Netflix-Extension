@@ -2,7 +2,7 @@
 import 'fake-indexeddb/auto'
 import { createHash } from 'node:crypto'
 import { it, expect, vi } from 'vitest'
-import { install, lookup, installed } from '../src/services/dictionaryStore'
+import { install, lookup, installed, removePack } from '../src/services/dictionaryStore'
 import { handleVocabulary } from '../src/services/vocabularyRequest'
 import { queue, rate, preview } from '../src/services/review'
 import { listSaved } from '../src/services/vocabularyStore'
@@ -61,5 +61,22 @@ it('rolls back adversarial, interrupted and quota-limited replacements without c
     const checked = performance.now()
     for (let i=0;i<500;i++) preview(rated,rated.at)
     console.log('validation and FSRS ms',checked-start,performance.now()-checked)
+    storage.estimate = async () => ({})
+    const expected = { language: 'de', version: active[0].version }
+    await expect(install(next, noop, { language: 'es' })).rejects.toThrow('Wrong pack language')
+    await expect(install(pack([entry], { language:'fr', id:'enwiktionary-fr' }), noop, expected)).rejects.toThrow('Unsupported pack language')
+    await expect(install(next, noop, { language:'de' })).rejects.toThrow('Pack changed')
+    expect(await installed()).toEqual(active)
+    await install(next, noop, expected)
+    const [replacement] = await installed()
+    expect(replacement.packBytes).toBe(next.size)
+    await expect(install(pack([entry]), noop, expected)).rejects.toThrow('Pack changed')
+    await expect(removePack('de', expected.version)).rejects.toThrow('Pack changed')
+    expect((await lookup('de','Wort')).pack.version).toBe(replacement.version)
+    expect((await queue('de',rated.at)).item.review).toEqual(rated)
+    await removePack('de', replacement.version)
+    expect(await installed()).toEqual([])
+    expect(await listSaved()).toEqual(saved)
+    expect((await queue('de',rated.at)).item.review).toEqual(rated)
   } finally { vi.unstubAllGlobals() }
 })

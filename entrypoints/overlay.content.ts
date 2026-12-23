@@ -3,6 +3,7 @@ import { emptyCounts, panelState } from '../src/services/ObserverDiagnostics'
 import { appearanceKey, type PreferenceStore } from '../src/services/appearance'
 import { interactionKey } from '../src/services/interaction'
 import { installedDictionary } from '../src/services/installedDictionary'
+import { requestOptions } from '../src/services/optionsAccess'
 import { browser } from 'wxt/browser'
 import { defineContentScript } from 'wxt/utils/define-content-script'
 import SubtitleOverlay from '../src/components/SubtitleOverlay.vue'
@@ -94,6 +95,7 @@ export default defineContentScript({
       const player = shallowRef<HTMLVideoAdapter | null>(null)
       const app = createApp(SubtitleOverlay, {
         dictionary: installedDictionary,
+        openOptions: requestOptions,
         store: localStore(appearanceKey), interactionStore: localStore(interactionKey), player,
         playback, contentRevision, contentId, provider, report, diagnostics, observing: live ? observing : undefined, toggleObservation,
       })

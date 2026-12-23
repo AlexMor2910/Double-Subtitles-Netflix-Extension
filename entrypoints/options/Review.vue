@@ -124,36 +124,36 @@ onUnmounted(() => {
       </label>
       <button class="secondary" :disabled="busy" @click="home()">Refresh</button>
     </div>
-    <p role="status">{{ busy ? (choices ? 'Saving rating…' : 'Loading queue…') : notice }}</p>
+    <p role="status" :class="{ busy }">{{ busy ? (choices ? 'Saving rating…' : 'Loading queue…') : notice }}</p>
     <p v-if="error" role="alert">{{ error }} <button class="secondary" @click="load()">Reload queue</button></p>
-    <template v-if="phase !== 'session' && data">
-      <p v-if="phase === 'done'">{{ count }} card presentations reviewed. {{ card ? 'Eligible cards remain.' : 'No more cards due right now.' }}</p>
-      <p><strong>{{ data.fresh }} new</strong> · <strong>{{ data.due }} due now</strong></p>
+    <article v-if="phase !== 'session' && data">
+      <p class="complete" v-if="phase === 'done'">{{ count }} card presentations reviewed. {{ card ? 'Eligible cards remain.' : 'No more cards due right now.' }}</p>
+      <div class="stats"><strong>{{ data.fresh }} new</strong><strong>{{ data.due }} due now</strong></div>
       <p v-if="!card && data.next">Next review {{ new Date(data.next).toLocaleString() }}. Refresh when due.</p>
       <p v-else-if="!card">No saved words for this selection. Save a dictionary entry to begin.</p>
-      <button v-if="card" :disabled="busy" @click="start">{{ phase === 'home' ? 'Start review' : 'Start another session' }}</button>
-    </template>
+      <button class="primary" v-if="card" :disabled="busy" @click="start">{{ phase === 'home' ? 'Start review' : 'Start another session' }}</button>
+    </article>
     <article v-if="phase === 'session' && entry">
-      <small>{{ entry.language }} · {{ entry.pos }} · Recall the English meaning</small>
+      <small><span class="badge language">{{ entry.language }}</span> <span class="badge">{{ entry.pos }}</span> Recall the English meaning</small>
       <h2><bdi :lang="entry.language">{{ entry.lemma }}</bdi></h2>
-      <button v-if="!choices" @click="reveal">Reveal answer</button>
+      <button class="primary" v-if="!choices" @click="reveal">Reveal answer</button>
       <template v-else>
         <h3 ref="answer" tabindex="-1">English meaning</h3>
         <ol>
           <li v-for="(sense, i) in entry.senses" :key="i">
             <small>{{ sense.tags.join(' · ') }}</small>
             <p v-for="(definition, j) in sense.definitions" :key="j">{{ definition }}</p>
-            <p v-for="(t, j) in sense.translations" :key="'t'+j">Translation · {{ t.word }} {{ t.sense }} {{ t.tags.join(' · ') }}</p>
+            <p class="translation" v-for="(t, j) in sense.translations" :key="'t'+j">Translation · {{ t.word }} {{ t.sense }} {{ t.tags.join(' · ') }}</p>
           </li>
         </ol>
-        <p v-for="(t, i) in entry.translations" :key="i">Translation · {{ t.word }} {{ t.sense }} {{ t.tags.join(' · ') }}</p>
+        <p class="translation" v-for="(t, i) in entry.translations" :key="i">Translation · {{ t.word }} {{ t.sense }} {{ t.tags.join(' · ') }}</p>
         <p>Selected “{{ entry.encountered }}” · {{ entry.tags.join(' · ') }}</p>
         <small v-for="analysis in entry.analyses" :key="analysis">{{ analysis }}</small>
         <small>{{ entry.attribution }} · CC BY-SA 4.0 · Selected fields · {{ entry.source }}</small>
         <h3>How did you recall it?</h3>
         <small>Intervals start when shown. Refresh them if you need more than 30 seconds.</small>
         <div class="ratings">
-          <button v-for="choice in choices" :key="choice.grade" :disabled="busy" @click="submit(choice.grade)">
+          <button v-for="choice in choices" :key="choice.grade" :data-rating="Rating[choice.grade]" :disabled="busy" @click="submit(choice.grade)">
             <strong>{{ Rating[choice.grade] }} · {{ choice.interval }}</strong>
             <small>{{ descriptions[choice.grade] }}</small>
           </button>
@@ -161,25 +161,27 @@ onUnmounted(() => {
         <button class="secondary" :disabled="busy" @click="reveal">Refresh intervals</button>
       </template>
     </article>
-    <button v-if="phase !== 'home'" class="secondary" @click="home()">{{ phase === 'session' ? 'Exit session' : 'Return to Review' }}</button>
+    <button v-if="phase !== 'home'" class="text" @click="home()">{{ phase === 'session' ? 'Exit session' : 'Return to Review' }}</button>
     <details v-if="phase === 'home'"><summary>Scheduling · FSRS-6.0</summary><pre>{{ license }}</pre></details>
   </section>
 </template>
 
 <style scoped>
-section { margin-top: 1.5rem; }
-.filters, .ratings { display: flex; gap: .6rem; flex-wrap: wrap; align-items: end; }
-.ratings { align-items: stretch; }
-.ratings button { flex: 1 1 9rem; }
-article { padding: 1.3rem; background: #f3f8f9; border: 1px solid #c6dbdf; border-radius: .8rem; }
-h2 { font-size: 2rem; margin: .5rem 0 1rem; }
+h2 { font-size: clamp(1.6rem, 5vw, 2.15rem); margin: .7rem 0 1rem; }
+h3 { margin-top: var(--space); }
 small { display: block; }
-label { display: grid; }
-button, select { font: inherit; border-radius: .5rem; border: 1px solid #16475a; padding: .55rem .8rem; }
-button { background: #16475a; color: white; }
-button:disabled { opacity: .65; cursor: wait; }
-.secondary { background: white; color: #16475a; margin-top: .8rem; }
-:focus-visible { outline: 3px solid #067b84; outline-offset: 3px; }
-details { margin-top: 1rem; }
-[role=alert] { color: #902a20; }
+.stats { margin-top: 0; }
+.ratings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); margin: 1rem 0; }
+@media (max-width: 48rem) {
+  .ratings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 26rem) {
+  .ratings { grid-template-columns: 1fr; }
+}
+.ratings button { padding: .8rem .5rem; }
+.ratings small { color: inherit; font-weight: 500; margin-top: .35rem; }
+[data-rating="Again"]:enabled { --edge: var(--danger); background: var(--danger-bg); color: var(--danger); }
+[data-rating="Hard"]:enabled { --edge: var(--warning); background: var(--warning-bg); color: var(--warning); }
+[data-rating="Good"]:enabled { --edge: var(--success); background: var(--success-bg); color: var(--success); }
+[data-rating="Easy"]:enabled { --edge: var(--sky-ink); background: var(--selected); color: var(--sky-ink); }
 </style>
