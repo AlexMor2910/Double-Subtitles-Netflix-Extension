@@ -29,6 +29,10 @@ Verified with Node 24.5.0 and npm 11.4.2. Use `npm ci --ignore-scripts` in a cle
 
 ## Quick access and roadmap
 
+M16 and M17 are achieved. [M18.1](docs/milestone-18.1.md) passed owner manual acceptance. The owner provisionally accepted [M18.2](docs/milestone-18.2.md). [M18.3](docs/milestone-18.3.md) covers ratings and shortcuts, followed by M18.4 session progress and completion and M18.5 automated regression verification.
+
+Through M21, provisional acceptance requires passing automated verification and explicit owner approval. Documentation, security, preservation and manual checklists remain required. Individual browser checks are deferred while the owner builds up vocabulary and FSRS data through regular use. M19 covers database export and recovery, M20 expands German, Spanish and English dictionaries and M21 adds Chinese, French and Russian. Validation Checkpoint V1 follows M21 for comprehensive owner testing with populated real profiles. V1 precedes M22 DevTools-independent acquisition feasibility and M23 YouTube integration. M23 proceeds regardless of the M22 outcome.
+
 In the M17.4 working build, select **Bilingual Subtitle Overlay** from the browser’s Extensions menu to open **Offline dictionaries**, **Saved vocabulary** or **Review** directly. Pin it in Chrome or choose **Show in toolbar** in Edge for faster access. The overlay gear opens Offline dictionaries. Each activation opens a new Options tab so another session can remain open.
 
 M17.3 vocabulary CSV export was skipped at the owner’s request and is unscheduled. [M17.4 quick access](docs/milestone-17.4.md) awaits [owner verification](docs/milestone-17.4-acceptance.md). See the [user guide](docs/user-guide.md) for setup.

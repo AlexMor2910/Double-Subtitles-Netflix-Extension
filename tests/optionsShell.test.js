@@ -36,7 +36,7 @@ async function change(input, value) {
 
 beforeEach(async () => {
   listSaved.mockResolvedValue([word])
-  queue.mockResolvedValue({ fresh: 1, due: 0, item: { entry: word, review: newReview(word) } })
+  queue.mockResolvedValue({ learning: 0, review: 0, hasVocabulary: true, fresh: 1, due: 0, item: { entry: word, review: newReview(word) } })
   app = createApp(Options)
   app.mount(document.body.appendChild(document.createElement('main')))
   await nextTick()
@@ -63,7 +63,7 @@ it.each([
     app = createApp(Options)
     app.mount(document.querySelector('main'))
     await nextTick()
-    expect(active().querySelector('h1').textContent).toBe(expected)
+    expect(active().querySelector('h1').textContent).toBe(expected === 'Review' ? 'Review vocabulary' : expected)
     expect(document.querySelector('nav [aria-current=page]').textContent).toBe(expected)
     await open('Saved vocabulary')
     await open('Offline dictionaries')
@@ -81,7 +81,7 @@ it('keeps one current page and a matching named section in every view', async ()
     await open(label)
     expect(tabs().filter(el => el.getAttribute('aria-current') === 'page').map(el => el.textContent)).toEqual([label])
     const title = active().querySelector('h1')
-    expect(title.textContent).toBe(label)
+    expect(title.textContent).toBe(label === 'Review' ? 'Review vocabulary' : label)
     expect(active().getAttribute('aria-labelledby')).toBe(title.id)
     expect(active().querySelector('article')).not.toBeNull()
     expect(active().querySelector('[role=status]')).not.toBeNull()
@@ -133,9 +133,9 @@ it('keeps session selection and pairs all four ratings with their own interval a
   const now = Date.now()
   vi.spyOn(Date, 'now').mockReturnValue(now)
   await open('Review')
-  const [language, limit] = active().querySelectorAll('select')
+  const language = active().querySelector('select')
   await change(language, 'de')
-  await change(limit, '50')
+  active().querySelector('input[value="50"]').click()
   expect(queue).toHaveBeenLastCalledWith('de', now)
   action('Start review').click()
   await nextTick()
@@ -145,10 +145,38 @@ it('keeps session selection and pairs all four ratings with their own interval a
   action('Reveal answer').click()
   await nextTick()
   const labels = ['Again', 'Hard', 'Good', 'Easy']
-  const hints = ['Could not recall', 'Correct with difficulty', 'Correct with normal effort', 'Immediate, confident recall']
+  const hints = ["I couldn't recall it.", 'I recalled it with difficulty.', 'I recalled it correctly.', 'I recalled it effortlessly.']
   const choices = preview(newReview(word), now)
   for (const [index, label] of labels.entries()) {
     expect(action(label).textContent).toContain(choices[index].interval)
     expect(action(label).textContent).toContain(hints[index])
   }
+})
+
+it('limits Space to the mounted Review session across tab switches', async () => {
+  const space = target => target.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true }))
+  for (const tab of ['Saved vocabulary', 'Offline dictionaries']) {
+    await open('Review')
+    action('Start review').click()
+    await nextTick()
+    await nextTick()
+    const old = active().querySelector('h1')
+    expect(space(old)).toBe(false)
+    await nextTick()
+    expect(active().querySelectorAll('[data-rating]')).toHaveLength(4)
+    await open(tab)
+    expect(space(old)).toBe(true)
+    expect(space(active().querySelector('h1'))).toBe(true)
+    expect(active().querySelector('[data-rating]')).toBeNull()
+  }
+})
+
+it('opens Saved vocabulary from an empty dashboard and refreshes on return', async () => {
+  queue.mockResolvedValueOnce({ fresh: 0, due: 0, learning: 0, review: 0, hasVocabulary: false })
+  await open('Review')
+  action('Open Saved vocabulary').click()
+  await nextTick()
+  expect(active().querySelector('h1').textContent).toBe('Saved vocabulary')
+  await open('Review')
+  expect(action('Start review')).toBeDefined()
 })

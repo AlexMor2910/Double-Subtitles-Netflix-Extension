@@ -14,7 +14,7 @@ const page = ref(initialSection(window.location.hash))
     <button v-for="{ id, label } in sections" :key="id"
       :aria-current="page === id ? 'page' : undefined" @click="page = id">{{ label }}</button>
   </nav>
-  <Review v-if="page === 'review'" />
+  <Review v-if="page === 'review'" @vocabulary="page = 'vocabulary'" />
   <Vocabulary v-else-if="page === 'vocabulary'" />
   <Dictionaries v-show="page === 'dictionaries'" />
 </template>

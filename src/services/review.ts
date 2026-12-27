@@ -85,7 +85,11 @@ export function queue(language: string, now: number) {
     const ordered = heads.filter((v): v is Review => v !== undefined).map(checked)
     const first = ordered.find(r => r.bucket === 2 || r.at <= now)
     const future = ordered.filter(r => r.bucket !== 2 && r.at > now).map(r => r.at)
-    const counts = { due: learning! + review!, fresh: fresh!, next: future.length ? Math.min(...future) : undefined }
+    const counts = {
+      learning: learning!, review: review!, due: learning! + review!, fresh: fresh!,
+      hasVocabulary: ordered.length > 0 || await read(entries.count()) > 0,
+      next: future.length ? Math.min(...future) : undefined,
+    }
     if (!first) return { ...counts, item: undefined }
     const entry = validateSaved(await read(entries.get(first.id)))
     if (entry.language !== first.language) throw new ReviewError('Vocabulary and review languages differ. Check storage.')

@@ -1,16 +1,20 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef } from 'vue'
 import { Rating, type Grade } from 'ts-fsrs'
+import ReviewFlashcard from './ReviewFlashcard.vue'
 import license from '../../node_modules/ts-fsrs/LICENSE?raw'
 import { preview, queue, rate, ReviewError } from '../../src/services/review'
 
 const descriptions = {
-  [Rating.Again]: 'Could not recall',
-  [Rating.Hard]: 'Correct with difficulty',
-  [Rating.Good]: 'Correct with normal effort',
-  [Rating.Easy]: 'Immediate, confident recall',
+  [Rating.Again]: "I couldn't recall it.",
+  [Rating.Hard]: 'I recalled it with difficulty.',
+  [Rating.Good]: 'I recalled it correctly.',
+  [Rating.Easy]: 'I recalled it effortlessly.',
 }
+defineEmits<{ vocabulary: [] }>()
+const limits = [10, 20, 50]
 const language = ref('')
+const starting = ref(false)
 const limit = ref(20)
 const count = ref(0)
 const data = shallowRef<Awaited<ReturnType<typeof queue>>>()
@@ -22,7 +26,10 @@ const busy = ref(false)
 const error = ref('')
 const notice = ref('')
 const heading = ref<HTMLElement>()
-const answer = ref<HTMLElement>()
+const ratingHeading = ref<HTMLElement>()
+const sessionError = ref<HTMLElement>()
+const pending = ref<Grade>()
+type Choice = ReturnType<typeof preview>[number]
 let revealed = 0
 let generation = 0
 
@@ -32,24 +39,42 @@ function explain(reason: unknown) {
   return 'Storage or upgrade unavailable. Close other extension pages, check local storage and reload the queue.'
 }
 
-async function load(target = phase.value, focus = true) {
+async function load(target: typeof phase.value | 'start' = phase.value, focus = true) {
   const token = ++generation
+  starting.value = target === 'start'
+  pending.value = undefined
   busy.value = true
   error.value = ''
+  revealed = 0
   choices.value = undefined
-  data.value = undefined
-  phase.value = target
+  if (target !== 'start') {
+    data.value = undefined
+    phase.value = target
+  }
   try {
     const result = await queue(language.value, Date.now())
     if (token !== generation) return
     data.value = result
+    if (target === 'start') {
+      phase.value = result.item ? 'session' : 'home'
+      if (result.item) count.value = 0
+    }
     if (target === 'session' && (!result.item || count.value >= limit.value)) phase.value = 'done'
   } catch (reason) {
-    if (token === generation) error.value = explain(reason)
+    if (token === generation) {
+      if (target === 'start') {
+        phase.value = 'home'
+        data.value = undefined
+        error.value = 'Could not start review. ' + explain(reason)
+      } else error.value = explain(reason)
+    }
   } finally {
     if (token === generation) {
       busy.value = false
-      if (focus) void nextTick(() => heading.value?.focus())
+      starting.value = false
+      if (focus) void nextTick(() => {
+        if (token === generation) heading.value?.focus()
+      })
     }
   }
 }
@@ -59,28 +84,36 @@ function home(focus = true) {
   void load('home', focus)
 }
 function start() {
-  if (busy.value) return
-  count.value = 0
+  if (busy.value || !limits.includes(limit.value) || phase.value === 'session') return
   notice.value = ''
-  void load('session')
+  void load('start')
 }
-function reveal() {
-  if (busy.value || !card.value) return
+function reveal(refresh = false) {
+  if (busy.value || phase.value !== 'session' || !card.value || Boolean(choices.value) !== refresh) return
   error.value = ''
   try {
-    revealed = Date.now()
-    choices.value = preview(card.value.review, revealed)
-    void nextTick(() => answer.value?.focus())
+    const now = Date.now()
+    choices.value = preview(card.value.review, now)
+    revealed = now
+    if (refresh) {
+      notice.value = 'Intervals refreshed. Check the new intervals before rating.'
+      ratingHeading.value?.focus()
+    }
   } catch (reason) {
-    error.value = reason instanceof ReviewError ? reason.message : 'Cannot calculate intervals. Reload the queue.'
+    if (refresh) notice.value = ''
+    const retry = refresh ? 'Try Refresh intervals again.' : 'Try Reveal answer again.'
+    error.value = reason instanceof ReviewError ? reason.message : 'Cannot calculate intervals. ' + retry
   }
 }
 
-async function submit(grade: Grade) {
-  if (!card.value || !choices.value || busy.value || phase.value !== 'session') return
+async function submit(choice: Choice) {
+  if (!card.value || !choices.value?.includes(choice) || busy.value || phase.value !== 'session') return
+  const { grade } = choice
   const { id, revision } = card.value.review
   const token = ++generation
   busy.value = true
+  pending.value = grade
+  ratingHeading.value?.focus()
   error.value = notice.value = ''
   try {
     const saved = await rate(id, revision, grade, revealed)
@@ -91,11 +124,32 @@ async function submit(grade: Grade) {
   } catch (reason) {
     if (token !== generation) return
     busy.value = false
+    pending.value = undefined
     error.value = reason instanceof ReviewError ? reason.message : 'Rating could not be confirmed. Retry or reload the queue to check storage.'
+    await nextTick()
+    if (token === generation) sessionError.value?.focus()
   }
 }
-function guardRepeat(event: KeyboardEvent) {
-  if (event.repeat && event.target instanceof HTMLButtonElement && ['Enter', ' '].includes(event.key)) event.preventDefault()
+function handleKey(event: KeyboardEvent) {
+  if (event.defaultPrevented || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return
+  const target = event.target
+  if (event.repeat) {
+    // Retain the native button repeat guard, including on the dashboard.
+    if (target instanceof HTMLButtonElement && ['Enter', ' '].includes(event.key)) event.preventDefault()
+    return
+  }
+  if (busy.value || phase.value !== 'session' || !card.value || !(target instanceof HTMLElement)) return
+  if (event.key !== ' ' && !/^[1-4]$/.test(event.key)) return
+  if (target.isContentEditable || target.closest('input, textarea, select, [contenteditable], button, a, summary, audio, video, [role]:not([role=status],[role=alert]), [inert]')) return
+  if (document.querySelector('dialog[open], [aria-modal=true], [role=dialog]:not([hidden]), [role=alertdialog]:not([hidden])')) return
+  if (event.key === ' ' && !choices.value) {
+    event.preventDefault()
+    reveal()
+    return
+  }
+  if (!ratingHeading.value) return
+  const choice = choices.value?.find(option => String(option.grade) === event.key)
+  if (choice) void submit(choice)
 }
 function refresh() {
   if (phase.value === 'home' && !busy.value) home(false)
@@ -106,61 +160,84 @@ onMounted(() => {
 })
 onUnmounted(() => {
   generation++
+  data.value = undefined
   window.removeEventListener('focus', refresh)
 })
 </script>
 
 <template>
-  <section aria-labelledby="review-title" @keydown="guardRepeat">
-    <h1 id="review-title" ref="heading" tabindex="-1">{{ phase === 'home' ? 'Review' : phase === 'done' ? 'Session finished' : 'Review · ' + (count + 1) + ' of ' + limit }}</h1>
-    <div v-if="phase === 'home'" class="filters">
-      <label>Language
-        <select v-model="language" @change="home(false)">
-          <option value="">All languages</option><option value="de">German</option><option value="es">Spanish</option><option value="en">English</option>
-        </select>
-      </label>
-      <label>Session size
-        <select v-model="limit"><option v-for="n in [10,20,50]" :key="n" :value="n">{{ n }} presentations</option></select>
-      </label>
-      <button class="secondary" :disabled="busy" @click="home()">Refresh</button>
-    </div>
-    <p role="status" :class="{ busy }">{{ busy ? (choices ? 'Saving rating…' : 'Loading queue…') : notice }}</p>
-    <p v-if="error" role="alert">{{ error }} <button class="secondary" @click="load()">Reload queue</button></p>
-    <article v-if="phase !== 'session' && data">
-      <p class="complete" v-if="phase === 'done'">{{ count }} card presentations reviewed. {{ card ? 'Eligible cards remain.' : 'No more cards due right now.' }}</p>
+  <section aria-labelledby="review-title" :tabindex="phase === 'session' ? -1 : undefined" @keydown="handleKey">
+    <h1 id="review-title" ref="heading" tabindex="-1">{{ phase === 'home' ? 'Review vocabulary' : phase === 'done' ? 'Session finished' : 'Review · ' + (count + 1) + ' of ' + limit }}</h1>
+    <template v-if="phase === 'home'">
+      <p>Practice new words and revisit them at spaced intervals to strengthen your memory.</p>
+      <article class="setup">
+        <div class="overview">
+          <h2>Ready now</h2>
+          <button class="secondary" :disabled="busy" @click="home()">Refresh</button>
+        </div>
+        <p role="status" :class="{ busy }">
+          <template v-if="busy">{{ starting ? 'Starting review…' : 'Loading vocabulary…' }}</template>
+          <template v-else-if="data && !data.hasVocabulary">No saved words yet. Save a dictionary entry to begin.</template>
+          <template v-else-if="data && !card && data.next !== undefined">{{ data.due }} due now. Refresh at the next review time ({{ new Date(data.next).toLocaleString() }}).</template>
+          <template v-else-if="data && !card">No saved words for this language. Try All languages.</template>
+          <template v-else-if="data">{{ data.due + data.fresh }} available across all three groups</template>
+        </p>
+        <p v-if="error" role="alert">{{ error }} <button @click="home()">Retry</button></p>
+        <dl v-if="data" class="stats">
+          <div><dt>Due for review</dt><dd>{{ data.review }}</dd></div>
+          <div><dt>Learning</dt><dd>{{ data.learning }}</dd></div>
+          <div><dt>New words</dt><dd>{{ data.fresh }}</dd></div>
+        </dl>
+        <small v-if="data">Learning includes only learning and relearning cards due now.</small>
+        <div class="filters">
+          <label>Review language
+            <select v-model="language" :disabled="starting" @change="home(false)">
+              <option value="">All languages</option><option value="de">German</option><option value="es">Spanish</option><option value="en">English</option>
+            </select>
+          </label>
+          <fieldset :disabled="starting" aria-describedby="limit-help">
+            <legend>Session limit</legend>
+            <div class="limits">
+              <label v-for="n in limits" :key="n">
+                <input v-model="limit" type="radio" name="limit" :value="n">{{ n }}
+              </label>
+            </div>
+          </fieldset>
+        </div>
+        <small id="limit-help">Each card presentation counts toward the limit, including repeats.</small>
+        <button v-if="card" class="primary" :disabled="busy" @click="start">{{ starting ? 'Starting review…' : 'Start review' }}</button>
+        <button v-else-if="data" class="secondary" @click="$emit('vocabulary')">Open Saved vocabulary</button>
+        <footer>FSRS-6 · 90% desired retention</footer>
+      </article>
+    </template>
+    <template v-else>
+      <p role="status" :class="{ busy }">{{ starting ? 'Starting review…' : pending ? 'Saving rating · ' + Rating[pending] + '…' : busy ? 'Loading queue…' : notice }}</p>
+      <p v-if="error" ref="sessionError" tabindex="-1" role="alert">{{ error }} <button class="secondary" @click="load()">Reload queue</button></p>
+    </template>
+    <article v-if="phase === 'done' && data">
+      <p class="complete">{{ count }} card presentations reviewed. {{ card ? 'Eligible cards remain.' : 'No more cards due right now.' }}</p>
       <div class="stats"><strong>{{ data.fresh }} new</strong><strong>{{ data.due }} due now</strong></div>
       <p v-if="!card && data.next">Next review {{ new Date(data.next).toLocaleString() }}. Refresh when due.</p>
       <p v-else-if="!card">No saved words for this selection. Save a dictionary entry to begin.</p>
-      <button class="primary" v-if="card" :disabled="busy" @click="start">{{ phase === 'home' ? 'Start review' : 'Start another session' }}</button>
+      <button class="primary" v-if="card" :disabled="busy" @click="start">Start another session</button>
     </article>
-    <article v-if="phase === 'session' && entry">
-      <small><span class="badge language">{{ entry.language }}</span> <span class="badge">{{ entry.pos }}</span> Recall the English meaning</small>
-      <h2><bdi :lang="entry.language">{{ entry.lemma }}</bdi></h2>
-      <button class="primary" v-if="!choices" @click="reveal">Reveal answer</button>
-      <template v-else>
-        <h3 ref="answer" tabindex="-1">English meaning</h3>
-        <ol>
-          <li v-for="(sense, i) in entry.senses" :key="i">
-            <small>{{ sense.tags.join(' · ') }}</small>
-            <p v-for="(definition, j) in sense.definitions" :key="j">{{ definition }}</p>
-            <p class="translation" v-for="(t, j) in sense.translations" :key="'t'+j">Translation · {{ t.word }} {{ t.sense }} {{ t.tags.join(' · ') }}</p>
-          </li>
-        </ol>
-        <p class="translation" v-for="(t, i) in entry.translations" :key="i">Translation · {{ t.word }} {{ t.sense }} {{ t.tags.join(' · ') }}</p>
-        <p>Selected “{{ entry.encountered }}” · {{ entry.tags.join(' · ') }}</p>
-        <small v-for="analysis in entry.analyses" :key="analysis">{{ analysis }}</small>
-        <small>{{ entry.attribution }} · CC BY-SA 4.0 · Selected fields · {{ entry.source }}</small>
-        <h3>How did you recall it?</h3>
-        <small>Intervals start when shown. Refresh them if you need more than 30 seconds.</small>
+    <template v-if="phase === 'session' && entry">
+      <ReviewFlashcard :entry="entry" :shown="!!choices" @reveal="reveal()" />
+      <article v-if="choices">
+        <h3 ref="ratingHeading" tabindex="-1">How well did you remember?</h3>
+        <small>Intervals start when shown. Refresh after 30 seconds. Use 1–4 when focus is outside controls in Review.</small>
         <div class="ratings">
-          <button v-for="choice in choices" :key="choice.grade" :data-rating="Rating[choice.grade]" :disabled="busy" @click="submit(choice.grade)">
-            <strong>{{ Rating[choice.grade] }} · {{ choice.interval }}</strong>
+          <button v-for="choice in choices" :key="choice.grade" :data-rating="Rating[choice.grade]" :disabled="busy"
+            :aria-keyshortcuts="busy ? undefined : String(choice.grade)" @click="submit(choice)">
+            <span>{{ Rating[choice.grade] }} <kbd v-if="!busy" aria-hidden="true">{{ choice.grade }}</kbd></span>
+            <strong>{{ choice.interval }}</strong>
             <small>{{ descriptions[choice.grade] }}</small>
+            <span v-if="pending === choice.grade">Saving…</span>
           </button>
         </div>
-        <button class="secondary" :disabled="busy" @click="reveal">Refresh intervals</button>
-      </template>
-    </article>
+        <button class="secondary" :disabled="busy" @click="reveal(true)">Refresh intervals</button>
+      </article>
+    </template>
     <button v-if="phase !== 'home'" class="text" @click="home()">{{ phase === 'session' ? 'Exit session' : 'Return to Review' }}</button>
     <details v-if="phase === 'home'"><summary>Scheduling · FSRS-6.0</summary><pre>{{ license }}</pre></details>
   </section>
@@ -171,6 +248,20 @@ h2 { font-size: clamp(1.6rem, 5vw, 2.15rem); margin: .7rem 0 1rem; }
 h3 { margin-top: var(--space); }
 small { display: block; }
 .stats { margin-top: 0; }
+.setup .overview { margin-bottom: var(--space); }
+.setup h2 { margin: 0; font-size: 1.32rem; }
+.setup dd { color: var(--sky-ink); font-size: 2rem; }
+.setup .filters { margin: var(--space) 0 .6rem; padding: 0; border: none; box-shadow: none; }
+fieldset { flex: 1 1 14rem; min-width: 0; border: none; padding: 0; margin: 0; }
+legend { padding: 0; margin-bottom: .35rem; font-size: .92rem; font-weight: var(--bold); }
+.limits { display: flex; gap: .35rem; flex-wrap: wrap; }
+.limits label { display: flex; flex: 1 1 4rem; align-items: center; justify-content: center;
+  border: 2px solid var(--control-line); border-radius: var(--curve); padding: .58rem .25rem; cursor: pointer; font-size: 1rem; }
+.limits input { margin: 0; width: auto; accent-color: var(--sky-ink); }
+.limits label:has(:checked) { background: var(--selected); color: var(--sky-ink); border-color: currentColor; }
+.limits label:focus-within { outline: var(--focus); outline-offset: 2px; }
+.setup > button { width: 100%; margin-top: var(--space); }
+.setup footer { text-align: center; margin-top: 1rem; }
 .ratings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--gap); margin: 1rem 0; }
 @media (max-width: 48rem) {
   .ratings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -178,7 +269,9 @@ small { display: block; }
 @media (max-width: 26rem) {
   .ratings { grid-template-columns: 1fr; }
 }
-.ratings button { padding: .8rem .5rem; }
+.ratings button { display: flex; flex-direction: column; align-items: center; gap: .4rem; padding: 1rem .5rem; }
+.ratings strong { font-size: 1.35rem; font-variant-numeric: tabular-nums; }
+.ratings button:enabled:hover { box-shadow: var(--depth) var(--edge), inset 0 0 0 1px currentColor; }
 .ratings small { color: inherit; font-weight: 500; margin-top: .35rem; }
 [data-rating="Again"]:enabled { --edge: var(--danger); background: var(--danger-bg); color: var(--danger); }
 [data-rating="Hard"]:enabled { --edge: var(--warning); background: var(--warning-bg); color: var(--warning); }

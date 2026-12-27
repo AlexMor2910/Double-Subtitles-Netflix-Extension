@@ -26,6 +26,24 @@ async function legacy(entries: SavedEntry[]) {
   return read(req)
 }
 const lookup = (id: string): Promise<Review> => transaction('readonly', async (_, store) => read(store.get(id)))
+it('accepts the exact 30 second boundary after rejecting a later attempt without writing', async () => {
+  const r = newReview(await saveEntry(await word()))
+  const expected = preview(r, start).find(choice => choice.grade === Rating.Hard)!.next
+  await expect(rate(r.id, 0, Rating.Hard, start, () => start + 30001)).rejects.toThrow(/expired/)
+  expect(await lookup(r.id)).toEqual(r)
+  expect(await rate(r.id, 0, Rating.Hard, start, () => start + 30000)).toEqual(expected)
+  expect(await lookup(r.id)).toEqual(expected)
+})
+it('leaves the saved snapshot and memory untouched through recall and preview refresh', async () => {
+  const entry = await saveEntry(await word())
+  const progress = await submit(newReview(entry), start)
+  const card = (await queue('de', progress.at)).item!
+  preview(card.review, progress.at)
+  preview(card.review, progress.at + 31000)
+  expect(await listSaved()).toEqual([entry])
+  expect(await lookup(entry.id)).toEqual(progress)
+  expect(card.review).toEqual(progress)
+})
 const submit = (r: Review, at: number, grade = Rating.Good as (typeof grades)[number]) => rate(r.id, r.revision, grade, at, () => at + 500)
 beforeEach(() => vi.stubGlobal('indexedDB', new IDBFactory()))
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals() })
@@ -174,4 +192,40 @@ it('removes progress atomically and never restores a deleted card after resaving
   const next = await saveEntry(await word())
   expect(next.id).not.toBe(r.id)
   expect(await lookup(next.id)).toEqual(newReview(next))
+})
+
+it('counts only eligible cards at inclusive boundaries without changing either store', async () => {
+  expect(await queue('', start)).toMatchObject({ hasVocabulary: false, learning: 0, review: 0, fresh: 0 })
+  const a = newReview(await saveEntry(await word()))
+  expect(await queue('', start-1)).toMatchObject({ hasVocabulary: true, learning: 0, review: 0, fresh: 1 })
+  const mature = await submit(a, start, Rating.Easy)
+  expect(await queue('', mature.at-1)).toMatchObject({ review: 0, due: 0, fresh: 0, next: mature.at })
+  expect(await queue('', mature.at)).toMatchObject({ review: 1, due: 1, learning: 0, fresh: 0 })
+  const b = newReview(await saveEntry(await word('ir','es')))
+  const other = await submit(b, start, Rating.Easy)
+  const lapse = await submit(other, other.at, Rating.Again)
+  const c = newReview(await saveEntry(await word('laufen')))
+  const learning = await submit(c, start, Rating.Again)
+  await saveEntry(await word('go','en'))
+  const records = () => transaction('readonly', (entries, reviews) =>
+    Promise.all([read(entries.getAll()), read(reviews.getAll())]))
+  const before = await records()
+  expect((await queue('de', learning.at-1)).learning).toBe(0)
+  expect((await queue('de', learning.at)).learning).toBe(1)
+  expect((await queue('es', lapse.at-1)).learning).toBe(0)
+  expect(await queue('es', lapse.at)).toMatchObject({ learning: 1, review: 0, fresh: 0 })
+  expect(await queue('de', lapse.at)).toMatchObject({ learning: 1, review: 1, fresh: 0 })
+  expect(await queue('en', lapse.at)).toMatchObject({ learning: 0, review: 0, fresh: 1 })
+  expect(await queue('', lapse.at)).toMatchObject({ learning: 2, review: 1, fresh: 1, due: 3 })
+  expect(await records()).toEqual(before)
+})
+
+it('sees changes committed between dashboard and start reads', async () => {
+  const entry = await saveEntry(await word())
+  expect((await queue('es', start)).hasVocabulary).toBe(true)
+  const current = (await queue('de', start)).item!.review
+  await submit(current, start)
+  expect((await queue('de', start+1000)).item).toBeUndefined()
+  await removeSaved(entry.id)
+  expect(await queue('de', start+1000)).toMatchObject({ item: undefined, hasVocabulary: false })
 })
