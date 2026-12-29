@@ -1,5 +1,5 @@
 import { browser } from 'wxt/browser'
-import { usable } from './vocabulary'
+import { usable, validVocabularyId } from './vocabulary'
 import { segmentWords, sourceLocale } from './wordSegments'
 import type { DictionaryResult, WordDictionary } from './wordLookup'
 
@@ -28,6 +28,7 @@ export function allowed(message: unknown, sender: Parameters<typeof overlaySende
 
 interface VocabularyMessage {
   type: 'vocabulary.status' | 'vocabulary.save'
+  ticket?: string
   query: LookupMessage
   recordId: string
   version: string
@@ -35,7 +36,9 @@ interface VocabularyMessage {
 
 export function allowedVocabulary(message: unknown, sender: Parameters<typeof allowed>[1], id: string, live: boolean): message is VocabularyMessage {
   const m = message as VocabularyMessage
-  return !!m && typeof m === 'object' && !Array.isArray(m) && Object.keys(m).length === 4
+  return !!m && typeof m === 'object' && !Array.isArray(m) && (m.type === 'vocabulary.save'
+      ? Object.keys(m).length === 5 && Object.hasOwn(m, 'ticket') && validVocabularyId(m.ticket)
+      : Object.keys(m).length === 4 && !('ticket' in m))
     && ['type', 'recordId', 'version', 'query'].every(key => Object.hasOwn(m, key))
     && (m.type === 'vocabulary.status' || m.type === 'vocabulary.save')
     && typeof m.recordId === 'string' && /^[a-f0-9]{64}$/.test(m.recordId)
@@ -57,10 +60,17 @@ export const installedDictionary: WordDictionary = {
         for (const entry of result.candidates) {
           const recordId = entry.recordId
           if (!recordId || !entry.pos || !usable(entry)) continue
+          let ticket: string | undefined
           entry.vocabulary = async action => {
+            if (action === 'save' && !ticket) throw Error('Check vocabulary first')
             const request: VocabularyMessage = { type: action === 'save' ? 'vocabulary.save' : 'vocabulary.status', query: message, recordId, version }
+            if (action === 'save') request.ticket = ticket
             const reply = await browser.runtime.sendMessage(request)
             if (typeof reply?.saved !== 'boolean') throw Error('Vocabulary unavailable')
+            if (action === 'status') {
+              if (!validVocabularyId(reply.ticket)) throw Error('Vocabulary unavailable')
+              ticket = reply.ticket
+            }
             return reply.saved
           }
         }

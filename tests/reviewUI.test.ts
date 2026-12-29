@@ -16,12 +16,13 @@ const entry: SavedEntry = {
   version: 'v', created: 1, updated: 1, analyses: ['past'],
   senses: [{ tags: [], definitions: ['to go'], translations: [{ word: 'walk', tags: [], sense: null }] }],
 }
+const intent = { instance: crypto.randomUUID(), generation: 0 }
 const review = newReview(entry)
 
 it('renders snapshot text, definitions and attribution without creating elements', async () => {
   const text = '<img src=x onerror="throw 1">'
   const hostile = { ...entry, lemma: text, attribution: text, senses: [{ ...entry.senses[0]!, definitions: [text] }] }
-  vi.mocked(queue).mockResolvedValue({ ...available, item: { entry: hostile, review } })
+  vi.mocked(queue).mockResolvedValue({ ...available, item: { intent, entry: hostile, review } })
   await mount()
   await click('Start review')
   expect(root.textContent).toContain(text)
@@ -29,9 +30,37 @@ it('renders snapshot text, definitions and attribution without creating elements
   expect(root.textContent!.split(text).length).toBeGreaterThanOrEqual(4)
   expect(root.querySelector('img')).toBeNull()
 })
-const available = { learning: 0, review: 0, hasVocabulary: true, due: 0, fresh: 1, next: undefined, item: { entry, review } }
+const available = { learning: 0, review: 0, hasVocabulary: true, due: 0, fresh: 1, next: undefined, item: { intent, entry, review } }
 const empty = { learning: 0, review: 0, hasVocabulary: true, due: 0, fresh: 0, next: undefined, item: undefined }
 const saved = preview(review,1000)[0]!.next
+
+function expectProgress(done: number, limit: number) {
+  const bar = root.querySelector('[role=progressbar]')!
+  expect(bar.getAttribute('aria-label')).toBe('Presentations completed')
+  expect(bar.getAttribute('aria-valuemin')).toBe('0')
+  expect(bar.getAttribute('aria-valuenow')).toBe(String(done))
+  expect(bar.getAttribute('aria-valuemax')).toBe(String(limit))
+  expect(bar.parentElement!.textContent).toContain(`${done} / ${limit} presentations completed · ${100 * done / limit}%`)
+  expect(bar.querySelector('span')!.style.width).toBe(100 * done / limit + '%')
+}
+
+function expectSummary(done: number, limit: number, unique: number, counts: number[]) {
+  const stats = root.querySelector('dl.stats')!
+  expect(Array.from(stats.querySelectorAll('dt'), el => el.textContent)).toEqual(['Presentations completed', 'Unique vocabulary entries reviewed'])
+  expect(Array.from(stats.querySelectorAll('dd'), el => el.textContent)).toEqual([done + ' / ' + limit, String(unique)])
+  const list = root.querySelector('dl[aria-labelledby="breakdown"]')!
+  expect(Array.from(list.querySelectorAll('dt'), el => el.textContent)).toEqual(['Again', 'Hard', 'Good', 'Easy'])
+  expect(Array.from(list.querySelectorAll('dd'), el => Number(el.textContent))).toEqual(counts)
+  expect(counts.reduce((a, b) => a + b)).toBe(done)
+  expect(unique).toBeLessThanOrEqual(done)
+  expect(root.querySelector('[role=progressbar]')).toBeNull()
+}
+
+async function answer(label: string) {
+  await click('Reveal answer')
+  await click(label)
+  await flush()
+}
 let app: ReturnType<typeof createApp>
 let root: HTMLElement
 async function flush() {
@@ -90,7 +119,7 @@ it.each([
   key('2')
   button('Easy').click()
   await flush()
-  expect(rate).toHaveBeenCalledExactlyOnceWith(entry.id, 0, grade, 1000)
+  expect(rate).toHaveBeenCalledExactlyOnceWith(entry.id, 0, grade, 1000, intent)
   expect(root.querySelectorAll('[data-rating]:disabled')).toHaveLength(4)
   expect(root.querySelector('[aria-keyshortcuts]')).toBeNull()
   expect(control.textContent).toContain('Saving')
@@ -100,7 +129,8 @@ it.each([
   commit(choice.next)
   await flush()
   await flush()
-  expect(root.textContent).toContain('1 card presentations reviewed')
+  expectSummary(1, 20, 1, [1, 2, 3, 4].map(n => Number(n === grade)))
+  expect(document.activeElement).toBe(root.querySelector('h1'))
   key(' ')
   key('3')
   expect(rate).toHaveBeenCalledTimes(1)
@@ -164,13 +194,13 @@ it('requires a new action after keyboard expiry and isolates a repeated card fro
   expect(rate).toHaveBeenCalledTimes(1)
   expect(root.textContent).toContain('Intervals refreshed')
   const old = button('Again')
-  vi.mocked(queue).mockResolvedValue({ ...available, item: { entry, review: saved } })
+  vi.mocked(queue).mockResolvedValue({ ...available, item: { intent, entry, review: saved } })
   old.click()
   key('4')
   await flush()
   await flush()
   expect(rate).toHaveBeenCalledTimes(2)
-  expect(rate).toHaveBeenLastCalledWith(entry.id, 0, Rating.Again, 31001)
+  expect(rate).toHaveBeenLastCalledWith(entry.id, 0, Rating.Again, 31001, intent)
   expect(root.textContent).toContain('2 of 20')
   clock.mockReturnValue(saved.at)
   key('3')
@@ -179,7 +209,7 @@ it('requires a new action after keyboard expiry and isolates a repeated card fro
   old.click()
   expect(rate).toHaveBeenCalledTimes(2)
   key('2')
-  expect(rate).toHaveBeenLastCalledWith(entry.id, saved.revision, Rating.Hard, saved.at)
+  expect(rate).toHaveBeenLastCalledWith(entry.id, saved.revision, Rating.Hard, saved.at, intent)
   await flush()
 })
 afterEach(() => {
@@ -194,7 +224,7 @@ it('keeps sense data and attribution out of the recall DOM and focuses the revea
   const long = 'a long definition '.repeat(150) + 'end'
   const word = { ...entry, lemma, tags: ['lexical'], translations: [{ word: 'acción', sense: 'context', tags: ['regional'] }],
     senses: [...entry.senses, { tags: ['figurative'], definitions: ['second meaning', long], translations: [] }] }
-  vi.mocked(queue).mockResolvedValue({ ...available, item: { entry: word, review } })
+  vi.mocked(queue).mockResolvedValue({ ...available, item: { intent, entry: word, review } })
   await mount()
   await click('Start review')
   const surface = root.querySelector('.flashcard')!
@@ -217,7 +247,7 @@ it('keeps sense data and attribution out of the recall DOM and focuses the revea
 
 it.each([['es','¡Qué alegría!','Spanish'], ['en','take care','English']])('handles sparse %s prompts without placeholders', async (language, lemma, label) => {
   const word = { ...entry, language, lemma, pos: '', analyses: [], senses: [{ tags: [], definitions: ['meaning'], translations: [] }] }
-  vi.mocked(queue).mockResolvedValue({ ...available, item: { entry: word, review: newReview(word) } })
+  vi.mocked(queue).mockResolvedValue({ ...available, item: { intent, entry: word, review: newReview(word) } })
   await mount()
   await click('Start review')
   expect(root.querySelector('h2 bdi')?.textContent).toBe(lemma)
@@ -245,10 +275,12 @@ it('retries a failed preview and never pairs old choices with a failed refresh t
   await click('Refresh intervals')
   vi.mocked(rate).mockRejectedValueOnce(new ReviewError('Preview expired. Refresh intervals before rating.'))
   await click('Good')
-  expect(rate).toHaveBeenLastCalledWith(review.id, 0, expect.any(Number), 100000)
+  expect(rate).toHaveBeenLastCalledWith(review.id, 0, expect.any(Number), 100000, intent)
   expect(root.textContent).toContain('Preview expired')
+  expectProgress(0, 20)
   expect(root.textContent).toContain('1 of 20')
   await click('Refresh intervals')
+  expectProgress(0, 20)
   expect(preview).toHaveBeenLastCalledWith(review, 131000)
   expect(root.querySelector('[role=alert]')).toBeNull()
 })
@@ -262,7 +294,7 @@ it('discards the previous answer when the next saved sense has the same prompt',
   await click('Reveal answer')
   const other = { ...entry, id: 'b0000000-0000-4000-8000-000000000000', identity: 'b'.repeat(64),
     senses: [{ tags: [], definitions: ['to work'], translations: [] }] }
-  vi.mocked(queue).mockResolvedValue({ ...available, item: { entry: other, review: newReview(other) } })
+  vi.mocked(queue).mockResolvedValue({ ...available, item: { intent, entry: other, review: newReview(other) } })
   await click('Again')
   await flush()
   expect(root.querySelector('h2')?.textContent).toBe(entry.lemma)
@@ -283,7 +315,7 @@ it('resets the same UUID on repeat and starts a fresh session concealed', async 
   await click('Start review')
   const old = button('Reveal answer')
   await click('Reveal answer')
-  vi.mocked(queue).mockResolvedValue({ ...available, fresh: 0, learning: 1, due: 1, item: { entry, review: saved } })
+  vi.mocked(queue).mockResolvedValue({ ...available, fresh: 0, learning: 1, due: 1, item: { intent, entry, review: saved } })
   now.mockReturnValue(saved.at)
   await click('Again')
   await flush()
@@ -337,6 +369,7 @@ it('ignores a late commit after navigating away and remounting Review', async ()
   finish(saved)
   await flush()
   expect(queue).toHaveBeenCalledTimes(4)
+  expectProgress(0, 20)
   expect(root.textContent).not.toContain('Rating saved')
   expect(root.textContent).not.toContain('to go')
 })
@@ -362,14 +395,16 @@ it('keeps answers hidden until reveal, prevents repeat submissions and waits for
   await flush()
   expect(rate).toHaveBeenCalledTimes(1)
   expect(root.textContent).toContain('Saving rating')
+  expectProgress(0, 20)
   expect(root.textContent).not.toContain('Rating saved')
   vi.mocked(queue).mockResolvedValue({ ...empty, next: Date.now()+60000 })
   commit(saved)
   await flush()
   await flush()
-  expect(root.textContent).toContain('Session finished')
+  expect(root.querySelector('h1')?.textContent).toBe("You're caught up!")
+  expectSummary(1, 20, 1, [1, 0, 0, 0])
   expect(root.textContent).toContain('Next review')
-  await click('Return to Review')
+  await click('Back to review dashboard')
   expect(root.textContent).toContain('0 due now')
 })
 
@@ -381,6 +416,7 @@ it('retains the answer on failure and exits without rating again', async () => {
   await click('Reveal answer')
   await click('Good')
   expect(root.querySelector('[role=alert]')?.textContent).toContain('could not be confirmed')
+  expectProgress(0, 20)
   expect(root.textContent).toContain('to go')
   await click('Exit session')
   await click('Start review')
@@ -415,11 +451,99 @@ it('stops at the selected presentation limit with eligible cards remaining', asy
     await click('Easy')
     await flush()
   }
-  expect(root.textContent).toContain('10 card presentations reviewed')
+  expectSummary(10, 10, 1, [0, 0, 0, 10])
+  expect(root.textContent).toContain('Session limit reached')
+  key('4', { repeat: true })
+  expect(queue).toHaveBeenCalledTimes(12)
   expect(root.textContent).toContain('Eligible cards remain')
   expect(rate).toHaveBeenCalledTimes(10)
   await click('Start another session')
   expect(root.textContent).toContain('1 of 10')
+  expectProgress(0, 10)
+  vi.mocked(queue).mockResolvedValue(empty)
+  await answer('Again')
+  expectSummary(1, 10, 1, [1, 0, 0, 0])
+})
+
+it('counts returning presentations and separates identical prompts by UUID within the selected language', async () => {
+  vi.spyOn(Date, 'now').mockReturnValue(1000)
+  vi.mocked(queue).mockResolvedValue(available)
+  vi.mocked(rate).mockResolvedValue(saved)
+  await mount()
+  await selectLanguage('de')
+  root.querySelector<HTMLInputElement>('input[value="50"]')!.click()
+  await click('Start review')
+  expectProgress(0, 50)
+  await click('Reveal answer')
+  expectProgress(0, 50)
+  const other = { ...entry, id: 'b0000000-0000-4000-8000-000000000000' }
+  vi.mocked(queue).mockResolvedValueOnce({ ...available, item: { intent, entry: other, review: newReview(other) } })
+    .mockResolvedValueOnce({ ...available, item: { intent, entry, review: saved } })
+    .mockResolvedValue({ ...empty, next: saved.at + 60000 })
+  await click('Again')
+  await flush()
+  expectProgress(1, 50)
+  vi.mocked(Date.now).mockReturnValue(saved.at)
+  await answer('Good')
+  expectProgress(2, 50)
+  await answer('Good')
+  expectSummary(3, 50, 2, [1, 0, 2, 0])
+  expect(root.textContent).toContain('for your selected language')
+  expect(root.textContent).not.toContain('Start another session')
+  expect(root.textContent).not.toContain(entry.id)
+  vi.mocked(queue).mockResolvedValue(available)
+  await click('Back to review dashboard')
+  expect(queue).toHaveBeenLastCalledWith('de', saved.at)
+  expect(root.querySelector('select')!.value).toBe('de')
+  expect(root.querySelector<HTMLInputElement>('input:checked')!.value).toBe('50')
+  expect(button('Start review').disabled).toBe(false)
+})
+
+it('recovers after an acknowledged write by retrying only the queue read', async () => {
+  vi.mocked(queue).mockResolvedValue(available)
+  vi.mocked(rate).mockResolvedValue(saved)
+  await mount()
+  await click('Start review')
+  vi.mocked(queue).mockRejectedValueOnce(Error('read')).mockResolvedValue(empty)
+  await answer('Hard')
+  expectProgress(1, 20)
+  expect(root.querySelector('[role=alert]')).not.toBeNull()
+  expect(root.querySelector('[data-rating]')).toBeNull()
+  await click('Reload queue')
+  expectSummary(1, 20, 1, [0, 1, 0, 0])
+  expect(rate).toHaveBeenCalledTimes(1)
+})
+
+it.each(['This card changed', 'This word was removed'])('keeps an empty breakdown after rejection and queue exhaustion (%s)', async message => {
+  vi.mocked(queue).mockResolvedValue(available)
+  vi.mocked(rate).mockRejectedValue(new ReviewError(message))
+  await mount()
+  await click('Start review')
+  await answer('Easy')
+  expectProgress(0, 20)
+  vi.mocked(queue).mockResolvedValue(empty)
+  await click('Reload queue')
+  expectSummary(0, 20, 0, [0, 0, 0, 0])
+  expect(root.querySelector('.track')).toBeNull()
+  expect(root.textContent).not.toContain('Rating saved')
+})
+
+it('gives the limit precedence on simultaneous exhaustion without offering restart', async () => {
+  vi.mocked(queue).mockResolvedValue(available)
+  vi.mocked(rate).mockResolvedValue(saved)
+  await mount()
+  root.querySelector<HTMLInputElement>('input[value="10"]')!.click()
+  await click('Start review')
+  for (let i = 0; i < 10; i++) {
+    expectProgress(i, 10)
+    if (i === 9) vi.mocked(queue).mockResolvedValue(empty)
+    await answer('Good')
+  }
+  expectSummary(10, 10, 1, [0, 0, 10, 0])
+  expect(root.querySelector('h1')?.textContent).toBe('Session complete!')
+  expect(root.textContent).toContain('Session limit reached')
+  expect(root.textContent).toContain('across all languages')
+  expect(root.textContent).not.toContain('Start another session')
 })
 
 async function selectLanguage(value: string) {
@@ -510,6 +634,8 @@ it.each([
   await click('Start review')
   expect(root.textContent).toContain(message)
   expect(root.textContent).not.toContain('Session finished')
+  expect(root.querySelector('.distribution')).toBeNull()
+  expect(root.querySelector('h1')?.textContent).toBe('Review vocabulary')
   expect(root.textContent).not.toContain('Reveal answer')
   expect(rate).not.toHaveBeenCalled()
 })

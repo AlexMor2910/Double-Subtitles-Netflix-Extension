@@ -1,16 +1,17 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createApp, nextTick } from 'vue'
 import Options from '../entrypoints/options/Options.vue'
-import { listSaved } from '../src/services/vocabularyStore'
+import { vocabularyView } from '../src/services/vocabularyStore'
 import { queue, preview } from '../src/services/review'
 import { newReview } from '../src/services/reviewState'
 
 vi.mock('../src/services/dictionaryStore', async original => ({
   ...await original(), installed: async () => [], recover: async () => {},
 }))
-vi.mock('../src/services/vocabularyStore', () => ({ listSaved: vi.fn(), removeSaved: vi.fn() }))
+vi.mock('../src/services/vocabularyStore', () => ({ transaction: async () => [0, 0], vocabularyView: vi.fn(), removeSaved: vi.fn() }))
 vi.mock('../src/services/review', async original => ({ ...await original(), queue: vi.fn() }))
 
+const intent = { instance: crypto.randomUUID(), generation: 0 }
 const word = {
   id: 'a0000000-0000-4000-8000-000000000000', language: 'de', lemma: 'gehen', encountered: 'ging',
   pos: 'verb', tags: [], created: 1, updated: 1, analyses: [], attribution: 'Contributors',
@@ -35,8 +36,8 @@ async function change(input, value) {
 }
 
 beforeEach(async () => {
-  listSaved.mockResolvedValue([word])
-  queue.mockResolvedValue({ learning: 0, review: 0, hasVocabulary: true, fresh: 1, due: 0, item: { entry: word, review: newReview(word) } })
+  vocabularyView.mockResolvedValue({ intent, entries: [word] })
+  queue.mockResolvedValue({ learning: 0, review: 0, hasVocabulary: true, fresh: 1, due: 0, item: { intent, entry: word, review: newReview(word) } })
   app = createApp(Options)
   app.mount(document.body.appendChild(document.createElement('main')))
   await nextTick()
@@ -52,6 +53,7 @@ afterEach(() => {
 
 it.each([
   ['#dictionaries', 'Offline dictionaries'],
+  ['#backup', 'Backup & recovery'],
   ['#vocabulary', 'Saved vocabulary'],
   ['?unexpected=1#review', 'Review'],
   ['?url=https://example.org#%zz', 'Offline dictionaries'],
@@ -74,7 +76,7 @@ it.each([
 })
 
 it('keeps one current page and a matching named section in every view', async () => {
-  const labels = ['Offline dictionaries', 'Saved vocabulary', 'Review']
+  const labels = ['Offline dictionaries', 'Saved vocabulary', 'Review', 'Backup & recovery']
   expect(document.querySelector('nav').ariaLabel).toBe('Extension options')
   expect(tabs().map(el => el.textContent)).toEqual(labels)
   for (const label of [...labels, labels[0]]) {
@@ -93,7 +95,7 @@ it('keeps saved-entry search, language, sorting and Show more working together',
   const rows = Array.from({ length: 51 }, (_, i) => ({
     ...word, id: String(i), lemma: 'wort' + String(i).padStart(2, '0'), created: i + 2,
   }))
-  listSaved.mockResolvedValue([...rows, { ...word, language: 'es', lemma: 'ir', encountered: 'fui' }])
+  vocabularyView.mockResolvedValue({ intent, entries: [...rows, { ...word, language: 'es', lemma: 'ir', encountered: 'fui' }] })
   await open('Saved vocabulary')
   const search = active().querySelector('input[type=search]')
   const [language, sort] = active().querySelectorAll('select')
@@ -118,11 +120,11 @@ it('keeps saved-entry search, language, sorting and Show more working together',
 
 it('keeps loading feedback and prevents refresh while saved entries are pending', async () => {
   let finish
-  listSaved.mockReturnValueOnce(new Promise(resolve => { finish = resolve }))
+  vocabularyView.mockReturnValueOnce(new Promise(resolve => { finish = resolve }))
   await open('Saved vocabulary')
   expect(action('Refresh').disabled).toBe(true)
   expect(active().querySelector('[role=status]').textContent).toContain('Updating')
-  finish([])
+  finish({ intent, entries: [] })
   await nextTick()
   await nextTick()
   expect(action('Refresh').disabled).toBe(false)

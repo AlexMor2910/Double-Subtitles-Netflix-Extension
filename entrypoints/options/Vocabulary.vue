@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch } from 'vue'
 import { selectEntries, type SavedEntry } from '../../src/services/vocabulary'
-import { listSaved, removeSaved } from '../../src/services/vocabularyStore'
+import { vocabularyView, removeSaved, type Intent } from '../../src/services/vocabularyStore'
 
+let intent: Intent
 const rows = shallowRef<SavedEntry[]>([])
 const query = ref('')
 const language = ref('')
@@ -23,7 +24,9 @@ async function load() {
   busy.value = true
   error.value = notice.value = ''
   try {
-    replace(await listSaved())
+    const view = await vocabularyView()
+    intent = view.intent
+    replace(view.entries)
   } catch {
     error.value = 'Could not read vocabulary. Check local storage and extension version, then refresh.'
   } finally {
@@ -36,7 +39,7 @@ async function remove(entry: SavedEntry) {
   busy.value = true
   error.value = notice.value = ''
   try {
-    await removeSaved(entry.id)
+    await removeSaved(entry.id, intent)
     replace(rows.value.filter(row => row.id !== entry.id))
     notice.value = 'Removed ' + entry.lemma + '.'
     search.value?.focus()

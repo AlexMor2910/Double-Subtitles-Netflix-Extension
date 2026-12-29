@@ -5,7 +5,7 @@ import { it, expect, vi } from 'vitest'
 import { install, lookup, installed, removePack } from '../src/services/dictionaryStore'
 import { handleVocabulary } from '../src/services/vocabularyRequest'
 import { queue, rate, preview } from '../src/services/review'
-import { listSaved } from '../src/services/vocabularyStore'
+import { listSaved, captureIntent } from '../src/services/vocabularyStore'
 import { validEntry } from '../scripts/dictionaries/lookup'
 
 const hash = text => createHash('sha256').update(text).digest('hex')
@@ -30,13 +30,13 @@ it('rolls back adversarial, interrupted and quota-limited replacements without c
     await install(pack([entry]), noop)
     const active = await installed()
     const result = await lookup('de','Wort')
-    await handleVocabulary(result, result.candidates[0].recordId, result.pack.version, 'Wort', true)
+    await handleVocabulary(result, result.candidates[0].recordId, result.pack.version, 'Wort', true,await captureIntent())
     const saved = await listSaved()
     const now = Date.now()
     for (const [revision,grade] of [[-1,3],[0.5,3],[Number.MAX_SAFE_INTEGER+1,3],[0,0],[0,5],[0,'3']]) {
-      await expect(rate(saved[0].id, revision, grade, now, () => now)).rejects.toThrow()
+      await expect(rate(saved[0].id, revision, grade, now, await captureIntent(), () => now)).rejects.toThrow()
     }
-    const rated = await rate(saved[0].id,0,3,now,()=>now)
+    const rated = await rate(saved[0].id,0,3,now, await captureIntent(),()=>now)
     const next = pack([entry],{changes:'replacement'})
     for (const bad of [
       ...[{format:2},{schema:0},{attribution:''},{language:'??'},{sources:{}},{changes:[]},{other:{}}].map(m => pack([entry],m)),

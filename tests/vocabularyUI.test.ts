@@ -3,12 +3,14 @@ import { createApp, h, nextTick, ref } from 'vue'
 import SaveVocabulary from '../src/components/SaveVocabulary.vue'
 import Vocabulary from '../entrypoints/options/Vocabulary.vue'
 import { allowedVocabulary, installedDictionary } from '../src/services/installedDictionary'
-import { listSaved, removeSaved } from '../src/services/vocabularyStore'
+import { vocabularyView, removeSaved } from '../src/services/vocabularyStore'
 import type { SavedEntry } from '../src/services/vocabulary'
 
+const ticket = crypto.randomUUID()
+const intent = { instance: crypto.randomUUID(), generation: 0 }
 const sendMessage = vi.hoisted(() => vi.fn())
 vi.mock('wxt/browser', () => ({ browser: { runtime: { sendMessage } } }))
-vi.mock('../src/services/vocabularyStore', () => ({ listSaved: vi.fn(), removeSaved: vi.fn() }))
+vi.mock('../src/services/vocabularyStore', () => ({ vocabularyView: vi.fn(), removeSaved: vi.fn() }))
 function deferred() {
   let resolve!: (value: boolean) => void
   let reject!: (error: Error) => void
@@ -26,8 +28,10 @@ const flush = async () => { await Promise.resolve(); await nextTick() }
 it('accepts only a single exact record request from a permitted top frame', () => {
   const sender = { id: 'a', tab: {}, frameId: 0, url: 'http://localhost:5173/overlay-test.html' }
   const query = { type: 'dictionary.lookup', word: 'fui', language: 'es' }
-  const request = { type: 'vocabulary.save', query, recordId: 'a'.repeat(64), version: 'b'.repeat(64) }
+  const request = { ticket, type: 'vocabulary.save', query, recordId: 'a'.repeat(64), version: 'b'.repeat(64) }
   expect(allowedVocabulary(request, sender, 'a', false)).toBe(true)
+  expect(allowedVocabulary({ ...request, ticket: undefined }, sender, 'a', false)).toBe(false)
+  expect(allowedVocabulary({ ...request, ticket: 'forged' }, sender, 'a', false)).toBe(false)
   expect(allowedVocabulary(request, sender, 'a', true)).toBe(false)
   expect(allowedVocabulary(request, { ...sender, frameId: 1 }, 'a', false)).toBe(false)
   for (const change of [{ type: 'vocabulary.list' }, { recordId: 'x' }, { definitions: [] }, { query: { ...query, word: 'two words' } }]) {
@@ -43,10 +47,13 @@ it('binds each usable action to one record and withholds actions on missing glos
   const result = await installedDictionary.lookup({ sourceLanguage: 'es', targetLanguage: 'en', word: 'fui' }, new AbortController().signal)
   if (result.status !== 'found') throw Error()
   expect(result.candidates[2]!.vocabulary).toBeUndefined()
+  await expect(result.candidates[1]!.vocabulary!('save')).rejects.toThrow()
+  sendMessage.mockResolvedValueOnce({ saved: false, ticket })
+  await result.candidates[1]!.vocabulary!('status')
   sendMessage.mockResolvedValueOnce({ saved: true })
   await result.candidates[1]!.vocabulary!('save')
-  expect(sendMessage).toHaveBeenLastCalledWith(expect.objectContaining({ type: 'vocabulary.save', recordId: 'b'.repeat(64) }))
-  expect(sendMessage).toHaveBeenCalledTimes(2)
+  expect(sendMessage).toHaveBeenLastCalledWith(expect.objectContaining({ ticket, type: 'vocabulary.save', recordId: 'b'.repeat(64) }))
+  expect(sendMessage).toHaveBeenCalledTimes(3)
 })
 
 it('waits for persistence, ignores repeated activation and announces failure and retry', async () => {
@@ -95,14 +102,14 @@ it('ignores delayed state from a previous interpretation', async () => {
 
 it('shows empty and error states, confirms removal and retains data on failure', async () => {
   const root = document.createElement('div')
-  vi.mocked(listSaved).mockResolvedValueOnce([])
+  vi.mocked(vocabularyView).mockResolvedValueOnce({ intent, entries: [] })
   const app = createApp(Vocabulary)
   app.mount(root)
   cleanup.push(() => app.unmount())
   await flush()
   expect(root.textContent).toContain('No vocabulary saved')
-  vi.mocked(listSaved).mockResolvedValueOnce([{ id: 'one', language: 'de', lemma: 'gehen', encountered: 'ging',
-    tags: [], created: 1, senses: [{ definitions: ['go'], tags: [], translations: [] }] } as unknown as SavedEntry])
+  vi.mocked(vocabularyView).mockResolvedValueOnce({ intent, entries: [{ id: 'one', language: 'de', lemma: 'gehen', encountered: 'ging',
+    tags: [], created: 1, senses: [{ definitions: ['go'], tags: [], translations: [] }] } as unknown as SavedEntry] })
   root.querySelector('button')!.click()
   await flush()
   const button = root.querySelector('article button') as HTMLButtonElement
@@ -116,9 +123,9 @@ it('shows empty and error states, confirms removal and retains data on failure',
   expect(root.textContent).toContain('ging')
   button.click()
   await flush()
-  expect(removeSaved).toHaveBeenCalledWith('one')
+  expect(removeSaved).toHaveBeenCalledWith('one', intent)
   expect(root.querySelector('article')).toBeNull()
-  vi.mocked(listSaved).mockRejectedValueOnce(Error())
+  vi.mocked(vocabularyView).mockRejectedValueOnce(Error())
   root.querySelector('button')!.click()
   await flush()
   expect(root.textContent).toContain('Could not read')

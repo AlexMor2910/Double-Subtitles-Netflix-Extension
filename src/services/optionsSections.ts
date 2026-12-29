@@ -6,6 +6,8 @@ export const sections = [
 
 export type SectionId = typeof sections[number]['id']
 
-export function initialSection(hash: string): SectionId {
-  return sections.find(section => hash === '#' + section.id)?.id ?? 'dictionaries'
+export const optionsSections = [...sections, { id: 'backup', label: 'Backup & recovery' }] as const
+
+export function initialSection(hash: string): typeof optionsSections[number]['id'] {
+  return optionsSections.find(section => hash === '#' + section.id)?.id ?? 'dictionaries'
 }

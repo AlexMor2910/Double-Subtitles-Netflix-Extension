@@ -1,6 +1,6 @@
 # M18.3 · Rating controls and keyboard shortcuts
 
-**Implemented. Awaiting explicit provisional owner acceptance.** The [manual checklist](milestone-18.3-acceptance.md) is deferred to Validation Checkpoint V1 under the [roadmap](../README.md#quick-access-and-roadmap). M18.1 remains achieved and M18.2 is provisionally accepted.
+**Provisionally accepted by explicit owner confirmation.** The [manual checklist](milestone-18.3-acceptance.md) is deferred to Validation Checkpoint V1 under the [roadmap](../README.md#quick-access-and-roadmap). M18.1 remains achieved and M18.2 is provisionally accepted.
 
 ## Interaction
 

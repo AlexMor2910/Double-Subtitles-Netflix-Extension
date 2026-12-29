@@ -3,7 +3,7 @@ import { computed, nextTick, onMounted, onUnmounted, ref, shallowRef } from 'vue
 import { Rating, type Grade } from 'ts-fsrs'
 import ReviewFlashcard from './ReviewFlashcard.vue'
 import license from '../../node_modules/ts-fsrs/LICENSE?raw'
-import { preview, queue, rate, ReviewError } from '../../src/services/review'
+import { grades, preview, queue, rate, ReviewError } from '../../src/services/review'
 
 const descriptions = {
   [Rating.Again]: "I couldn't recall it.",
@@ -17,6 +17,16 @@ const language = ref('')
 const starting = ref(false)
 const limit = ref(20)
 const count = ref(0)
+const reviewed = new Set<string>()
+const ratings = ref({ [Rating.Again]: 0, [Rating.Hard]: 0, [Rating.Good]: 0, [Rating.Easy]: 0 })
+const percent = computed(() => Math.round(count.value * 100 / limit.value))
+const atLimit = computed(() => count.value >= limit.value)
+
+function resetSession() {
+  count.value = 0
+  reviewed.clear()
+  for (const grade of grades) ratings.value[grade] = 0
+}
 const data = shallowRef<Awaited<ReturnType<typeof queue>>>()
 const card = computed(() => data.value?.item)
 const entry = computed(() => card.value?.entry)
@@ -57,12 +67,13 @@ async function load(target: typeof phase.value | 'start' = phase.value, focus = 
     data.value = result
     if (target === 'start') {
       phase.value = result.item ? 'session' : 'home'
-      if (result.item) count.value = 0
+      resetSession()
     }
-    if (target === 'session' && (!result.item || count.value >= limit.value)) phase.value = 'done'
+    if (target === 'session' && (atLimit.value || !result.item)) phase.value = 'done'
   } catch (reason) {
     if (token === generation) {
       if (target === 'start') {
+        resetSession()
         phase.value = 'home'
         data.value = undefined
         error.value = 'Could not start review. ' + explain(reason)
@@ -80,6 +91,7 @@ async function load(target: typeof phase.value | 'start' = phase.value, focus = 
 }
 
 function home(focus = true) {
+  resetSession()
   notice.value = ''
   void load('home', focus)
 }
@@ -107,8 +119,9 @@ function reveal(refresh = false) {
 }
 
 async function submit(choice: Choice) {
-  if (!card.value || !choices.value?.includes(choice) || busy.value || phase.value !== 'session') return
+  if (!card.value || !choices.value?.includes(choice) || busy.value || phase.value !== 'session' || atLimit.value) return
   const { grade } = choice
+  const { intent } = card.value
   const { id, revision } = card.value.review
   const token = ++generation
   busy.value = true
@@ -116,8 +129,10 @@ async function submit(choice: Choice) {
   ratingHeading.value?.focus()
   error.value = notice.value = ''
   try {
-    const saved = await rate(id, revision, grade, revealed)
+    const saved = await rate(id, revision, grade, revealed, intent)
     if (token !== generation) return
+    reviewed.add(id)
+    ratings.value[grade]++
     count.value++
     notice.value = 'Rating saved. Next review for this card ' + new Date(saved.at).toLocaleString()
     await load('session')
@@ -160,6 +175,7 @@ onMounted(() => {
 })
 onUnmounted(() => {
   generation++
+  resetSession()
   data.value = undefined
   window.removeEventListener('focus', refresh)
 })
@@ -167,7 +183,18 @@ onUnmounted(() => {
 
 <template>
   <section aria-labelledby="review-title" :tabindex="phase === 'session' ? -1 : undefined" @keydown="handleKey">
-    <h1 id="review-title" ref="heading" tabindex="-1">{{ phase === 'home' ? 'Review vocabulary' : phase === 'done' ? 'Session finished' : 'Review · ' + (count + 1) + ' of ' + limit }}</h1>
+    <h1 id="review-title" ref="heading" tabindex="-1">
+      <template v-if="phase === 'home'">Review vocabulary</template>
+      <template v-else-if="phase === 'done'">{{ atLimit ? 'Session complete!' : "You're caught up!" }}</template>
+      <template v-else>Review session<span v-if="card"> · Presentation {{ count + 1 }} of {{ limit }}</span></template>
+    </h1>
+    <div v-if="phase === 'session'" class="progress">
+      <div>{{ count }} / {{ limit }} presentations completed · {{ percent }}% of session limit</div>
+      <div class="track" role="progressbar" aria-label="Presentations completed" aria-valuemin="0"
+        :aria-valuenow="count" :aria-valuemax="limit">
+        <span :style="{ width: percent + '%' }"></span>
+      </div>
+    </div>
     <template v-if="phase === 'home'">
       <p>Practice new words and revisit them at spaced intervals to strengthen your memory.</p>
       <article class="setup">
@@ -215,11 +242,31 @@ onUnmounted(() => {
       <p v-if="error" ref="sessionError" tabindex="-1" role="alert">{{ error }} <button class="secondary" @click="load()">Reload queue</button></p>
     </template>
     <article v-if="phase === 'done' && data">
-      <p class="complete">{{ count }} card presentations reviewed. {{ card ? 'Eligible cards remain.' : 'No more cards due right now.' }}</p>
+      <p class="complete">
+        <template v-if="atLimit">Session limit reached. </template>
+        {{ card ? 'Eligible cards remain.' : language ? 'No more cards are currently eligible for your selected language.' : 'No more cards are currently eligible across all languages.' }}
+      </p>
+      <dl class="stats">
+        <div><dt>Presentations completed</dt><dd>{{ count }} / {{ limit }}</dd></div>
+        <div><dt>Unique vocabulary entries reviewed</dt><dd>{{ reviewed.size }}</dd></div>
+      </dl>
+      <h2 id="breakdown">Rating breakdown</h2>
+      <div v-if="count" class="track" aria-hidden="true">
+        <span v-for="grade in grades" :key="grade" :data-grade="Rating[grade]" :style="{ flex: ratings[grade] + ' 0 0px' }"></span>
+      </div>
+      <dl class="distribution" aria-labelledby="breakdown">
+        <div v-for="grade in grades" :key="grade" :data-grade="Rating[grade]">
+          <dt>{{ Rating[grade] }}</dt><dd>{{ ratings[grade] }}</dd>
+        </div>
+      </dl>
+      <h2>Available now</h2>
       <div class="stats"><strong>{{ data.fresh }} new</strong><strong>{{ data.due }} due now</strong></div>
       <p v-if="!card && data.next">Next review {{ new Date(data.next).toLocaleString() }}. Refresh when due.</p>
       <p v-else-if="!card">No saved words for this selection. Save a dictionary entry to begin.</p>
-      <button class="primary" v-if="card" :disabled="busy" @click="start">Start another session</button>
+      <div class="actions">
+        <button class="primary" @click="home()">Back to review dashboard</button>
+        <button class="secondary" v-if="card" :disabled="busy" @click="start">Start another session</button>
+      </div>
     </article>
     <template v-if="phase === 'session' && entry">
       <ReviewFlashcard :entry="entry" :shown="!!choices" @reveal="reveal()" />
@@ -238,12 +285,23 @@ onUnmounted(() => {
         <button class="secondary" :disabled="busy" @click="reveal(true)">Refresh intervals</button>
       </article>
     </template>
-    <button v-if="phase !== 'home'" class="text" @click="home()">{{ phase === 'session' ? 'Exit session' : 'Return to Review' }}</button>
+    <button v-if="phase === 'session'" class="text" @click="home()">Exit session</button>
     <details v-if="phase === 'home'"><summary>Scheduling · FSRS-6.0</summary><pre>{{ license }}</pre></details>
   </section>
 </template>
 
 <style scoped>
+h1 span { font-size: 1rem; color: var(--muted); letter-spacing: normal; }
+.progress { font-variant-numeric: tabular-nums; color: var(--sky-ink); font-weight: var(--bold); }
+.track { display: flex; overflow: hidden; height: .7rem; background: var(--line); border-radius: var(--curve); margin-top: .4rem; }
+.track span { background: var(--tone, var(--sky)); }
+.distribution { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: var(--gap); }
+.distribution div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem; border-inline-start: .3rem solid var(--tone); padding-inline: .6rem; }
+.distribution dd { margin: 0; font-weight: var(--bold); }
+[data-grade="Again"] { --tone: var(--danger); }
+[data-grade="Hard"] { --tone: var(--warning); }
+[data-grade="Good"] { --tone: var(--success); }
+[data-grade="Easy"] { --tone: var(--sky); }
 h2 { font-size: clamp(1.6rem, 5vw, 2.15rem); margin: .7rem 0 1rem; }
 h3 { margin-top: var(--space); }
 small { display: block; }

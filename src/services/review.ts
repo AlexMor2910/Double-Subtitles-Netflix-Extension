@@ -2,7 +2,7 @@ import { createEmptyCard, fsrs, Rating, State, type Card, type Grade } from 'ts-
 import { sourceLocale } from './wordSegments'
 import { schedulerVersion, type Review } from './reviewState'
 import { validVocabularyId, validateSaved } from './vocabulary'
-import { read, transaction } from './vocabularyStore'
+import { advance, read, requireIntent, transaction, type Intent } from './vocabularyStore'
 
 const scheduler = fsrs({ request_retention: 0.9, enable_fuzz: false })
 export const grades = [Rating.Again, Rating.Hard, Rating.Good, Rating.Easy] as const
@@ -58,8 +58,10 @@ function interval(ms: number) {
   return days + (days === 1 ? ' day' : ' days')
 }
 
-export function rate(id: string, revision: number, grade: Grade, revealed: number, clock = Date.now) {
-  return transaction('readwrite', async (entries, reviews) => {
+export function rate(id: string, revision: number, grade: Grade, revealed: number, intent: Intent, clock = Date.now) {
+  return transaction('readwrite', async (entries, reviews, ctx) => {
+    try { requireIntent(intent, ctx.meta) }
+    catch { throw new ReviewError('Learning data changed. Reload the queue before continuing.') }
     if (!validVocabularyId(id) || !natural(revision)) throw new ReviewError('Invalid review reference. Reload the queue.')
     if (!grades.includes(grade)) throw new ReviewError('Invalid rating. Choose a displayed rating.')
     const entry = await read(entries.get(id))
@@ -69,14 +71,16 @@ export function rate(id: string, revision: number, grade: Grade, revealed: numbe
     const age = clock() - revealed
     if (age < 0 || age > 30000) throw new ReviewError('Preview expired. Refresh intervals before rating.')
     const choice = preview(current, revealed).find(c => c.grade === grade)!
+    const meta = advance(ctx.meta)
     await read(reviews.put(choice.next))
+    await read(ctx.store.put(meta, 'state'))
     return choice.next
   })
 }
 
 // One indexed head per category. Never read vocabulary for future or skipped cards.
 export function queue(language: string, now: number) {
-  return transaction('readonly', async (entries, reviews) => {
+  return transaction('readonly', async (entries, reviews, ctx) => {
     const index = reviews.index(language ? 'language' : 'queue')
     const prefix = language ? [language] : []
     const range = (bucket: number, end: number) => IDBKeyRange.bound([...prefix, bucket, 0], [...prefix, bucket, end])
@@ -93,6 +97,6 @@ export function queue(language: string, now: number) {
     if (!first) return { ...counts, item: undefined }
     const entry = validateSaved(await read(entries.get(first.id)))
     if (entry.language !== first.language) throw new ReviewError('Vocabulary and review languages differ. Check storage.')
-    return { ...counts, item: { entry, review: first } }
+    return { ...counts, item: { entry, review: first, intent: ctx.intent } }
   })
 }

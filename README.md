@@ -4,7 +4,7 @@ A Chromium Manifest V3 extension for previewing two local TTML subtitle tracks o
 
 ## Release status
 
-M14 is accepted. M16 is accepted as the personal-use MVP. [M17 dictionary management](docs/milestone-17.md) and [M17.1 controls and card refinements](docs/milestone-17.1.md) await [owner verification](docs/milestone-17-acceptance.md). The private test ZIPs use 0.1.0.2 while the stable version decision (0.1.1 or 1.0.0) remains open. Public compliance and listing material is historical only. **No public release or store submission is authorized.** M9 and M11 remain deferred. M15 is removed. The ordinary builds are limited to loopback fixtures. The separate watch-page experiment remains blocked from distribution. No live test is authorized by this README.
+M14 is accepted. M16 is accepted as the personal-use MVP. [M17 dictionary management](docs/milestone-17.md) and [M17.1 controls and card refinements](docs/milestone-17.1.md) are part of achieved M17 ([historical checklist](docs/milestone-17-acceptance.md)). The private test ZIPs use 0.1.0.2 while the stable version decision (0.1.1 or 1.0.0) remains open. Public compliance and listing material is historical only. **No public release or store submission is authorized.** M9 and M11 remain deferred. M15 is removed. The ordinary builds are limited to loopback fixtures. The separate watch-page experiment remains blocked from distribution. No live test is authorized by this README.
 
 - [User guide](docs/user-guide.md) · [Troubleshooting](docs/troubleshooting.md) · [Manual release checks](docs/milestone-16-acceptance.md)
 - [Release assessment](docs/milestone-16.md) · [Builds and integrity](docs/release-builds.md) · [Open decisions](docs/release-blockers.md)
@@ -29,13 +29,17 @@ Verified with Node 24.5.0 and npm 11.4.2. Use `npm ci --ignore-scripts` in a cle
 
 ## Quick access and roadmap
 
-M16 and M17 are achieved. [M18.1](docs/milestone-18.1.md) passed owner manual acceptance. The owner provisionally accepted [M18.2](docs/milestone-18.2.md). [M18.3](docs/milestone-18.3.md) covers ratings and shortcuts, followed by M18.4 session progress and completion and M18.5 automated regression verification.
+M16 and M17 are achieved. M17.3 remains intentionally skipped. [M18.1](docs/milestone-18.1.md) passed owner manual acceptance. The owner provisionally accepted [M18.2](docs/milestone-18.2.md), [M18.3](docs/milestone-18.3.md), [M18.4](docs/milestone-18.4.md) and [M18.5](docs/milestone-18.5.md) and provisionally closed [M18](docs/milestone-18.md). TD-01 remains open for separate investigation before V1 closure.
 
-Through M21, provisional acceptance requires passing automated verification and explicit owner approval. Documentation, security, preservation and manual checklists remain required. Individual browser checks are deferred while the owner builds up vocabulary and FSRS data through regular use. M19 covers database export and recovery, M20 expands German, Spanish and English dictionaries and M21 adds Chinese, French and Russian. Validation Checkpoint V1 follows M21 for comprehensive owner testing with populated real profiles. V1 precedes M22 DevTools-independent acquisition feasibility and M23 YouTube integration. M23 proceeds regardless of the M22 outcome.
+The owner provisionally accepted [M19.1 backup format and data contract](docs/milestone-19.1.md), [M19.2 database export engine](docs/milestone-19.2.md) and [M19.3 inspection and validation](docs/milestone-19.3.md). The owner also [provisionally accepted](docs/milestone-19.4-acceptance.md) [M19.4 transactional recovery](docs/milestone-19.4.md) and authorized [M19.5 Backup & recovery](docs/milestone-19.5.md). The owner [provisionally accepted M19.5](docs/milestone-19.5-acceptance.md) and authorized [M19.6 regression verification](docs/milestone-19.6.md). M19 remains open pending explicit owner acceptance and closure. See the [consolidated V1 checklist](docs/milestone-19.6-acceptance.md).
+
+The [v1 contract](docs/backup-format-v1.md) covers manually initiated local plaintext JSON with SHA-256, without encryption or compression. Under owner-selected policy A, a UUID owned by another lexical identity blocks the entire safe merge, including independent additions. Otherwise merge inserts only new pairs and preserves existing pairs, reporting conflicts. Advanced complete replacement requires explicit confirmation and an independently reopened usable safety backup of the exact state being replaced. Open the fourth Options tab (#backup) to prepare and download a snapshot or inspect a file, preview the impact, confirm and execute. Keep files private. A download request gives no durability guarantee. Physical v3 retains portable schema 2 and excludes recovery metadata. Keep a usable portable backup before upgrading where available. Older builds opening v2 may fail after upgrade. No downgrade is supported.
+
+Through M21, provisional acceptance requires passing automated verification and explicit owner approval. Documentation, security, preservation and manual checklists remain required. Individual browser checks are deferred while the owner builds up vocabulary and FSRS data through regular use. M19 covers database export and recovery, M20 expands German, Spanish and English dictionaries and M21 adds Chinese, French and Russian. Validation Checkpoint V1 follows M21 for comprehensive owner testing with populated real profiles. V1 precedes conditional M22 DevTools-independent acquisition feasibility and M23 YouTube integration. M23 proceeds regardless of the M22 outcome.
 
 In the M17.4 working build, select **Bilingual Subtitle Overlay** from the browser’s Extensions menu to open **Offline dictionaries**, **Saved vocabulary** or **Review** directly. Pin it in Chrome or choose **Show in toolbar** in Edge for faster access. The overlay gear opens Offline dictionaries. Each activation opens a new Options tab so another session can remain open.
 
-M17.3 vocabulary CSV export was skipped at the owner’s request and is unscheduled. [M17.4 quick access](docs/milestone-17.4.md) awaits [owner verification](docs/milestone-17.4-acceptance.md). See the [user guide](docs/user-guide.md) for setup.
+M17.3 vocabulary CSV export was skipped at the owner’s request and is unscheduled. [M17.4 quick access](docs/milestone-17.4.md) is part of achieved M17 ([historical checklist](docs/milestone-17.4-acceptance.md)). See the [user guide](docs/user-guide.md) for setup.
 
 ## Customize subtitles
 
@@ -124,7 +128,7 @@ WXT adds `devtools_page` to the manifest. Static script access stays on loopback
 
 Drag the six-dot grip to move the subtitle controls. With the grip focused, press Enter, move with arrows and press Enter again to save. Escape cancels. Use **Appearance → Reset control position** to restore the original placement.
 
-The [M17.2 shared Options design](docs/milestone-17.2.md) brings Offline dictionaries, Saved vocabulary and Review together with sky-blue navigation and actions. [Owner checks](docs/milestone-17.2-acceptance.md) remain pending.
+The [M17.2 shared Options design](docs/milestone-17.2.md) brings Offline dictionaries, Saved vocabulary and Review together with sky-blue navigation and actions. See the [historical checklist](docs/milestone-17.2-acceptance.md).
 
 ## Architecture and scope
 

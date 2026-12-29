@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import 'fake-indexeddb/auto'
 import { expect, it, vi } from 'vitest'
 import { install, recover, lookup, installed, removePack } from '../src/services/dictionaryStore'
-import { listSaved } from '../src/services/vocabularyStore'
+import { listSaved, captureIntent } from '../src/services/vocabularyStore'
 import { handleVocabulary } from '../src/services/vocabularyRequest'
 import { queue, rate } from '../src/services/review'
 
@@ -19,10 +19,10 @@ it.skipIf(!existsSync(path + '.dict') || !existsSync(path + '-pilot.dict'))('ret
     const result = await lookup('de-DE','gegangen')
     expect(result.pack.language).toBe('de')
     const selected = result.candidates.find(c => c.word === 'gehen')
-    await handleVocabulary(result,selected.recordId,result.pack.version,'gegangen',true)
+    await handleVocabulary(result,selected.recordId,result.pack.version,'gegangen',true,await captureIntent())
     const [snapshot] = await listSaved()
     const now = Date.now()
-    const progress = await rate(snapshot.id, 0, 3, now, () => now)
+    const progress = await rate(snapshot.id, 0, 3, now, await captureIntent(), () => now)
     expect(snapshot).toMatchObject({ language: 'de', lemma: 'gehen', encountered: 'gegangen' })
     const replacementBytes = readFileSync(path + '-pilot.dict')
     const damaged = Buffer.from(replacementBytes)
@@ -43,7 +43,7 @@ it.skipIf(!existsSync(path + '.dict') || !existsSync(path + '-pilot.dict'))('ret
     const next = await lookup('de','ging')
     expect((await queue('de', progress.at)).item.review).toEqual(progress)
     const verb = next.candidates.find(c => c.word === 'gehen')
-    expect(await handleVocabulary(next,verb.recordId,next.pack.version,'ging',false)).toEqual({ saved: true })
+    expect(await handleVocabulary(next,verb.recordId,next.pack.version,'ging',false,await captureIntent())).toEqual({ saved: true })
   } finally {
     vi.unstubAllGlobals()
   }

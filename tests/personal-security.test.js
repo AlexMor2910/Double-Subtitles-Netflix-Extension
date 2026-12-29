@@ -57,7 +57,7 @@ it('accepts only finite ordered cues or controlled errors for 128 deterministic 
 it('rejects malformed save and lookup envelopes before worker dispatch', () => {
   const sender = { id:'ext', tab:{}, frameId:0, url:'http://localhost/overlay-test.html' }
   const query = { type:'dictionary.lookup', word:'gehen', language:'de' }
-  const save = { type:'vocabulary.save', query, recordId:'a'.repeat(64), version:'b'.repeat(64) }
+  const save = { ticket:crypto.randomUUID(), type:'vocabulary.save', query, recordId:'a'.repeat(64), version:'b'.repeat(64) }
   const accepts = (m,s=sender) => allowedVocabulary(m,s,'ext',false)
   expect(accepts(save)).toBe(true)
   for (const s of [{id:'other'}, {tab:null}, {frameId:1}, {url:'https://example.invalid/'}]) expect(accepts(save,{ ...sender, ...s })).toBe(false)

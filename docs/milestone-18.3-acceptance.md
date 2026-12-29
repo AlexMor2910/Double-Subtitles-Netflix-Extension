@@ -1,8 +1,8 @@
 # M18.3 · Owner validation
 
-**Awaiting explicit provisional owner acceptance.** Manual checks are deferred to Validation Checkpoint V1 after M21. Keep personal words and keystrokes out of reports. Leave unavailable scenarios pending.
+**Provisionally accepted by explicit owner confirmation.** Manual checks are deferred to Validation Checkpoint V1 after M21. Keep personal words and keystrokes out of reports. Leave unavailable scenarios pending.
 
-Provisional decision __________   V1 owner __________   Date __________   Browser and version __________
+Provisional decision accepted   V1 owner __________   Date __________   Browser and version __________
 
 | Check | Action and expected outcome | Result |
 | --- | --- | --- |
