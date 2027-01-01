@@ -1,6 +1,6 @@
 # M19.5 · Backup & recovery acceptance
 
-**Provisionally accepted by explicit owner decision.** The owner authorized [M19.6](milestone-19.6.md) and selected policy A. An ambiguous UUID blocks the entire merge. Historical results below predate reconciliation. [Consolidated owner checks](milestone-19.6-acceptance.md). [Engineering report](milestone-19.5.md). M19.4 was provisionally accepted by the owner. M19 closure awaits explicit owner confirmation.
+**Provisionally accepted by explicit owner decision.** The owner authorized [M19.6](milestone-19.6.md) and selected policy A. An ambiguous UUID blocks the entire merge. Historical results below predate reconciliation. [Consolidated owner checks](milestone-19.6-acceptance.md). [Engineering report](milestone-19.5.md). M19.4 was provisionally accepted by the owner. The owner subsequently provisionally accepted M19.6 and provisionally closed M19.
 
 ## Automated evidence
 

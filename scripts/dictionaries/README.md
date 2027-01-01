@@ -53,3 +53,9 @@ For each CODE in de/es/en the stem is work/CODE-top3000. The .targets.json conta
 Run the installed comparison and read the manual checklist in [M12.5 acceptance](../../docs/milestone-12.5-acceptance.md). The browser harness needs the older six packs too. evaluate.mjs uses conversation.json independently of demo/*.ttml. It writes work/{chrome,edge}-{sample,pilot,expanded}.json. --sweep additionally writes work/CODE-sweep.json. Only authored fixtures and vocabulary are passed to this offline test. No subtitle or lookup logging is added to the extension.
 
 Data credits also include [Hermit Dave, FrequencyWords](https://github.com/hermitdave/FrequencyWords/tree/525f9b560de45753a5ea01069454e72e9aa541c6), based on OPUS OpenSubtitles 2018. The adapted counts and selection are under CC BY-SA 4.0 where applicable. See the [method, source versions, license limits and measured results](../../docs/milestone-12.5.md). No redistribution clearance.
+
+## M20.2 local generation
+
+Default CLI, ranking, report, source names, canonical output and format remain unchanged. The ranking pass keeps queried spellings, title variants and English contraction paths plus the forward graph. The optional pack audit uses its existing temporary SQLite connection for spelling counts. It flushes at 8,192 distinct pending keys and computes count and maximum before close. Callers of the internal Audit hook must let generate manage its lifecycle. Only the historical feasibility.py diagnostic requests an additional full in-memory ID index. Never redirect experiments to the controls.
+
+Run the focused tests with `python -B -m unittest test_pipeline`. See [M20.2 reproduction](../../docs/milestone-20.2.md#reproduction) for scratch-only Windows profiling, input pins, resource gates and comparison order. The optional --pipeline mode of feasibility.mjs uses local files and fake IndexedDB only. No browser or download is part of these diagnostics.

@@ -1,6 +1,6 @@
 # M19.6 · Owner decisions and consolidated V1 checklist
 
-**M19 remains open.** [Verification report](milestone-19.6.md). The owner provisionally accepted M19.5 and explicitly chose A during reconciliation. M19.6 provisional acceptance and M19 closure both await the owner. No V1 results have been supplied.
+**M19.6 provisionally accepted and M19 provisionally closed by the owner.** [Verification report](milestone-19.6.md). The owner provisionally accepted M19.5 and explicitly chose A during reconciliation. No V1 results have been supplied.
 
 ## Execution rules
 
@@ -71,4 +71,4 @@ Each row includes its own preconditions, steps, expected outcomes and evidence i
 | [19.4](milestone-19.4-acceptance.md) | R01 -> C09 / R02 -> C11 / R03 -> C05, C10 / R04 -> C12 / R05 -> C12, C13 / R06 -> C15 / R07 -> C06, C16 / R08 -> C17 / R09 -> C02, C03, C08, C14 / R10 -> C01 / R11 -> C13, C16 |
 | [19.5](milestone-19.5-acceptance.md) | U01 -> C02 / U02 -> C03 / U03 -> C04, C05, C06 / U04 -> C07, C08 / U05 -> C09 / U06 -> C05, C10 / U07 -> C10, C11 / U08 -> C11 / U09 -> C12, C13 / U10 -> C14, C16 / U11 -> C15 / U12 -> C01, C13, C17 |
 
-Before consolidation there were 19 + 7 + 6 + 6 + 11 + 12 = 61 source checks. The 42 M19 sources now map to 17 workflows. With 19 retained review checks there are 36 deferred owner checks. Zero manual results were added.
+Before consolidation there were 19 + 7 + 6 + 6 + 11 + 12 = 61 source checks. The 42 M19 sources now map to 17 workflows. With 19 retained review checks there are 36 deferred owner checks. Zero manual results were added. Append [M20.3 German checks](milestone-20.3-acceptance.md#deferred-owner-checks) alongside M20.1 D01-D06 and M20.2 P01-P04 and [Spanish checks](milestone-20.4-acceptance.md#deferred-owner-checks) without renumbering this matrix. See the [M20.6 traceability audit](milestone-20.6-acceptance.md) for English EN01?EN03 and integrated checks.

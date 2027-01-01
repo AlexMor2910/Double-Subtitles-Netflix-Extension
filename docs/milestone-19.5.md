@@ -2,7 +2,7 @@
 
 **Provisionally accepted by explicit owner decision.** The owner authorized [M19.6](milestone-19.6.md) and selected policy A. An ambiguous UUID blocks the entire merge. Historical results below predate reconciliation. [Consolidated owner checks](milestone-19.6-acceptance.md). [Owner checklist](milestone-19.5-acceptance.md) · [Roadmap](../README.md#quick-access-and-roadmap) · [v1 contract](backup-format-v1.md)
 
-The owner provisionally accepted M19.4 and authorized this interface. M19 closure awaits explicit owner confirmation. M18.1 remains manually accepted. TD-01 stays open and separate, including the existing long-interval characterization.
+The owner provisionally accepted M19.4 and authorized this interface. The owner subsequently provisionally accepted M19.6 and provisionally closed M19. M18.1 remains manually accepted. TD-01 stays open and separate, including the existing long-interval characterization.
 
 ## Changes and ownership
 

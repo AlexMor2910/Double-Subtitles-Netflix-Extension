@@ -81,6 +81,8 @@ def generate(language, paths, output, audit=None):
     with tempfile.TemporaryDirectory(dir=output.parent) as tmp:
         db = sqlite3.connect(Path(tmp)/"seen")
         try:
+            if audit:
+                audit.begin(db)
             body = Path(tmp)/"body"
             with body.open("wb") as stream:
                 for block in batches(sorted(paths), language, db, manifest, audit):
@@ -88,6 +90,8 @@ def generate(language, paths, output, audit=None):
                         raise ValueError("pack too large")
                     manifest["blocks"].append([len(block), digest(block)])
                     stream.write(block)
+            if audit:
+                audit.finish()
         finally:
             db.close()
         if audit:
@@ -97,16 +101,16 @@ def generate(language, paths, output, audit=None):
         if not manifest["entries"] or len(header) > 4194304:
             raise ValueError("empty or excessive manifest")
         # Inherit the output directory ACL, not TemporaryDirectory's private Windows ACL.
-        with tempfile.NamedTemporaryFile(dir=output.parent, delete=False) as stream:
-            result = Path(stream.name)
-            try:
-                with body.open("rb") as source:
-                    stream.write(f"{len(header):08d}{digest(header)}".encode() + header)
-                    shutil.copyfileobj(source, stream)
-                stream.close()
-                result.replace(output)
-            finally:
-                result.unlink(missing_ok=True)
+        stream = tempfile.NamedTemporaryFile(dir=output.parent, delete=False)
+        result = Path(stream.name)
+        try:
+            # Windows requires a closed handle before replacement or failure cleanup.
+            with stream, body.open("rb") as source:
+                stream.write(f"{len(header):08d}{digest(header)}".encode() + header)
+                shutil.copyfileobj(source, stream)
+            result.replace(output)
+        finally:
+            result.unlink(missing_ok=True)
     return manifest
 
 

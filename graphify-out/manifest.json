@@ -1,0 +1,1526 @@
+{
+  ".vscode/extensions.json": {
+    "mtime": 1795882327.784117,
+    "seen": 1798762068.6444576,
+    "ast_hash": "886c161c2f2d9388473a64033e7d1931",
+    "semantic_hash": "886c161c2f2d9388473a64033e7d1931"
+  },
+  "docs/licensing-proposal/package-fields.json": {
+    "mtime": 1797891495.028332,
+    "seen": 1798762068.644481,
+    "ast_hash": "fcb6ce33675dabaeaf842d3226da128e",
+    "semantic_hash": "fcb6ce33675dabaeaf842d3226da128e"
+  },
+  "entrypoints/background.ts": {
+    "mtime": 1798499232.1130116,
+    "seen": 1798762068.6444917,
+    "ast_hash": "bf1c75d8a79403c7f659aa0ffe372e90",
+    "semantic_hash": "bf1c75d8a79403c7f659aa0ffe372e90"
+  },
+  "entrypoints/devtools/main.ts": {
+    "mtime": 1797305975.5164275,
+    "seen": 1798762068.644498,
+    "ast_hash": "57988b037ba4df32ee9c3e619e64f653",
+    "semantic_hash": "57988b037ba4df32ee9c3e619e64f653"
+  },
+  "entrypoints/options/Backup.vue": {
+    "mtime": 1798514421.6705334,
+    "seen": 1798762068.6445045,
+    "ast_hash": "1aa0f2efa9b5d7d42a2c74c7aeee9a9c",
+    "semantic_hash": "1aa0f2efa9b5d7d42a2c74c7aeee9a9c"
+  },
+  "entrypoints/options/Dictionaries.vue": {
+    "mtime": 1797996533.6221077,
+    "seen": 1798762068.6445098,
+    "ast_hash": "2016e2646d874609285557710f1ad674",
+    "semantic_hash": "2016e2646d874609285557710f1ad674"
+  },
+  "entrypoints/options/DictionaryCard.vue": {
+    "mtime": 1797996535.8950267,
+    "seen": 1798762068.6445155,
+    "ast_hash": "20e5893146869124db5ed99d214674f8",
+    "semantic_hash": "20e5893146869124db5ed99d214674f8"
+  },
+  "entrypoints/options/Options.vue": {
+    "mtime": 1798513429.1229362,
+    "seen": 1798762068.6445203,
+    "ast_hash": "f3bcd7c6dc051d4ee61d5db25949f626",
+    "semantic_hash": "f3bcd7c6dc051d4ee61d5db25949f626"
+  },
+  "entrypoints/options/Review.vue": {
+    "mtime": 1798499211.8634186,
+    "seen": 1798762068.644524,
+    "ast_hash": "71f074705ca587cdee81b7efc2ddf6c1",
+    "semantic_hash": "71f074705ca587cdee81b7efc2ddf6c1"
+  },
+  "entrypoints/options/ReviewFlashcard.vue": {
+    "mtime": 1798342808.757096,
+    "seen": 1798762068.6445284,
+    "ast_hash": "c748070e7883e6691a0f6500c0ea4c8a",
+    "semantic_hash": "c748070e7883e6691a0f6500c0ea4c8a"
+  },
+  "entrypoints/options/Vocabulary.vue": {
+    "mtime": 1798499211.8685954,
+    "seen": 1798762068.6445324,
+    "ast_hash": "13af6322384792bf365a2d21f8abab48",
+    "semantic_hash": "13af6322384792bf365a2d21f8abab48"
+  },
+  "entrypoints/options/backupMessages.ts": {
+    "mtime": 1798514419.0930307,
+    "seen": 1798762068.6445377,
+    "ast_hash": "9b730059f8f73c687c58529cbb9487e5",
+    "semantic_hash": "9b730059f8f73c687c58529cbb9487e5"
+  },
+  "entrypoints/options/main.ts": {
+    "mtime": 1797996526.2738395,
+    "seen": 1798762068.6445417,
+    "ast_hash": "cbed4a3890c93fcc1a2884ceaf7a1612",
+    "semantic_hash": "cbed4a3890c93fcc1a2884ceaf7a1612"
+  },
+  "entrypoints/options/options.css": {
+    "mtime": 1798342809.175568,
+    "seen": 1798762068.6445458,
+    "ast_hash": "9a5b027a9b563e1e84d8ffb6f82c7fe7",
+    "semantic_hash": "9a5b027a9b563e1e84d8ffb6f82c7fe7"
+  },
+  "entrypoints/options/useDictionaries.ts": {
+    "mtime": 1797989828.6740148,
+    "seen": 1798762068.6445498,
+    "ast_hash": "4397e2882c6486b112a581a8e7b10ae7",
+    "semantic_hash": "4397e2882c6486b112a581a8e7b10ae7"
+  },
+  "entrypoints/overlay.content.ts": {
+    "mtime": 1797998731.4814322,
+    "seen": 1798762068.6445537,
+    "ast_hash": "0778e965ed4547a27e5983a232d66528",
+    "semantic_hash": "0778e965ed4547a27e5983a232d66528"
+  },
+  "entrypoints/popup/Popup.vue": {
+    "mtime": 1797998696.7424226,
+    "seen": 1798762068.6445582,
+    "ast_hash": "6224eead5b3f0e352fbdc5160e5e1cff",
+    "semantic_hash": "6224eead5b3f0e352fbdc5160e5e1cff"
+  },
+  "entrypoints/popup/main.ts": {
+    "mtime": 1797998696.0108795,
+    "seen": 1798762068.644562,
+    "ast_hash": "c84339ac4bf608f2be2c056d89ad67b2",
+    "semantic_hash": "c84339ac4bf608f2be2c056d89ad67b2"
+  },
+  "package.json": {
+    "mtime": 1797884892.0192344,
+    "seen": 1798762068.644566,
+    "ast_hash": "adea715d3d807e450fcde153004cafd5",
+    "semantic_hash": "adea715d3d807e450fcde153004cafd5"
+  },
+  "scripts/backup.bench.ts": {
+    "mtime": 1798494123.0691853,
+    "seen": 1798762068.6445696,
+    "ast_hash": "e559140dba0a3280dcf413fb67082a22",
+    "semantic_hash": "e559140dba0a3280dcf413fb67082a22"
+  },
+  "scripts/benchmark-segments.ts": {
+    "mtime": 1797386378.7471075,
+    "seen": 1798762068.644574,
+    "ast_hash": "99cbb92b5b1a33e0d564b8b7d979874e",
+    "semantic_hash": "99cbb92b5b1a33e0d564b8b7d979874e"
+  },
+  "scripts/dictionaries/acquire_common.py": {
+    "mtime": 1797836625.7977414,
+    "seen": 1798762068.6445777,
+    "ast_hash": "6663540ab25a35259bc8de6336d24a29",
+    "semantic_hash": "6663540ab25a35259bc8de6336d24a29"
+  },
+  "scripts/dictionaries/audit_pipeline.py": {
+    "mtime": 1798604987.0776236,
+    "seen": 1798762068.644584,
+    "ast_hash": "35b3df9747cb114db5164e2d405e0078",
+    "semantic_hash": "35b3df9747cb114db5164e2d405e0078"
+  },
+  "scripts/dictionaries/bench.ts": {
+    "mtime": 1797382433.3414197,
+    "seen": 1798762068.6445882,
+    "ast_hash": "b3ffcc986dea110574ba15bc4543f6fd",
+    "semantic_hash": "b3ffcc986dea110574ba15bc4543f6fd"
+  },
+  "scripts/dictionaries/browser.mjs": {
+    "mtime": 1797837458.2471006,
+    "seen": 1798762068.644592,
+    "ast_hash": "e08f43f8d71f1798cd3d29016744975a",
+    "semantic_hash": "e08f43f8d71f1798cd3d29016744975a"
+  },
+  "scripts/dictionaries/cases.json": {
+    "mtime": 1797381736.280115,
+    "seen": 1798762068.6445963,
+    "ast_hash": "cc9d6790849aeeead5f5bbc3e6b9692b",
+    "semantic_hash": "cc9d6790849aeeead5f5bbc3e6b9692b"
+  },
+  "scripts/dictionaries/check_trace.py": {
+    "mtime": 1798748769.6526945,
+    "seen": 1798762068.6446006,
+    "ast_hash": "1f681aed0ae2979afd139e6c7160f4e5",
+    "semantic_hash": "1f681aed0ae2979afd139e6c7160f4e5"
+  },
+  "scripts/dictionaries/compare.mjs": {
+    "mtime": 1797819574.8900876,
+    "seen": 1798762068.6446047,
+    "ast_hash": "8195e2d1d219ac1744b812e860069fb7",
+    "semantic_hash": "8195e2d1d219ac1744b812e860069fb7"
+  },
+  "scripts/dictionaries/conversation.json": {
+    "mtime": 1797835232.4954748,
+    "seen": 1798762068.644609,
+    "ast_hash": "495a4ecd129f533ec704ba7f0767250d",
+    "semantic_hash": "495a4ecd129f533ec704ba7f0767250d"
+  },
+  "scripts/dictionaries/coverage.py": {
+    "mtime": 1797817400.7276504,
+    "seen": 1798762068.6446128,
+    "ast_hash": "d5f44b7f0e9017fe7d49022bcda826fd",
+    "semantic_hash": "d5f44b7f0e9017fe7d49022bcda826fd"
+  },
+  "scripts/dictionaries/english_audit.py": {
+    "mtime": 1798664442.6781113,
+    "seen": 1798762068.6446168,
+    "ast_hash": "7bb9dfaaf3369ee81313dc78def61f5d",
+    "semantic_hash": "7bb9dfaaf3369ee81313dc78def61f5d"
+  },
+  "scripts/dictionaries/english_source.py": {
+    "mtime": 1798666072.2254648,
+    "seen": 1798762068.644621,
+    "ast_hash": "589ceb439de5cdac741fff2aad5c3287",
+    "semantic_hash": "589ceb439de5cdac741fff2aad5c3287"
+  },
+  "scripts/dictionaries/english_study.py": {
+    "mtime": 1798744876.525172,
+    "seen": 1798762068.644625,
+    "ast_hash": "679d9640ec5a7c81b4054bfbc2fcb88d",
+    "semantic_hash": "679d9640ec5a7c81b4054bfbc2fcb88d"
+  },
+  "scripts/dictionaries/evaluate.mjs": {
+    "mtime": 1797836328.308869,
+    "seen": 1798762068.6446295,
+    "ast_hash": "ce7bdace4d769fcaccd0f6ff05f2b568",
+    "semantic_hash": "ce7bdace4d769fcaccd0f6ff05f2b568"
+  },
+  "scripts/dictionaries/examples.json": {
+    "mtime": 1797382334.2093148,
+    "seen": 1798762068.6446335,
+    "ast_hash": "7f90eabb47aae361a14b8d22b5f6f997",
+    "semantic_hash": "7f90eabb47aae361a14b8d22b5f6f997"
+  },
+  "scripts/dictionaries/expand.py": {
+    "mtime": 1798567858.226763,
+    "seen": 1798762068.6446373,
+    "ast_hash": "f42ec6c1fdb0993cf407a814a762e821",
+    "semantic_hash": "f42ec6c1fdb0993cf407a814a762e821"
+  },
+  "scripts/dictionaries/feasibility.mjs": {
+    "mtime": 1798744878.695258,
+    "seen": 1798762068.6446412,
+    "ast_hash": "4f56b74076430fdad9f0d356c1edb915",
+    "semantic_hash": "4f56b74076430fdad9f0d356c1edb915"
+  },
+  "scripts/dictionaries/feasibility.py": {
+    "mtime": 1798567859.2935524,
+    "seen": 1798762068.6446455,
+    "ast_hash": "95113c709c3a8eaad1e8a37381c29b9c",
+    "semantic_hash": "95113c709c3a8eaad1e8a37381c29b9c"
+  },
+  "scripts/dictionaries/fetch.py": {
+    "mtime": 1797382306.3443453,
+    "seen": 1798762068.6446495,
+    "ast_hash": "7a28cec84ce39acf616206c4eb2bf9c7",
+    "semantic_hash": "7a28cec84ce39acf616206c4eb2bf9c7"
+  },
+  "scripts/dictionaries/frequency.json": {
+    "mtime": 1797836065.256085,
+    "seen": 1798762068.6446533,
+    "ast_hash": "54ac0998cedd801bf4ea435fa1ddfe9a",
+    "semantic_hash": "54ac0998cedd801bf4ea435fa1ddfe9a"
+  },
+  "scripts/dictionaries/frequency.py": {
+    "mtime": 1797836065.3113415,
+    "seen": 1798762068.6446571,
+    "ast_hash": "68f80537a459307d247815390f73ebbc",
+    "semantic_hash": "68f80537a459307d247815390f73ebbc"
+  },
+  "scripts/dictionaries/integrated.mjs": {
+    "mtime": 1798749697.6197643,
+    "seen": 1798762068.644661,
+    "ast_hash": "7af94cd40d43fe2f6be0ab183928887b",
+    "semantic_hash": "7af94cd40d43fe2f6be0ab183928887b"
+  },
+  "scripts/dictionaries/integrated_inputs.py": {
+    "mtime": 1798748486.577972,
+    "seen": 1798762068.644665,
+    "ast_hash": "66c842561e6e44f6b7ce92a4bef8d0bf",
+    "semantic_hash": "66c842561e6e44f6b7ce92a4bef8d0bf"
+  },
+  "scripts/dictionaries/integrated_storage.mjs": {
+    "mtime": 1798749153.3793344,
+    "seen": 1798762068.6446714,
+    "ast_hash": "7a85892d0a54b3d17228a7931350c550",
+    "semantic_hash": "7a85892d0a54b3d17228a7931350c550"
+  },
+  "scripts/dictionaries/lookup.ts": {
+    "mtime": 1797891140.101546,
+    "seen": 1798762068.6446755,
+    "ast_hash": "8bdacef4b086868a7aa0edacdab435e1",
+    "semantic_hash": "8bdacef4b086868a7aa0edacdab435e1"
+  },
+  "scripts/dictionaries/pack.py": {
+    "mtime": 1798568075.1886306,
+    "seen": 1798762068.64468,
+    "ast_hash": "50b6564eb5f8823ba444a36b6e2b3b98",
+    "semantic_hash": "50b6564eb5f8823ba444a36b6e2b3b98"
+  },
+  "scripts/dictionaries/pilot.py": {
+    "mtime": 1797459155.9001305,
+    "seen": 1798762068.6446838,
+    "ast_hash": "fbea1f27187ee24f2a2446461a9909d6",
+    "semantic_hash": "fbea1f27187ee24f2a2446461a9909d6"
+  },
+  "scripts/dictionaries/prepare.py": {
+    "mtime": 1797382437.0125732,
+    "seen": 1798762068.644688,
+    "ast_hash": "0fe2c8261fbb8fc57c2d3327825b89d9",
+    "semantic_hash": "0fe2c8261fbb8fc57c2d3327825b89d9"
+  },
+  "scripts/dictionaries/profile_pipeline.py": {
+    "mtime": 1798605525.1563406,
+    "seen": 1798762068.644692,
+    "ast_hash": "6a2669c3bda1ea758b0c261253f318ee",
+    "semantic_hash": "6a2669c3bda1ea758b0c261253f318ee"
+  },
+  "scripts/dictionaries/query.ts": {
+    "mtime": 1797382310.4519842,
+    "seen": 1798762068.6446958,
+    "ast_hash": "f9b1eab77da1d0ae93baa29cd21dea93",
+    "semantic_hash": "f9b1eab77da1d0ae93baa29cd21dea93"
+  },
+  "scripts/dictionaries/shortlist.json": {
+    "mtime": 1797836373.0098307,
+    "seen": 1798762068.6446996,
+    "ast_hash": "13c4e3fcf15f71728e2f063d416fa86d",
+    "semantic_hash": "13c4e3fcf15f71728e2f063d416fa86d"
+  },
+  "scripts/dictionaries/snapshot.py": {
+    "mtime": 1797382308.1418269,
+    "seen": 1798762068.6447034,
+    "ast_hash": "1136e6742aff3ce221916c6fb3d7f41d",
+    "semantic_hash": "1136e6742aff3ce221916c6fb3d7f41d"
+  },
+  "scripts/dictionaries/sources.json": {
+    "mtime": 1797382323.6663585,
+    "seen": 1798762068.6447074,
+    "ast_hash": "386440ae345c097d91195a39c9674a93",
+    "semantic_hash": "386440ae345c097d91195a39c9674a93"
+  },
+  "scripts/dictionaries/spanish_links.py": {
+    "mtime": 1798605322.2946565,
+    "seen": 1798762068.6447113,
+    "ast_hash": "dc67105abbcaa44ecde1c528a7cfaa20",
+    "semantic_hash": "dc67105abbcaa44ecde1c528a7cfaa20"
+  },
+  "scripts/dictionaries/test_frequency.py": {
+    "mtime": 1797878380.0415945,
+    "seen": 1798762068.644715,
+    "ast_hash": "43851296c8330473245d1c143bc40931",
+    "semantic_hash": "43851296c8330473245d1c143bc40931"
+  },
+  "scripts/dictionaries/test_pack.py": {
+    "mtime": 1797457639.1858964,
+    "seen": 1798762068.6447191,
+    "ast_hash": "3b8a98cfb4ea5f412e31332ce0ea3f69",
+    "semantic_hash": "3b8a98cfb4ea5f412e31332ce0ea3f69"
+  },
+  "scripts/dictionaries/test_pipeline.py": {
+    "mtime": 1798600506.6016648,
+    "seen": 1798762068.644723,
+    "ast_hash": "d54137d36b55b1b7e31d7e6422c82d64",
+    "semantic_hash": "d54137d36b55b1b7e31d7e6422c82d64"
+  },
+  "scripts/dictionaries/test_prepare.py": {
+    "mtime": 1797382200.1202602,
+    "seen": 1798762068.644727,
+    "ast_hash": "57cad8723cd2c261a454f3560822a665",
+    "semantic_hash": "57cad8723cd2c261a454f3560822a665"
+  },
+  "scripts/dictionaries/test_spanish_links.py": {
+    "mtime": 1798605412.467006,
+    "seen": 1798762068.6447308,
+    "ast_hash": "9d8eb09bcea29e2f6c9cb5a516319fa2",
+    "semantic_hash": "9d8eb09bcea29e2f6c9cb5a516319fa2"
+  },
+  "scripts/dictionaries/verify.ts": {
+    "mtime": 1797382201.3134005,
+    "seen": 1798762068.6447346,
+    "ast_hash": "5573db4c1202cf4e8fe1b775090911a7",
+    "semantic_hash": "5573db4c1202cf4e8fe1b775090911a7"
+  },
+  "scripts/recovery.bench.ts": {
+    "mtime": 1798499513.5132163,
+    "seen": 1798762068.644739,
+    "ast_hash": "854955aaec0a9d936823182a5b19cf89",
+    "semantic_hash": "854955aaec0a9d936823182a5b19cf89"
+  },
+  "scripts/release_local.py": {
+    "mtime": 1797891140.1076937,
+    "seen": 1798762068.6447425,
+    "ast_hash": "e70795cde3e44a37c5786c7bfa6fb343",
+    "semantic_hash": "e70795cde3e44a37c5786c7bfa6fb343"
+  },
+  "scripts/review.bench.ts": {
+    "mtime": 1798499367.5344024,
+    "seen": 1798762068.6447465,
+    "ast_hash": "915158396c4ed9d229414a23cd101e7c",
+    "semantic_hash": "915158396c4ed9d229414a23cd101e7c"
+  },
+  "scripts/vocabulary.bench.ts": {
+    "mtime": 1798499367.5354192,
+    "seen": 1798762068.64475,
+    "ast_hash": "8bd3d272f602c597564ed25c3149d7a0",
+    "semantic_hash": "8bd3d272f602c597564ed25c3149d7a0"
+  },
+  "src/App.vue": {
+    "mtime": 1797386236.543527,
+    "seen": 1798762068.6447542,
+    "ast_hash": "49528ae851da56eaae1868d031c5774f",
+    "semantic_hash": "49528ae851da56eaae1868d031c5774f"
+  },
+  "src/components/AppearanceControls.vue": {
+    "mtime": 1797992918.947258,
+    "seen": 1798762068.6447582,
+    "ast_hash": "7bad25483acf7f9001c05000a08fb02f",
+    "semantic_hash": "7bad25483acf7f9001c05000a08fb02f"
+  },
+  "src/components/DictionaryPanel.vue": {
+    "mtime": 1797880713.4621618,
+    "seen": 1798762068.644762,
+    "ast_hash": "ff95e35049a6a7ce11b532fe809ab90f",
+    "semantic_hash": "ff95e35049a6a7ce11b532fe809ab90f"
+  },
+  "src/components/HelloWorld.vue": {
+    "mtime": 1795882328.0815773,
+    "seen": 1798762068.6447659,
+    "ast_hash": "d69b4c33d55bb6c943a21e589ca5e272",
+    "semantic_hash": "d69b4c33d55bb6c943a21e589ca5e272"
+  },
+  "src/components/SaveVocabulary.vue": {
+    "mtime": 1797880735.3044555,
+    "seen": 1798762068.64477,
+    "ast_hash": "d5294e1350f1e7a251225774adb20b04",
+    "semantic_hash": "d5294e1350f1e7a251225774adb20b04"
+  },
+  "src/components/SubtitleOverlay.vue": {
+    "mtime": 1797998732.3071253,
+    "seen": 1798762068.6447737,
+    "ast_hash": "1ac40a8c1c91af2f108e89255c36723c",
+    "semantic_hash": "1ac40a8c1c91af2f108e89255c36723c"
+  },
+  "src/components/WordCue.vue": {
+    "mtime": 1797386137.4214587,
+    "seen": 1798762068.6447775,
+    "ast_hash": "b9dffd6752aae4673edaa0a655796278",
+    "semantic_hash": "b9dffd6752aae4673edaa0a655796278"
+  },
+  "src/components/subtitle-overlay.css": {
+    "mtime": 1797999656.3284943,
+    "seen": 1798762068.6447814,
+    "ast_hash": "84b96d82ff93ee9a10d8e60b5403f017",
+    "semantic_hash": "84b96d82ff93ee9a10d8e60b5403f017"
+  },
+  "src/main.ts": {
+    "mtime": 1795882327.767119,
+    "seen": 1798762068.6447854,
+    "ast_hash": "f5b4da06c8bb41e5e148c1f1869322d0",
+    "semantic_hash": "f5b4da06c8bb41e5e148c1f1869322d0"
+  },
+  "src/netflix-test.ts": {
+    "mtime": 1797225830.8407266,
+    "seen": 1798762068.644789,
+    "ast_hash": "4b0dc34fed52bfa0d8b86816286f2b86",
+    "semantic_hash": "4b0dc34fed52bfa0d8b86816286f2b86"
+  },
+  "src/overlay-test.ts": {
+    "mtime": 1797218859.7853909,
+    "seen": 1798762068.6447933,
+    "ast_hash": "b21ca7bab0a20c77b262d0fe1a31ecf3",
+    "semantic_hash": "b21ca7bab0a20c77b262d0fe1a31ecf3"
+  },
+  "src/preview/wordDictionary.ts": {
+    "mtime": 1797821263.9380286,
+    "seen": 1798762068.644797,
+    "ast_hash": "9c8d81c717175f6a0e0d507b7953ee05",
+    "semantic_hash": "9c8d81c717175f6a0e0d507b7953ee05"
+  },
+  "src/services/HTMLVideoAdapter.ts": {
+    "mtime": 1797387558.2051249,
+    "seen": 1798762068.6448014,
+    "ast_hash": "d107ba88c3e01947568a7484b0180797",
+    "semantic_hash": "d107ba88c3e01947568a7484b0180797"
+  },
+  "src/services/LocalCatalogSubtitleProvider.ts": {
+    "mtime": 1797221669.1656637,
+    "seen": 1798762068.6448054,
+    "ast_hash": "2472b5dcb041ea1e7d0d4e5f4bac88c6",
+    "semantic_hash": "2472b5dcb041ea1e7d0d4e5f4bac88c6"
+  },
+  "src/services/LocalSubtitleObservation.ts": {
+    "mtime": 1797228107.301183,
+    "seen": 1798762068.6448095,
+    "ast_hash": "e807fd9270e0d8f24aca3c2b36410ed4",
+    "semantic_hash": "e807fd9270e0d8f24aca3c2b36410ed4"
+  },
+  "src/services/NetflixSubtitleObservation.ts": {
+    "mtime": 1797309364.9741921,
+    "seen": 1798762068.6448138,
+    "ast_hash": "c035a42be570ce96e1e65ccd8b6e134f",
+    "semantic_hash": "c035a42be570ce96e1e65ccd8b6e134f"
+  },
+  "src/services/NetflixTtmlMetadata.ts": {
+    "mtime": 1797307254.3885167,
+    "seen": 1798762068.6448176,
+    "ast_hash": "cfc18feea8c78acc10ee35aa0f5208fa",
+    "semantic_hash": "cfc18feea8c78acc10ee35aa0f5208fa"
+  },
+  "src/services/ObserverDiagnostics.ts": {
+    "mtime": 1797305975.515423,
+    "seen": 1798762068.6448214,
+    "ast_hash": "b7a95e7d8bcdc54a509453257154ed7c",
+    "semantic_hash": "b7a95e7d8bcdc54a509453257154ed7c"
+  },
+  "src/services/PlatformAdapter.ts": {
+    "mtime": 1797228304.3541107,
+    "seen": 1798762068.6448255,
+    "ast_hash": "cb40d8fb4931c19b24d16722c238bd85",
+    "semantic_hash": "cb40d8fb4931c19b24d16722c238bd85"
+  },
+  "src/services/PlayerOverlayLifecycle.ts": {
+    "mtime": 1797386097.1790154,
+    "seen": 1798762068.6448295,
+    "ast_hash": "64d60c48780822be33ba322e9043ff47",
+    "semantic_hash": "64d60c48780822be33ba322e9043ff47"
+  },
+  "src/services/RegisteredSubtitleProvider.ts": {
+    "mtime": 1797887888.8105695,
+    "seen": 1798762068.6448333,
+    "ast_hash": "5f4a966aafc4d94d63371f3dea1bb255",
+    "semantic_hash": "5f4a966aafc4d94d63371f3dea1bb255"
+  },
+  "src/services/SubtitleObservation.ts": {
+    "mtime": 1797307235.4997132,
+    "seen": 1798762068.6448379,
+    "ast_hash": "fde70c9d3c44e75242893267c1498cbc",
+    "semantic_hash": "fde70c9d3c44e75242893267c1498cbc"
+  },
+  "src/services/SubtitleProvider.ts": {
+    "mtime": 1797223731.2437649,
+    "seen": 1798762068.6448452,
+    "ast_hash": "0b04cc9e88d2a16290a5a1ef67c94462",
+    "semantic_hash": "0b04cc9e88d2a16290a5a1ef67c94462"
+  },
+  "src/services/SubtitleRegistrationSession.ts": {
+    "mtime": 1797887888.812677,
+    "seen": 1798762068.6448498,
+    "ast_hash": "f6eeebea585b04c9bf4af8ccd4c2ea27",
+    "semantic_hash": "f6eeebea585b04c9bf4af8ccd4c2ea27"
+  },
+  "src/services/SubtitleSynchronizer.ts": {
+    "mtime": 1797217068.0911918,
+    "seen": 1798762068.6448536,
+    "ast_hash": "0e0651955c0e5b8b3a126c8e122278d5",
+    "semantic_hash": "0e0651955c0e5b8b3a126c8e122278d5"
+  },
+  "src/services/TTMLParser.ts": {
+    "mtime": 1797891140.0974321,
+    "seen": 1798762068.6448576,
+    "ast_hash": "a49aff19f28be9a46484a5267146c5d5",
+    "semantic_hash": "a49aff19f28be9a46484a5267146c5d5"
+  },
+  "src/services/appearance.ts": {
+    "mtime": 1797992917.9340708,
+    "seen": 1798762068.6448615,
+    "ast_hash": "d81c72a5d6f6167f73c2be77cf1d843f",
+    "semantic_hash": "d81c72a5d6f6167f73c2be77cf1d843f"
+  },
+  "src/services/backupDownload.ts": {
+    "mtime": 1798407156.0715885,
+    "seen": 1798762068.6448653,
+    "ast_hash": "022bd095a9883e128c31830331f64090",
+    "semantic_hash": "022bd095a9883e128c31830331f64090"
+  },
+  "src/services/backupExport.ts": {
+    "mtime": 1798499421.6335511,
+    "seen": 1798762068.6448696,
+    "ast_hash": "a7da76fec60ccc99691e628216ca7a95",
+    "semantic_hash": "a7da76fec60ccc99691e628216ca7a95"
+  },
+  "src/services/backupFormat.ts": {
+    "mtime": 1798499211.87166,
+    "seen": 1798762068.6448736,
+    "ast_hash": "ed4d7f9bdbff660c1e4a897904c978fa",
+    "semantic_hash": "ed4d7f9bdbff660c1e4a897904c978fa"
+  },
+  "src/services/backupInspect.ts": {
+    "mtime": 1798493882.3298612,
+    "seen": 1798762068.6448777,
+    "ast_hash": "6d1ff9e02c5de187f14d06328ca4ec0b",
+    "semantic_hash": "6d1ff9e02c5de187f14d06328ca4ec0b"
+  },
+  "src/services/backupJSON.ts": {
+    "mtime": 1798493886.603555,
+    "seen": 1798762068.6448815,
+    "ast_hash": "ac2d3585f9f866d4b854a86c901e3718",
+    "semantic_hash": "ac2d3585f9f866d4b854a86c901e3718"
+  },
+  "src/services/backupParse.ts": {
+    "mtime": 1798493937.9044256,
+    "seen": 1798762068.6448855,
+    "ast_hash": "e7f7562dd1130b2df4c31e90bc9724ae",
+    "semantic_hash": "e7f7562dd1130b2df4c31e90bc9724ae"
+  },
+  "src/services/backupPlanning.ts": {
+    "mtime": 1798514414.0592825,
+    "seen": 1798762068.6448894,
+    "ast_hash": "8ff71efa65c34d9d63c7df8d8175a585",
+    "semantic_hash": "8ff71efa65c34d9d63c7df8d8175a585"
+  },
+  "src/services/backupRecovery.ts": {
+    "mtime": 1798514416.6134057,
+    "seen": 1798762068.6448932,
+    "ast_hash": "535b55af66fc477affe70481a297f822",
+    "semantic_hash": "535b55af66fc477affe70481a297f822"
+  },
+  "src/services/captionFit.ts": {
+    "mtime": 1797375542.442155,
+    "seen": 1798762068.644897,
+    "ast_hash": "208fa313968dddfda912a65f4f58c0cc",
+    "semantic_hash": "208fa313968dddfda912a65f4f58c0cc"
+  },
+  "src/services/dictionaryStore.ts": {
+    "mtime": 1797989823.445887,
+    "seen": 1798762068.6449008,
+    "ast_hash": "117f5a9c67466ce942791fed3e246265",
+    "semantic_hash": "117f5a9c67466ce942791fed3e246265"
+  },
+  "src/services/installedDictionary.ts": {
+    "mtime": 1798499232.111012,
+    "seen": 1798762068.6449046,
+    "ast_hash": "0b3a0523a2e9e710534e11595048679e",
+    "semantic_hash": "0b3a0523a2e9e710534e11595048679e"
+  },
+  "src/services/interaction.ts": {
+    "mtime": 1797386071.7844398,
+    "seen": 1798762068.644909,
+    "ast_hash": "fc93fdc8df66a6d8c3d777a5cfcd32da",
+    "semantic_hash": "fc93fdc8df66a6d8c3d777a5cfcd32da"
+  },
+  "src/services/optionsAccess.ts": {
+    "mtime": 1797998692.8206685,
+    "seen": 1798762068.6449127,
+    "ast_hash": "bb172720850448e7df4ebd4254af5277",
+    "semantic_hash": "bb172720850448e7df4ebd4254af5277"
+  },
+  "src/services/optionsSections.ts": {
+    "mtime": 1798513042.067045,
+    "seen": 1798762068.6449168,
+    "ast_hash": "a34a65134d2877886aed57795766ba39",
+    "semantic_hash": "a34a65134d2877886aed57795766ba39"
+  },
+  "src/services/overlayShortcuts.ts": {
+    "mtime": 1797387464.8301475,
+    "seen": 1798762068.6449206,
+    "ast_hash": "15229abed2475031558e4ac6961ef37b",
+    "semantic_hash": "15229abed2475031558e4ac6961ef37b"
+  },
+  "src/services/popoverGeometry.ts": {
+    "mtime": 1797821221.362428,
+    "seen": 1798762068.6449244,
+    "ast_hash": "4df660b10c48b68815d4040eccdea12c",
+    "semantic_hash": "4df660b10c48b68815d4040eccdea12c"
+  },
+  "src/services/review.ts": {
+    "mtime": 1798499211.862103,
+    "seen": 1798762068.6449282,
+    "ast_hash": "b69d72681d4c936e529aa4f8eb1ac0fc",
+    "semantic_hash": "b69d72681d4c936e529aa4f8eb1ac0fc"
+  },
+  "src/services/reviewState.ts": {
+    "mtime": 1797884974.7359338,
+    "seen": 1798762068.644932,
+    "ast_hash": "c147e0b3f1856b3bd69628ae149c4b45",
+    "semantic_hash": "c147e0b3f1856b3bd69628ae149c4b45"
+  },
+  "src/services/useControlPosition.ts": {
+    "mtime": 1797993152.6901064,
+    "seen": 1798762068.644936,
+    "ast_hash": "339333f0792b2487f109d55c4a8b58f5",
+    "semantic_hash": "339333f0792b2487f109d55c4a8b58f5"
+  },
+  "src/services/useLocalSubtitleTracks.ts": {
+    "mtime": 1797887888.808574,
+    "seen": 1798762068.6449404,
+    "ast_hash": "620300f8b1510a68507ac1764c516662",
+    "semantic_hash": "620300f8b1510a68507ac1764c516662"
+  },
+  "src/services/usePopover.ts": {
+    "mtime": 1797999071.714824,
+    "seen": 1798762068.6449442,
+    "ast_hash": "d056e8a90336ecfa1bbeb0fd67ce92b8",
+    "semantic_hash": "d056e8a90336ecfa1bbeb0fd67ce92b8"
+  },
+  "src/services/vocabulary.ts": {
+    "mtime": 1797887888.81467,
+    "seen": 1798762068.6449482,
+    "ast_hash": "4ca97fd4a17f85d83ada5232b9e68a97",
+    "semantic_hash": "4ca97fd4a17f85d83ada5232b9e68a97"
+  },
+  "src/services/vocabularyRequest.ts": {
+    "mtime": 1798499232.108022,
+    "seen": 1798762068.644952,
+    "ast_hash": "ea5318ae7c95f770035211c2da0227da",
+    "semantic_hash": "ea5318ae7c95f770035211c2da0227da"
+  },
+  "src/services/vocabularyStore.ts": {
+    "mtime": 1798499484.687019,
+    "seen": 1798762068.6449559,
+    "ast_hash": "3a2711d5fa959965811c1f5a9cd77ea7",
+    "semantic_hash": "3a2711d5fa959965811c1f5a9cd77ea7"
+  },
+  "src/services/wordLookup.ts": {
+    "mtime": 1797880703.5663126,
+    "seen": 1798762068.6449597,
+    "ast_hash": "976a7a16d89679d3266e801f0f739d3a",
+    "semantic_hash": "976a7a16d89679d3266e801f0f739d3a"
+  },
+  "src/services/wordSegments.ts": {
+    "mtime": 1797891140.0920005,
+    "seen": 1798762068.6449635,
+    "ast_hash": "393f521182d56eb375aaa4d9afdaefdc",
+    "semantic_hash": "393f521182d56eb375aaa4d9afdaefdc"
+  },
+  "src/style.css": {
+    "mtime": 1797386240.7892654,
+    "seen": 1798762068.644968,
+    "ast_hash": "4f2c6c80bd97b307ac85e4fdec2e3ade",
+    "semantic_hash": "4f2c6c80bd97b307ac85e4fdec2e3ade"
+  },
+  "src/types/subtitles.ts": {
+    "mtime": 1797217012.2384913,
+    "seen": 1798762068.644972,
+    "ast_hash": "50bfe508f1c2a8cf6bfe25180975d21c",
+    "semantic_hash": "50bfe508f1c2a8cf6bfe25180975d21c"
+  },
+  "src/ui-tokens.css": {
+    "mtime": 1797998691.5958252,
+    "seen": 1798762068.6449761,
+    "ast_hash": "89f716fd3b31245f7cfd56bd13e5d85d",
+    "semantic_hash": "89f716fd3b31245f7cfd56bd13e5d85d"
+  },
+  "tests/appearance.test.ts": {
+    "mtime": 1797374493.2337084,
+    "seen": 1798762068.6449802,
+    "ast_hash": "c89a1d5fdd3c94d1d27e8706f902f77d",
+    "semantic_hash": "c89a1d5fdd3c94d1d27e8706f902f77d"
+  },
+  "tests/backupDownload.test.ts": {
+    "mtime": 1798407326.6418214,
+    "seen": 1798762068.644984,
+    "ast_hash": "2ef69df6b727a6dd20bbc56b7d3adbe9",
+    "semantic_hash": "2ef69df6b727a6dd20bbc56b7d3adbe9"
+  },
+  "tests/backupExecution.test.ts": {
+    "mtime": 1798499852.7946935,
+    "seen": 1798762068.6449878,
+    "ast_hash": "932b5a3bf6275a48dc8d1868c1ca6e6d",
+    "semantic_hash": "932b5a3bf6275a48dc8d1868c1ca6e6d"
+  },
+  "tests/backupExport.test.ts": {
+    "mtime": 1798499356.6280808,
+    "seen": 1798762068.6449914,
+    "ast_hash": "2dee07b26dd83db2612875abc714d04d",
+    "semantic_hash": "2dee07b26dd83db2612875abc714d04d"
+  },
+  "tests/backupFixtures.ts": {
+    "mtime": 1798404568.7446477,
+    "seen": 1798762068.6449952,
+    "ast_hash": "fcaff84ffe62dc120704098d4d360e39",
+    "semantic_hash": "fcaff84ffe62dc120704098d4d360e39"
+  },
+  "tests/backupFormat.test.ts": {
+    "mtime": 1798515374.6340988,
+    "seen": 1798762068.6449993,
+    "ast_hash": "1c965085fb8d1dcb2918ff5da2f6e8f4",
+    "semantic_hash": "1c965085fb8d1dcb2918ff5da2f6e8f4"
+  },
+  "tests/backupInspect.test.ts": {
+    "mtime": 1798494196.9901366,
+    "seen": 1798762068.645003,
+    "ast_hash": "239611274565f441b209a4a1b91aaab4",
+    "semantic_hash": "239611274565f441b209a4a1b91aaab4"
+  },
+  "tests/backupParse.test.ts": {
+    "mtime": 1798493980.5595827,
+    "seen": 1798762068.645007,
+    "ast_hash": "977b3147d80edeb0f964c47d48633db0",
+    "semantic_hash": "977b3147d80edeb0f964c47d48633db0"
+  },
+  "tests/backupRecovery.test.ts": {
+    "mtime": 1798515374.6415484,
+    "seen": 1798762068.6450107,
+    "ast_hash": "879d453c2f9e1afb2ccd7eb7e1ba71b4",
+    "semantic_hash": "879d453c2f9e1afb2ccd7eb7e1ba71b4"
+  },
+  "tests/backupUI.test.js": {
+    "mtime": 1798515374.6300104,
+    "seen": 1798762068.6450145,
+    "ast_hash": "9adecfe32f6a7da52e78902bb80a6229",
+    "semantic_hash": "9adecfe32f6a7da52e78902bb80a6229"
+  },
+  "tests/controlPosition.test.js": {
+    "mtime": 1797999657.6068082,
+    "seen": 1798762068.6450183,
+    "ast_hash": "0f4691b391d57c79cd35c79d4fe11ca9",
+    "semantic_hash": "0f4691b391d57c79cd35c79d4fe11ca9"
+  },
+  "tests/dictionaryCoverage.test.ts": {
+    "mtime": 1798664740.3166258,
+    "seen": 1798762068.6450222,
+    "ast_hash": "4362724f9b0fb6f4c6e915f2fd1fc922",
+    "semantic_hash": "4362724f9b0fb6f4c6e915f2fd1fc922"
+  },
+  "tests/dictionaryManagement.test.js": {
+    "mtime": 1797993079.4178104,
+    "seen": 1798762068.645026,
+    "ast_hash": "839ca8898e584539696a431f6cb2b138",
+    "semantic_hash": "839ca8898e584539696a431f6cb2b138"
+  },
+  "tests/german.test.js": {
+    "mtime": 1797878403.219131,
+    "seen": 1798762068.6450303,
+    "ast_hash": "3752afa3ddaf41b615784c50d93917a1",
+    "semantic_hash": "3752afa3ddaf41b615784c50d93917a1"
+  },
+  "tests/installedDictionary.test.ts": {
+    "mtime": 1797817278.390595,
+    "seen": 1798762068.6450338,
+    "ast_hash": "7f87ee6b4fc51c2735ed40d79110bb21",
+    "semantic_hash": "7f87ee6b4fc51c2735ed40d79110bb21"
+  },
+  "tests/interactive-subtitles.test.ts": {
+    "mtime": 1797999072.8032,
+    "seen": 1798762068.645038,
+    "ast_hash": "736d6af39ce2189663a214a645c6b80b",
+    "semantic_hash": "736d6af39ce2189663a214a645c6b80b"
+  },
+  "tests/learningMigration.test.ts": {
+    "mtime": 1798515374.6456559,
+    "seen": 1798762068.645042,
+    "ast_hash": "2d82ea09bf5fabb0ef90e5e0bfcdde4a",
+    "semantic_hash": "2d82ea09bf5fabb0ef90e5e0bfcdde4a"
+  },
+  "tests/netflix-observation.test.ts": {
+    "mtime": 1797309366.114126,
+    "seen": 1798762068.6450455,
+    "ast_hash": "05fb44b52956141d321dca0248cdd2c2",
+    "semantic_hash": "05fb44b52956141d321dca0248cdd2c2"
+  },
+  "tests/netflix-ttml-metadata.test.ts": {
+    "mtime": 1797307707.3810966,
+    "seen": 1798762068.6450493,
+    "ast_hash": "4b101892a66389b3e75a12dc6acd0de9",
+    "semantic_hash": "4b101892a66389b3e75a12dc6acd0de9"
+  },
+  "tests/observer-diagnostics.test.ts": {
+    "mtime": 1797307985.570613,
+    "seen": 1798762068.6450531,
+    "ast_hash": "77171031a54f7739a5b7b09080c625f8",
+    "semantic_hash": "77171031a54f7739a5b7b09080c625f8"
+  },
+  "tests/optionsAccess.test.js": {
+    "mtime": 1797998956.131642,
+    "seen": 1798762068.645057,
+    "ast_hash": "204cf331ce83ce6506ffcf4477a5db2a",
+    "semantic_hash": "204cf331ce83ce6506ffcf4477a5db2a"
+  },
+  "tests/optionsShell.test.js": {
+    "mtime": 1798513042.067045,
+    "seen": 1798762068.6450608,
+    "ast_hash": "fc6161b2aef4b66d1e5634a8ce38176f",
+    "semantic_hash": "fc6161b2aef4b66d1e5634a8ce38176f"
+  },
+  "tests/overlay-customization.test.ts": {
+    "mtime": 1797375542.8639922,
+    "seen": 1798762068.6450646,
+    "ast_hash": "a3155c7dff8b09e3aea501cca0f1a8cc",
+    "semantic_hash": "a3155c7dff8b09e3aea501cca0f1a8cc"
+  },
+  "tests/pack-security.test.js": {
+    "mtime": 1798499278.2932768,
+    "seen": 1798762068.645069,
+    "ast_hash": "4eecfd61ccc736bda9a9172fc52eb53f",
+    "semantic_hash": "4eecfd61ccc736bda9a9172fc52eb53f"
+  },
+  "tests/personal-security.test.js": {
+    "mtime": 1798499278.383252,
+    "seen": 1798762068.6450727,
+    "ast_hash": "1da1c87594cd4ee1d7386a8206efc478",
+    "semantic_hash": "1da1c87594cd4ee1d7386a8206efc478"
+  },
+  "tests/platform-lifecycle.test.ts": {
+    "mtime": 1797229801.4325132,
+    "seen": 1798762068.6450768,
+    "ast_hash": "b722e47bd998620014e37ad2261ec9f6",
+    "semantic_hash": "b722e47bd998620014e37ad2261ec9f6"
+  },
+  "tests/popover.test.ts": {
+    "mtime": 1797821289.5470557,
+    "seen": 1798762068.6450808,
+    "ast_hash": "72fe2f27dc59e2edc56b8307cdbb2854",
+    "semantic_hash": "72fe2f27dc59e2edc56b8307cdbb2854"
+  },
+  "tests/release-inputs.test.ts": {
+    "mtime": 1797887911.397965,
+    "seen": 1798762068.6450846,
+    "ast_hash": "0c2a9fb92ce73321532f09623fcf17e9",
+    "semantic_hash": "0c2a9fb92ce73321532f09623fcf17e9"
+  },
+  "tests/review.test.ts": {
+    "mtime": 1798499278.283656,
+    "seen": 1798762068.6450887,
+    "ast_hash": "0936c90b7ea72d44248db157f72c3c43",
+    "semantic_hash": "0936c90b7ea72d44248db157f72c3c43"
+  },
+  "tests/reviewLifecycle.test.ts": {
+    "mtime": 1798499278.2882464,
+    "seen": 1798762068.6450927,
+    "ast_hash": "622e6f808f90438ba18e2c604e0d30d3",
+    "semantic_hash": "622e6f808f90438ba18e2c604e0d30d3"
+  },
+  "tests/reviewUI.test.ts": {
+    "mtime": 1798499356.6290941,
+    "seen": 1798762068.645097,
+    "ast_hash": "78942d9dad1af570a59bb101a7555412",
+    "semantic_hash": "78942d9dad1af570a59bb101a7555412"
+  },
+  "tests/subtitle-observation.test.ts": {
+    "mtime": 1797229795.0025785,
+    "seen": 1798762068.6451013,
+    "ast_hash": "77e90fd721de2fd2b4ec396c3b6f9eda",
+    "semantic_hash": "77e90fd721de2fd2b4ec396c3b6f9eda"
+  },
+  "tests/subtitle-overlay.test.ts": {
+    "mtime": 1797220484.544336,
+    "seen": 1798762068.6451054,
+    "ast_hash": "af6807240e991d041fcd9a3948072360",
+    "semantic_hash": "af6807240e991d041fcd9a3948072360"
+  },
+  "tests/subtitle-provider.test.ts": {
+    "mtime": 1797222206.3228533,
+    "seen": 1798762068.6451092,
+    "ast_hash": "dae9bbf115ee50760787c8eeac954fe9",
+    "semantic_hash": "dae9bbf115ee50760787c8eeac954fe9"
+  },
+  "tests/subtitle-registration-session.test.ts": {
+    "mtime": 1797229783.9156916,
+    "seen": 1798762068.645113,
+    "ast_hash": "41e9d7187817c4e0c808091583c6a765",
+    "semantic_hash": "41e9d7187817c4e0c808091583c6a765"
+  },
+  "tests/subtitles.test.ts": {
+    "mtime": 1797217668.8461673,
+    "seen": 1798762068.645117,
+    "ast_hash": "eeb563246314c205a63cdce5d482583e",
+    "semantic_hash": "eeb563246314c205a63cdce5d482583e"
+  },
+  "tests/video-overlay.test.ts": {
+    "mtime": 1797218897.8096988,
+    "seen": 1798762068.645121,
+    "ast_hash": "32cda8907bb89f62129015a681de2d11",
+    "semantic_hash": "32cda8907bb89f62129015a681de2d11"
+  },
+  "tests/vocabulary.test.ts": {
+    "mtime": 1798499852.736729,
+    "seen": 1798762068.6451247,
+    "ast_hash": "c8a515a9beff7641d9fb315eb3b6c004",
+    "semantic_hash": "c8a515a9beff7641d9fb315eb3b6c004"
+  },
+  "tests/vocabularyPacks.test.js": {
+    "mtime": 1798499278.3343751,
+    "seen": 1798762068.6451287,
+    "ast_hash": "ecc965eb59375e89f725d47a151d7452",
+    "semantic_hash": "ecc965eb59375e89f725d47a151d7452"
+  },
+  "tests/vocabularyUI.test.ts": {
+    "mtime": 1798499852.7399943,
+    "seen": 1798762068.6451323,
+    "ast_hash": "6b86220033c0194fc8f57363b792924a",
+    "semantic_hash": "6b86220033c0194fc8f57363b792924a"
+  },
+  "tests/word-segments.test.ts": {
+    "mtime": 1797386375.0112085,
+    "seen": 1798762068.6451364,
+    "ast_hash": "881afb1d5fc636c8c6439ef4e94432d3",
+    "semantic_hash": "881afb1d5fc636c8c6439ef4e94432d3"
+  },
+  "tsconfig.json": {
+    "mtime": 1797303567.5700023,
+    "seen": 1798762068.6451402,
+    "ast_hash": "9b263251af7b2e37817cd6c76e931897",
+    "semantic_hash": "9b263251af7b2e37817cd6c76e931897"
+  },
+  "vite.config.js": {
+    "mtime": 1795882327.777117,
+    "seen": 1798762068.645144,
+    "ast_hash": "9a3003142e496b57f13cb8e23a40a89d",
+    "semantic_hash": "9a3003142e496b57f13cb8e23a40a89d"
+  },
+  "vitest.config.ts": {
+    "mtime": 1797218943.6384614,
+    "seen": 1798762068.6451485,
+    "ast_hash": "3d9396830cdecaeb7f5af67f04f5f37e",
+    "semantic_hash": "3d9396830cdecaeb7f5af67f04f5f37e"
+  },
+  "wxt.config.ts": {
+    "mtime": 1797374192.4963224,
+    "seen": 1798762068.645152,
+    "ast_hash": "ac9a0d58d710c455e19c213b1b755452",
+    "semantic_hash": "ac9a0d58d710c455e19c213b1b755452"
+  },
+  "wxt.netflix.config.ts": {
+    "mtime": 1797374193.6628094,
+    "seen": 1798762068.645156,
+    "ast_hash": "5df6f379c562f6fb4bed53abd6a3e615",
+    "semantic_hash": "5df6f379c562f6fb4bed53abd6a3e615"
+  },
+  "AGENTS.md": {
+    "mtime": 1797878008.2427406,
+    "seen": 1798762068.64516,
+    "ast_hash": "cdf66ecfaf75b24a5aa87005ebce2e9e",
+    "semantic_hash": "cdf66ecfaf75b24a5aa87005ebce2e9e"
+  },
+  "README.md": {
+    "mtime": 1798748928.8141172,
+    "seen": 1798762068.6451638,
+    "ast_hash": "391bb62c5b1f40e3adc26649272b51b2",
+    "semantic_hash": "391bb62c5b1f40e3adc26649272b51b2"
+  },
+  "Repository_Review_and_Security_Assurance.md": {
+    "mtime": 1797893343.905309,
+    "seen": 1798762068.645168,
+    "ast_hash": "0701158c0335378f4e63fd739fda5304",
+    "semantic_hash": "0701158c0335378f4e63fd739fda5304"
+  },
+  "docs/backup-format-v1.md": {
+    "mtime": 1798499675.0566235,
+    "seen": 1798762068.6451716,
+    "ast_hash": "e2cce44bd79a76f9a95d2dfc4cd3d6d1",
+    "semantic_hash": "e2cce44bd79a76f9a95d2dfc4cd3d6d1"
+  },
+  "docs/licensing-proposal/README.md": {
+    "mtime": 1797893732.870339,
+    "seen": 1798762068.6451755,
+    "ast_hash": "9219efc723e743a6062946155b339cca",
+    "semantic_hash": "9219efc723e743a6062946155b339cca"
+  },
+  "docs/m12.5-german.md": {
+    "mtime": 1797881144.8789332,
+    "seen": 1798762068.6451879,
+    "ast_hash": "966fdaae0367b2c6be41f71611842c9a",
+    "semantic_hash": "966fdaae0367b2c6be41f71611842c9a"
+  },
+  "docs/milestone-10.md": {
+    "mtime": 1797378650.6111612,
+    "seen": 1798762068.6451921,
+    "ast_hash": "3570acf0a2b3ed3a9a0f50f69e88e418",
+    "semantic_hash": "3570acf0a2b3ed3a9a0f50f69e88e418"
+  },
+  "docs/milestone-12.1.md": {
+    "mtime": 1797382638.822208,
+    "seen": 1798762068.645196,
+    "ast_hash": "21bed13f06a49eaeebcb1096d14936e9",
+    "semantic_hash": "21bed13f06a49eaeebcb1096d14936e9"
+  },
+  "docs/milestone-12.2.md": {
+    "mtime": 1797389287.7199502,
+    "seen": 1798762068.6451998,
+    "ast_hash": "0e87c0fecbccf39912e16afdd072bbc5",
+    "semantic_hash": "0e87c0fecbccf39912e16afdd072bbc5"
+  },
+  "docs/milestone-12.3-acceptance.md": {
+    "mtime": 1797821438.8627982,
+    "seen": 1798762068.6452038,
+    "ast_hash": "75b2232232416db8ce551c5c640b5b84",
+    "semantic_hash": "75b2232232416db8ce551c5c640b5b84"
+  },
+  "docs/milestone-12.3.md": {
+    "mtime": 1797821439.9016516,
+    "seen": 1798762068.6452076,
+    "ast_hash": "0c1038fa04c427b995776d12d572c542",
+    "semantic_hash": "0c1038fa04c427b995776d12d572c542"
+  },
+  "docs/milestone-12.4-acceptance.md": {
+    "mtime": 1797834988.094009,
+    "seen": 1798762068.6452115,
+    "ast_hash": "6259dbf56e2773f21920b9b6077cb7e0",
+    "semantic_hash": "6259dbf56e2773f21920b9b6077cb7e0"
+  },
+  "docs/milestone-12.4.md": {
+    "mtime": 1797834988.0913546,
+    "seen": 1798762068.645215,
+    "ast_hash": "a5516da3905833113f46f4c7967191e8",
+    "semantic_hash": "a5516da3905833113f46f4c7967191e8"
+  },
+  "docs/milestone-12.5-acceptance.md": {
+    "mtime": 1797881144.8789332,
+    "seen": 1798762068.6452188,
+    "ast_hash": "f17ab5c80aeff38c14cdf689fcc3e3bc",
+    "semantic_hash": "f17ab5c80aeff38c14cdf689fcc3e3bc"
+  },
+  "docs/milestone-12.5.md": {
+    "mtime": 1797885373.203237,
+    "seen": 1798762068.645223,
+    "ast_hash": "fdbf407210d6acc1a3b1c624f66bb89e",
+    "semantic_hash": "fdbf407210d6acc1a3b1c624f66bb89e"
+  },
+  "docs/milestone-13-acceptance.md": {
+    "mtime": 1797885366.4997237,
+    "seen": 1798762068.6452265,
+    "ast_hash": "efc1a371cb5663b5f14bd4e68da986d0",
+    "semantic_hash": "efc1a371cb5663b5f14bd4e68da986d0"
+  },
+  "docs/milestone-13.md": {
+    "mtime": 1797885369.437054,
+    "seen": 1798762068.6452303,
+    "ast_hash": "d6cb1701e2c7361fb0aa6323aa3850df",
+    "semantic_hash": "d6cb1701e2c7361fb0aa6323aa3850df"
+  },
+  "docs/milestone-14-acceptance.md": {
+    "mtime": 1797887808.076055,
+    "seen": 1798762068.645234,
+    "ast_hash": "baede54aca7f178edf19a9f2f2c2499f",
+    "semantic_hash": "baede54aca7f178edf19a9f2f2c2499f"
+  },
+  "docs/milestone-14.md": {
+    "mtime": 1797887808.0726178,
+    "seen": 1798762068.645238,
+    "ast_hash": "1423e2b6d44e1a43cac6499f7d1cd958",
+    "semantic_hash": "1423e2b6d44e1a43cac6499f7d1cd958"
+  },
+  "docs/milestone-16-acceptance.md": {
+    "mtime": 1797893732.8784926,
+    "seen": 1798762068.6452417,
+    "ast_hash": "9fef5d7f67ccdd889177e007904af068",
+    "semantic_hash": "9fef5d7f67ccdd889177e007904af068"
+  },
+  "docs/milestone-16.md": {
+    "mtime": 1797899083.2361288,
+    "seen": 1798762068.6452458,
+    "ast_hash": "3e7980f9b36b5559c3cf5fab0d8b3370",
+    "semantic_hash": "3e7980f9b36b5559c3cf5fab0d8b3370"
+  },
+  "docs/milestone-17-acceptance.md": {
+    "mtime": 1797993246.894205,
+    "seen": 1798762068.6452496,
+    "ast_hash": "f3b1ec753a760fbf297d95c9a0f7fee4",
+    "semantic_hash": "f3b1ec753a760fbf297d95c9a0f7fee4"
+  },
+  "docs/milestone-17.1-acceptance.md": {
+    "mtime": 1797993308.504288,
+    "seen": 1798762068.6452534,
+    "ast_hash": "528b374836320b5f2ca51b501bc7ba63",
+    "semantic_hash": "528b374836320b5f2ca51b501bc7ba63"
+  },
+  "docs/milestone-17.1.md": {
+    "mtime": 1797996713.0149732,
+    "seen": 1798762068.6452572,
+    "ast_hash": "f9deff2dd0ba1e6ca02d39164b0afcaf",
+    "semantic_hash": "f9deff2dd0ba1e6ca02d39164b0afcaf"
+  },
+  "docs/milestone-17.2-acceptance.md": {
+    "mtime": 1797996676.5816119,
+    "seen": 1798762068.645261,
+    "ast_hash": "80e0a0dd3d4e9a31f18a14b7e8808afd",
+    "semantic_hash": "80e0a0dd3d4e9a31f18a14b7e8808afd"
+  },
+  "docs/milestone-17.2.md": {
+    "mtime": 1797996815.3827279,
+    "seen": 1798762068.6452649,
+    "ast_hash": "2a1113615826c567302dc0393c99a363",
+    "semantic_hash": "2a1113615826c567302dc0393c99a363"
+  },
+  "docs/milestone-17.4-acceptance.md": {
+    "mtime": 1797999695.6203475,
+    "seen": 1798762068.6452687,
+    "ast_hash": "ccf1a086f57300543993989b40ef3268",
+    "semantic_hash": "ccf1a086f57300543993989b40ef3268"
+  },
+  "docs/milestone-17.4.md": {
+    "mtime": 1797999214.5836122,
+    "seen": 1798762068.6452725,
+    "ast_hash": "393d6b2e7c7da72fb3a40d378e023137",
+    "semantic_hash": "393d6b2e7c7da72fb3a40d378e023137"
+  },
+  "docs/milestone-17.md": {
+    "mtime": 1797996708.520585,
+    "seen": 1798762068.6452763,
+    "ast_hash": "d25dd6d6bd6ce095e6dfd5101d49bb1d",
+    "semantic_hash": "d25dd6d6bd6ce095e6dfd5101d49bb1d"
+  },
+  "docs/milestone-18.1-acceptance.md": {
+    "mtime": 1798341755.6212344,
+    "seen": 1798762068.64528,
+    "ast_hash": "a351f9143a46e04c023c54eba2b75cef",
+    "semantic_hash": "a351f9143a46e04c023c54eba2b75cef"
+  },
+  "docs/milestone-18.1.md": {
+    "mtime": 1798341755.6251578,
+    "seen": 1798762068.645284,
+    "ast_hash": "1eda7be75175720b9bcf93906caa53ab",
+    "semantic_hash": "1eda7be75175720b9bcf93906caa53ab"
+  },
+  "docs/milestone-18.2-acceptance.md": {
+    "mtime": 1798342772.506825,
+    "seen": 1798762068.6452878,
+    "ast_hash": "9b825c09dc84e98d460b19ff9bdc906a",
+    "semantic_hash": "9b825c09dc84e98d460b19ff9bdc906a"
+  },
+  "docs/milestone-18.2.md": {
+    "mtime": 1798342772.0770304,
+    "seen": 1798762068.6452916,
+    "ast_hash": "aaa5bd07e58630e9c2e7d8569250860b",
+    "semantic_hash": "aaa5bd07e58630e9c2e7d8569250860b"
+  },
+  "docs/milestone-18.3-acceptance.md": {
+    "mtime": 1798399918.760697,
+    "seen": 1798762068.6452956,
+    "ast_hash": "cee3c6a0529472d5709e99c52f1b1770",
+    "semantic_hash": "cee3c6a0529472d5709e99c52f1b1770"
+  },
+  "docs/milestone-18.3.md": {
+    "mtime": 1798399916.340464,
+    "seen": 1798762068.6452992,
+    "ast_hash": "e1e53ecd8b7c5c033ff65ed76e2cfb99",
+    "semantic_hash": "e1e53ecd8b7c5c033ff65ed76e2cfb99"
+  },
+  "docs/milestone-18.4-acceptance.md": {
+    "mtime": 1798401008.2846942,
+    "seen": 1798762068.6453032,
+    "ast_hash": "40415de54e12d4b69cb3f60e538c3401",
+    "semantic_hash": "40415de54e12d4b69cb3f60e538c3401"
+  },
+  "docs/milestone-18.4.md": {
+    "mtime": 1798401007.2727463,
+    "seen": 1798762068.645307,
+    "ast_hash": "d8d953a99ead289b4b5eedc3d0e0332c",
+    "semantic_hash": "d8d953a99ead289b4b5eedc3d0e0332c"
+  },
+  "docs/milestone-18.5-acceptance.md": {
+    "mtime": 1798404394.1913335,
+    "seen": 1798762068.6453109,
+    "ast_hash": "f89f1e98511d04166387281d6a62e5dd",
+    "semantic_hash": "f89f1e98511d04166387281d6a62e5dd"
+  },
+  "docs/milestone-18.5.md": {
+    "mtime": 1798404393.0940857,
+    "seen": 1798762068.645315,
+    "ast_hash": "edef3bf037d21c6f27824b8b08f7842d",
+    "semantic_hash": "edef3bf037d21c6f27824b8b08f7842d"
+  },
+  "docs/milestone-18.md": {
+    "mtime": 1798404395.2598808,
+    "seen": 1798762068.645319,
+    "ast_hash": "f0ced51ed6a28ac60389b551a737b7aa",
+    "semantic_hash": "f0ced51ed6a28ac60389b551a737b7aa"
+  },
+  "docs/milestone-19.1-acceptance.md": {
+    "mtime": 1798407118.665564,
+    "seen": 1798762068.6453226,
+    "ast_hash": "2b56f68ae0c01233febb93ae17837649",
+    "semantic_hash": "2b56f68ae0c01233febb93ae17837649"
+  },
+  "docs/milestone-19.1.md": {
+    "mtime": 1798514586.577205,
+    "seen": 1798762068.6453264,
+    "ast_hash": "e9e565033e868a9e102115c7b73a7cee",
+    "semantic_hash": "e9e565033e868a9e102115c7b73a7cee"
+  },
+  "docs/milestone-19.2-acceptance.md": {
+    "mtime": 1798493943.8410034,
+    "seen": 1798762068.6453302,
+    "ast_hash": "d6d2b0e4ac43afb1b45109754135e292",
+    "semantic_hash": "d6d2b0e4ac43afb1b45109754135e292"
+  },
+  "docs/milestone-19.2.md": {
+    "mtime": 1798493940.7867076,
+    "seen": 1798762068.6453338,
+    "ast_hash": "23dd0004f34fe3aa6e98da70214a64d7",
+    "semantic_hash": "23dd0004f34fe3aa6e98da70214a64d7"
+  },
+  "docs/milestone-19.3-acceptance.md": {
+    "mtime": 1798497501.5963018,
+    "seen": 1798762068.6453376,
+    "ast_hash": "8a63494ccb9105627f0bd28aeb18e79a",
+    "semantic_hash": "8a63494ccb9105627f0bd28aeb18e79a"
+  },
+  "docs/milestone-19.3.md": {
+    "mtime": 1798514586.577205,
+    "seen": 1798762068.6453414,
+    "ast_hash": "869d2b5f5a55cfbcc470c3bba313fe31",
+    "semantic_hash": "869d2b5f5a55cfbcc470c3bba313fe31"
+  },
+  "docs/milestone-19.4-acceptance.md": {
+    "mtime": 1798514586.577205,
+    "seen": 1798762068.6453452,
+    "ast_hash": "081445c74dc147ac20120d7f55b3be79",
+    "semantic_hash": "081445c74dc147ac20120d7f55b3be79"
+  },
+  "docs/milestone-19.4.md": {
+    "mtime": 1798514586.5610905,
+    "seen": 1798762068.645349,
+    "ast_hash": "a4035714d5adaf30da554ab34e9447d9",
+    "semantic_hash": "a4035714d5adaf30da554ab34e9447d9"
+  },
+  "docs/milestone-19.5-acceptance.md": {
+    "mtime": 1798566202.419804,
+    "seen": 1798762068.645353,
+    "ast_hash": "740f41f65724e565f9eb92aec16b8627",
+    "semantic_hash": "740f41f65724e565f9eb92aec16b8627"
+  },
+  "docs/milestone-19.5.md": {
+    "mtime": 1798566202.4172745,
+    "seen": 1798762068.6453567,
+    "ast_hash": "fc67e85a43f56d2d7b1c29902740d2c2",
+    "semantic_hash": "fc67e85a43f56d2d7b1c29902740d2c2"
+  },
+  "docs/milestone-19.6-acceptance.md": {
+    "mtime": 1798748928.8303173,
+    "seen": 1798762068.6453605,
+    "ast_hash": "ad25d24cf401270043f7ce40bf144b5c",
+    "semantic_hash": "ad25d24cf401270043f7ce40bf144b5c"
+  },
+  "docs/milestone-19.6.md": {
+    "mtime": 1798748928.8141172,
+    "seen": 1798762068.645364,
+    "ast_hash": "22e86cbcbc9b7af73bacdb6244ac3eed",
+    "semantic_hash": "22e86cbcbc9b7af73bacdb6244ac3eed"
+  },
+  "docs/milestone-20.1-acceptance.md": {
+    "mtime": 1798600580.0281293,
+    "seen": 1798762068.6453679,
+    "ast_hash": "faf9f8de28dc9f8e9116eff89c28cead",
+    "semantic_hash": "faf9f8de28dc9f8e9116eff89c28cead"
+  },
+  "docs/milestone-20.1.md": {
+    "mtime": 1798600579.980603,
+    "seen": 1798762068.6453714,
+    "ast_hash": "2b4b33593eff4a0f7bb9bc8bef3a3fdb",
+    "semantic_hash": "2b4b33593eff4a0f7bb9bc8bef3a3fdb"
+  },
+  "docs/milestone-20.2-acceptance.md": {
+    "mtime": 1798603828.0154104,
+    "seen": 1798762068.6453753,
+    "ast_hash": "f0b1d6164eeb6d15e575185710ac4230",
+    "semantic_hash": "f0b1d6164eeb6d15e575185710ac4230"
+  },
+  "docs/milestone-20.2.md": {
+    "mtime": 1798600580.0281293,
+    "seen": 1798762068.6453793,
+    "ast_hash": "224af325f0012e82e685de28051396a8",
+    "semantic_hash": "224af325f0012e82e685de28051396a8"
+  },
+  "docs/milestone-20.3-acceptance.md": {
+    "mtime": 1798664264.843924,
+    "seen": 1798762068.6453834,
+    "ast_hash": "05fb17dc2c9ee9a8a724abccaabc8e89",
+    "semantic_hash": "05fb17dc2c9ee9a8a724abccaabc8e89"
+  },
+  "docs/milestone-20.3.md": {
+    "mtime": 1798605485.0217173,
+    "seen": 1798762068.6453874,
+    "ast_hash": "c5b23a3225e04ab0fb8c24c1b41d9d91",
+    "semantic_hash": "c5b23a3225e04ab0fb8c24c1b41d9d91"
+  },
+  "docs/milestone-20.4-acceptance.md": {
+    "mtime": 1798745138.9520078,
+    "seen": 1798762068.6453915,
+    "ast_hash": "abdd3c2759cd99f14810647011b560ac",
+    "semantic_hash": "abdd3c2759cd99f14810647011b560ac"
+  },
+  "docs/milestone-20.4.md": {
+    "mtime": 1798745138.9812453,
+    "seen": 1798762068.6453953,
+    "ast_hash": "51f9cf299ec6e094fc74783ce4878785",
+    "semantic_hash": "51f9cf299ec6e094fc74783ce4878785"
+  },
+  "docs/milestone-20.5-acceptance.md": {
+    "mtime": 1798749790.494241,
+    "seen": 1798762068.645399,
+    "ast_hash": "48cf6828026944eaa252481d1ce00957",
+    "semantic_hash": "48cf6828026944eaa252481d1ce00957"
+  },
+  "docs/milestone-20.5.md": {
+    "mtime": 1798749790.5283635,
+    "seen": 1798762068.6454027,
+    "ast_hash": "4f0f988383625c80292a9b015f1c4e6b",
+    "semantic_hash": "4f0f988383625c80292a9b015f1c4e6b"
+  },
+  "docs/milestone-20.6-acceptance.md": {
+    "mtime": 1798748969.218142,
+    "seen": 1798762068.6454067,
+    "ast_hash": "6bc0354fd90440771d1863c7e342de30",
+    "semantic_hash": "6bc0354fd90440771d1863c7e342de30"
+  },
+  "docs/milestone-20.6.md": {
+    "mtime": 1798751268.0941691,
+    "seen": 1798762068.6454105,
+    "ast_hash": "7eccd1d0556e8d4118bdfd07b8398c2e",
+    "semantic_hash": "7eccd1d0556e8d4118bdfd07b8398c2e"
+  },
+  "docs/milestone-9.md": {
+    "mtime": 1797369352.166361,
+    "seen": 1798762068.6454144,
+    "ast_hash": "fcb470623262b06b79edd08f1898b3d9",
+    "semantic_hash": "fcb470623262b06b79edd08f1898b3d9"
+  },
+  "docs/netflix-integration.md": {
+    "mtime": 1797459529.6197522,
+    "seen": 1798762068.6454182,
+    "ast_hash": "318d452d9451f9eaeca5525fa96fff8c",
+    "semantic_hash": "318d452d9451f9eaeca5525fa96fff8c"
+  },
+  "docs/privacy-policy-draft.md": {
+    "mtime": 1797888261.943809,
+    "seen": 1798762068.6454222,
+    "ast_hash": "33b821e66151b50bbbe54387d3bb4ea0",
+    "semantic_hash": "33b821e66151b50bbbe54387d3bb4ea0"
+  },
+  "docs/release-blockers.md": {
+    "mtime": 1797893732.8699481,
+    "seen": 1798762068.6454265,
+    "ast_hash": "aee89f7ddcfc32e216b392e016e93967",
+    "semantic_hash": "aee89f7ddcfc32e216b392e016e93967"
+  },
+  "docs/release-builds.md": {
+    "mtime": 1797893732.8767376,
+    "seen": 1798762068.6454303,
+    "ast_hash": "cea7fd23a04137589334120f9360981a",
+    "semantic_hash": "cea7fd23a04137589334120f9360981a"
+  },
+  "docs/release-compliance.md": {
+    "mtime": 1797891715.031183,
+    "seen": 1798762068.6454341,
+    "ast_hash": "59095363c224469e1822587e3719f07a",
+    "semantic_hash": "59095363c224469e1822587e3719f07a"
+  },
+  "docs/security-review.md": {
+    "mtime": 1797989966.957564,
+    "seen": 1798762068.645438,
+    "ast_hash": "a692342174f62c7c3455f54a30b80dd9",
+    "semantic_hash": "a692342174f62c7c3455f54a30b80dd9"
+  },
+  "docs/store-listing-draft.md": {
+    "mtime": 1797888333.114173,
+    "seen": 1798762068.6454418,
+    "ast_hash": "f4587b9f27b3be9489364c0ee6a7a242",
+    "semantic_hash": "f4587b9f27b3be9489364c0ee6a7a242"
+  },
+  "docs/technical-debt.md": {
+    "mtime": 1798748889.7300622,
+    "seen": 1798762068.6454453,
+    "ast_hash": "c0f10150f62af5d86fdc20415ff0a3eb",
+    "semantic_hash": "c0f10150f62af5d86fdc20415ff0a3eb"
+  },
+  "docs/third-party-notices.md": {
+    "mtime": 1797891550.2963035,
+    "seen": 1798762068.6454492,
+    "ast_hash": "8e152095af2e8dc456810e1a785a05bd",
+    "semantic_hash": "8e152095af2e8dc456810e1a785a05bd"
+  },
+  "docs/troubleshooting.md": {
+    "mtime": 1797999154.095297,
+    "seen": 1798762068.645453,
+    "ast_hash": "b02e224c4562bbaf607f0b17f30f94eb",
+    "semantic_hash": "b02e224c4562bbaf607f0b17f30f94eb"
+  },
+  "docs/user-guide.md": {
+    "mtime": 1797999152.8339326,
+    "seen": 1798762068.6454566,
+    "ast_hash": "a2043f9b3107c90b83ae269344c3f0e3",
+    "semantic_hash": "a2043f9b3107c90b83ae269344c3f0e3"
+  },
+  "entrypoints/devtools/index.html": {
+    "mtime": 1797223760.7321627,
+    "seen": 1798762068.6454604,
+    "ast_hash": "33b9774462986d85d0a0b9e5ff671abb",
+    "semantic_hash": "33b9774462986d85d0a0b9e5ff671abb"
+  },
+  "entrypoints/options/index.html": {
+    "mtime": 1797996528.8982177,
+    "seen": 1798762068.6454644,
+    "ast_hash": "fd2549967a7f4dc52ffb26e4ff3ae056",
+    "semantic_hash": "fd2549967a7f4dc52ffb26e4ff3ae056"
+  },
+  "entrypoints/popup/index.html": {
+    "mtime": 1797998695.2623756,
+    "seen": 1798762068.6454682,
+    "ast_hash": "77e063df840f03e1406f8fd0341cdb13",
+    "semantic_hash": "77e063df840f03e1406f8fd0341cdb13"
+  },
+  "index.html": {
+    "mtime": 1797217242.7766852,
+    "seen": 1798762068.645472,
+    "ast_hash": "33110da3963c4a889bce1deb9eca4087",
+    "semantic_hash": "33110da3963c4a889bce1deb9eca4087"
+  },
+  "netflix-test.html": {
+    "mtime": 1797223792.2748744,
+    "seen": 1798762068.6454756,
+    "ast_hash": "d88cd36e678d446832c90d4c8059f70e",
+    "semantic_hash": "d88cd36e678d446832c90d4c8059f70e"
+  },
+  "overlay-test.html": {
+    "mtime": 1797218856.0841901,
+    "seen": 1798762068.6454797,
+    "ast_hash": "a90bdb79c3054840f660a80bf4418f16",
+    "semantic_hash": "a90bdb79c3054840f660a80bf4418f16"
+  },
+  "scripts/dictionaries/README.md": {
+    "mtime": 1798568237.204466,
+    "seen": 1798762068.6454835,
+    "ast_hash": "b3036f1d68b27cff5ce43413455ae2a7",
+    "semantic_hash": "b3036f1d68b27cff5ce43413455ae2a7"
+  },
+  "public/favicon.svg": {
+    "mtime": 1795882327.9854221,
+    "seen": 1798762068.6454875,
+    "ast_hash": "7e840862161341271697daa99a40d76b",
+    "semantic_hash": "7e840862161341271697daa99a40d76b"
+  },
+  "public/icons.svg": {
+    "mtime": 1795882328.0084207,
+    "seen": 1798762068.6454911,
+    "ast_hash": "3b4fcfcf393eca4d264dca4a4663bc37",
+    "semantic_hash": "3b4fcfcf393eca4d264dca4a4663bc37"
+  },
+  "src/assets/hero.png": {
+    "mtime": 1795882327.9367647,
+    "seen": 1798762068.645495,
+    "ast_hash": "aead493361b27e7510691c5d7072dfc1",
+    "semantic_hash": "aead493361b27e7510691c5d7072dfc1"
+  },
+  "src/assets/vite.svg": {
+    "mtime": 1795882328.0514238,
+    "seen": 1798762068.645499,
+    "ast_hash": "9960a24288958394ac50e57ff638b036",
+    "semantic_hash": "9960a24288958394ac50e57ff638b036"
+  },
+  "src/assets/vue.svg": {
+    "mtime": 1795882328.0544212,
+    "seen": 1798762068.6455028,
+    "ast_hash": "081c348d068770af78fcd90980521318",
+    "semantic_hash": "081c348d068770af78fcd90980521318"
+  }
+}

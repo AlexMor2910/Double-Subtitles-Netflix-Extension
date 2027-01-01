@@ -35,6 +35,10 @@ def eligible(row):
 
 
 def rank(tokens, records, code, limit=3000):
+    # Only these spellings can be queried below. Keep the full forward graph:
+    # an intermediate form need not occur in the frequency list.
+    queried = set(tokens)
+    queried.update(w[:1].upper() + w[1:] for w in tokens)
     alternatives = defaultdict(set)
     excluded = set()
     lexical = set()
@@ -54,19 +58,23 @@ def rank(tokens, records, code, limit=3000):
                         contractions[w[:-2]].add(key(t["word"]))
         for lemma in (key(t["word"]) for s in row["senses"] for t in s.get("form_of", [])):
             if WORD.fullmatch(lemma):
-                alternatives[w].add(lemma)
+                if w in queried or (code == "en" and w.endswith("n't")):
+                    alternatives[w].add(lemma)
                 forward[w].add(lemma)
         if not eligible(row) or (code == "en" and w == "i"):
             excluded.add(w.lower())
             continue
         lexical.add(w)
-        alternatives[w].add(w)
+        if w in queried or (code == "en" and w.endswith("n't")):
+            alternatives[w].add(w)
         for form in row.get("forms", []):
             tags = set(form.get("tags", []))
             if code == "en" and row["pos"] == "noun" and len(form["form"]) <= 2:
                 continue
             if tags & MORPH and not tags & SKIP:
-                alternatives[key(form["form"])].add(w)
+                spelling = key(form["form"])
+                if spelling in queried or (code == "en" and spelling.endswith("n't")):
+                    alternatives[spelling].add(w)
     if code == "en":
         # FrequencyWords splits n't after n. Only restore attested spellings.
         for fragment, lemmas in contractions.items():
@@ -95,6 +103,7 @@ def rank(tokens, records, code, limit=3000):
         candidates = set().union(*(roots(t, set()) for t in candidates))
         for lemma in candidates:
             scores[lemma] += Fraction(count, len(candidates))
+    del alternatives, queried, forward, lexical, contractions, excluded
     ordered = sorted(scores, key=lambda w: (-scores[w], w))[:limit]
     if len(ordered) != limit:
         raise ValueError("insufficient eligible lemmas")
@@ -102,37 +111,60 @@ def rank(tokens, records, code, limit=3000):
 
 
 class Audit:
-    def __init__(self, targets, frequency):
+    def __init__(self, targets, frequency, *, retain_ids=False):
         self.targets = targets
         self.frequency = frequency
         self.lexical = Counter()
         self.exact = set()
         self.defined = set()
-        self.index = defaultdict(set)
+        self.index = defaultdict(set) if retain_ids else None
+        self.pending = Counter()
+        self.forms = self.maximum = 0
         self.edges = set()
         self.pos = set()
         self.auxiliary = 0
 
+    def begin(self, db):
+        self.db = db
+        db.execute("create table fanout(k text primary key, n integer) without rowid")
+
+    def flush(self):
+        self.db.executemany("insert into fanout values (?, ?) on conflict(k) do update set n=n+excluded.n",
+                            self.pending.items())
+        self.pending.clear()
+
+    def finish(self):
+        self.flush()
+        self.forms, self.maximum = self.db.execute("select count(*), coalesce(max(n),0) from fanout").fetchone()
+
     def record(self, e):
         w = e["key"]
-        self.exact.add(w)
-        self.index[w].add(e["id"])
-        for f in e["forms"]:
-            self.index[f["key"]].add(e["id"])
+        # batches has already deduplicated entry IDs. Each ID contributes
+        # exactly once per spelling, even when several analyses share it.
+        for spelling in {w, *(f["key"] for f in e["forms"])}:
+            if self.index is not None:
+                self.index[spelling].add(e["id"])
+            self.pending[spelling] += 1
+            if len(self.pending) >= 8192:
+                self.flush()
         if e["lexical"]:
-            self.lexical[w] += 1
             self.pos.add((w, e["pos"]))
-            if any(s["definitions"] for s in e["senses"]):
-                self.defined.add(w)
         if not e["lexical"] or w not in self.targets:
             self.auxiliary += 1
+        if w not in self.targets:
+            return
+        self.exact.add(w)
+        if e["lexical"]:
+            self.lexical[w] += 1
+            if any(s["definitions"] for s in e["senses"]):
+                self.defined.add(w)
         for s in e["senses"]:
             for link in s["links"]:
                 self.edges.add((w, link["key"], e["pos"]))
 
     def summary(self):
         return dict(targets=len(self.targets), resolved=len(self.targets.intersection(self.lexical)),
-                    defined=len(self.targets & self.defined), forms=len(self.index),
+                    defined=len(self.targets & self.defined), forms=self.forms,
                     auxiliary=self.auxiliary, frequency=self.frequency)
 
     def report(self, ranking):
@@ -145,7 +177,7 @@ class Audit:
         incomplete = sorted({w for w, t, p in self.edges if w in self.targets and (t, p) not in self.pos})
         return dict(**self.summary(), missing=missing, incomplete=incomplete,
                     exact=len(self.targets & self.exact), multiple=sum(self.lexical[w] > 1 for w in self.targets),
-                    maxFanout=max(map(len, self.index.values()), default=0),
+                    maxFanout=self.maximum,
                     bands=[sum(r["lemma"] in self.defined for r in ranking[a:b])
                            for a, b in [(0, 100), (100, 500), (500, 1000), (1000, 2000), (2000, 3000)]])
 
